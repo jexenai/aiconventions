@@ -18,12 +18,17 @@ que instala; esta plantilla no la duplica.
 
 ## Límites
 
-- Instala y ejecuta OpenSpec solo con confirmación explícita del usuario en el
-  momento. Es una excepción a la regla general de no instalar dependencias,
-  como la de `setup-testing` para las herramientas de pruebas, y no se
-  extiende a ninguna otra herramienta.
-- No sobrescribas una instalación existente. Si ya hay `openspec/`, limítate a
-  registrar la decisión y la versión instalada.
+- Instala la CLI y ejecuta OpenSpec solo con confirmación explícita del
+  usuario en el momento (O1). Es una excepción a la regla general de no
+  instalar dependencias, como la de `setup-testing` para las herramientas de
+  pruebas, y no se extiende a ninguna otra herramienta.
+- Instala las skills siempre en el proyecto (`--scope project`), nunca en el
+  perfil del usuario: así se versionan con el repositorio y llegan a todo el
+  equipo. No borres skills del perfil del usuario; si encuentras las de
+  OpenSpec allí, indícalo en el informe.
+- No sobrescribas una instalación existente. Si ya hay `openspec/`, no
+  reinicialices su configuración: limítate a comprobar la CLI y las skills
+  del proyecto ([Decidir](#decidir), paso 1) y a registrar la decisión.
 - No crees, modifiques ni archives especificaciones ni cambios durante la
   adopción.
 - No hagas commits ni pushes de lo generado.
@@ -52,10 +57,21 @@ Si una ronda no obtiene respuesta, no vuelvas a preguntar: conserva
 ## Decidir
 
 1. Comprueba si ya existe `openspec/` o `openspec/config.yaml`. Si existe, no
-   inicialices ni preguntes: obtén la versión instalada, registra la decisión
-   y termina. Si a su `config.yaml` le faltan las entradas de `rules` u
-   `operations` del paso 4 de [Instalar](#instalar), indícalas en el informe
-   como pendientes sin editarlo.
+   plantees P9 ni edites su configuración. Este es el caso de quien clona un
+   proyecto que ya usa OpenSpec:
+   1. Aplica [Comprobar la CLI](#comprobar-la-cli).
+   2. Comprueba que las skills están en el proyecto
+      (`.claude/skills/openspec-*`). Si faltan, prepara
+      `openspec init --tools claude --scope project` con los flags de
+      [Instalar](#instalar), paso 1, para regenerarlas; con `openspec/` ya
+      creado, la inicialización conserva `openspec/config.yaml`. Compruébalo
+      después comparándolo con una copia previa y, si ha cambiado, restáuralo.
+   3. Si hay algo que instalar o regenerar, plantea O1 solo con esos
+      comandos. Si no, no preguntes.
+   4. Registra la decisión con la versión de la CLI y termina. Si a su
+      `config.yaml` le faltan las entradas de `rules` u `operations` del paso
+      5 de [Instalar](#instalar), indícalas en el informe como pendientes sin
+      editarlo.
 2. Si no existe, plantea P9. La pregunta es obligatoria: no elijas por el
    usuario ni dejes la decisión implícita. Si la ficha dice `No se usa` y el
    usuario invoca este procedimiento, trátalo como una petición de
@@ -67,19 +83,52 @@ Si una ronda no obtiene respuesta, no vuelvas a preguntar: conserva
    `[POR DEFINIR]` y decláralo pendiente. No lo conviertas en `No se usa` por
    omisión.
 
+## Comprobar la CLI
+
+Las skills de OpenSpec solo guían al agente: el trabajo lo hacen llamando al
+comando `openspec` (`status`, `new`, `instructions`, `archive`…). Sin la CLI
+aparecen en Claude Code, pero fallan al usarlas.
+
+1. Ejecuta `openspec --version`. Si responde, anota la versión y no la
+   reinstales ni la actualices, aunque haya una más reciente: indícalo en el
+   informe.
+2. Si no responde, prepara su instalación global con npm:
+   `npm install -g @fission-ai/openspec@<versión>`. La versión es la de la
+   ficha (`OpenSpec <versión>`) si ya está registrada, para que todo el
+   equipo use la misma; si no, la última publicada
+   (`npm view @fission-ai/openspec version`).
+3. Comprueba en la documentación oficial la versión mínima de Node.js que
+   exige y compárala con `node -v`. Si Node.js falta o es inferior, no
+   instales nada: indica en el informe qué falta y deja la CLI pendiente.
+4. La instalación se ejecuta solo tras aceptar O1, junto con los demás
+   comandos del procedimiento. Después, comprueba que `openspec --version`
+   devuelve la versión instalada.
+
 ## Instalar
 
 1. Consulta la documentación oficial vigente para el comando de instalación e
-   inicialización y sus opciones. No des por fijos los nombres de los flags:
-   compruébalos antes de ejecutarlos.
-2. Prepara los comandos y plantea O1; en su descripción indica los comandos
-   exactos, el gestor de paquetes, el ámbito de la instalación y que requiere
-   acceso a red. Si el usuario cancela, aplica el paso 4 de
+   inicialización y sus opciones, y contrástala con `openspec init --help`.
+   No des por fijos los nombres de los flags: compruébalos antes de
+   ejecutarlos. La inicialización necesita, como mínimo, el flag que elige
+   solo Claude Code (`--tools claude`) y el que deja las skills en el
+   proyecto (`--scope project`). Si la versión instalada no admite este
+   último, no inicialices: indícalo y deja la instalación pendiente.
+2. Aplica [Comprobar la CLI](#comprobar-la-cli).
+3. Prepara los comandos y plantea O1. En su descripción indica los comandos
+   exactos (la instalación de la CLI solo si falta), el gestor de paquetes,
+   que la CLI se instala de forma global y las skills en el proyecto, y que
+   requiere acceso a red. Si el usuario cancela, aplica el paso 4 de
    [Decidir](#decidir).
-3. Ejecuta la inicialización en la raíz indicando de forma no interactiva
-   solo Claude Code como herramienta, porque el modo interactivo puede
-   bloquearse en un entorno sin terminal.
-4. Sustituye el contenido que genera la inicialización de `openspec/config.yaml`,
+4. Ejecuta la inicialización en la raíz de forma no interactiva, porque el
+   modo interactivo puede bloquearse en un entorno sin terminal
+   (`openspec init --tools claude --scope project --no-animation` en
+   OpenSpec 2.x). Comprueba en su salida que las skills han quedado en el
+   proyecto: `.claude/skills/openspec-*`, que es lo que lee Claude Code, y la
+   copia compartida en `.agents/skills/`. En Windows son copias y no enlaces.
+   Si la salida indica que se han instalado en el perfil del usuario
+   (`~/.agents/skills/` o `~/.claude/skills/`), no se ha aplicado el ámbito
+   del proyecto: detente e infórmalo.
+5. Sustituye el contenido que genera la inicialización de `openspec/config.yaml`,
    que suele ser una plantilla comentada, por un contexto breve y la política de
    pruebas. `rules` y `operations` son claves propias de OpenSpec: úsalas para
    fijar el orden de las pruebas en lugar de describirlo aparte. El bloque
@@ -164,9 +213,9 @@ Si una ronda no obtiene respuesta, no vuelvas a preguntar: conserva
    admitiendo estas claves antes de escribirlas. Si el esquema elegido no es
    `spec-driven`, ajusta los nombres de artefacto a los que declare.
 
-5. Revisa todos los archivos generados antes de versionarlos: `openspec/`, las
-   skills y comandos de Claude Code y los marcadores internos
-   que deje. Comprueba también si ha modificado `AGENTS.md`; si añade
+6. Revisa todos los archivos generados antes de versionarlos: `openspec/`, las
+   skills de `.claude/skills/openspec-*` y `.agents/skills/` y los marcadores
+   internos que deje (`.agents/skills/.openspec-target`). Comprueba también si ha modificado `AGENTS.md`; si añade
    bloques, resuelve las duplicidades ajustando el texto de la plantilla, no
    el bloque gestionado por OpenSpec. Si ha creado un `CLAUDE.md`, indícalo
    en el informe: el único punto de entrada es `AGENTS.md`.
@@ -181,14 +230,26 @@ estos valores:
 - `No se usa` cuando el usuario lo haya descartado.
 - `[POR DEFINIR]` mientras la decisión siga pendiente.
 
+Cuando quede inicializado, añade a la tabla "Entorno local" de
+`.ai/project/development.md`, si no está, la fila `CLI de OpenSpec` con el
+comando de instalación de la versión registrada
+(`npm install -g @fission-ai/openspec@<versión>`), la versión mínima de
+Node.js y la nota de que las skills están versionadas en
+`.claude/skills/openspec-*` y se actualizan con `openspec update` en el
+proyecto. Así, quien clone el repositorio sabe qué instalar.
+
 ## Comprobación final
 
-1. Comprueba que `openspec/` y su configuración existen y que la versión
-   registrada coincide con la instalada.
-2. Comprueba que `openspec/config.yaml` es YAML válido y conserva `context`,
+1. Comprueba que `openspec/` y su configuración existen, que
+   `openspec --version` responde y que la versión registrada coincide con la
+   instalada.
+2. Comprueba que existen las skills `.claude/skills/openspec-*` en el
+   proyecto y que esta ejecución no ha creado skills de OpenSpec en
+   `~/.agents/skills/` ni en `~/.claude/skills/`.
+3. Comprueba que `openspec/config.yaml` es YAML válido y conserva `context`,
    `rules` y `operations` con sus entradas `apply` y `archive`.
-3. Revisa que la ficha de `AGENTS.md` no contradiga el estado real.
-4. Revisa el diff para detectar archivos generados fuera de lo esperado.
+4. Revisa que la ficha de `AGENTS.md` no contradiga el estado real.
+5. Revisa el diff para detectar archivos generados fuera de lo esperado.
 
 Al terminar, informa de lo siguiente. Si llegas desde `setup-project-context`,
 añádelo a su informe, con O1 como fila adicional de la tabla del guion:
@@ -196,6 +257,8 @@ añádelo a su informe, con O1 como fila adicional de la tabla del guion:
 - Una tabla con las filas P9 y O1 y las columnas `Pregunta`, `Respuesta`
   y `Estado`, marcando `No planteada` las que este procedimiento no requirió.
 - La decisión del usuario y dónde ha quedado registrada.
-- Comando ejecutado y versión instalada, si se ha instalado.
+- Versión de la CLI encontrada o instalada, y comandos ejecutados.
+- Dónde han quedado las skills, y si había skills de OpenSpec en el perfil
+  del usuario.
 - Archivos generados o modificados, y los que quedan pendientes de revisar.
 - Comprobaciones ejecutadas y limitaciones.

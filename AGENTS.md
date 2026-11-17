@@ -56,7 +56,9 @@ Filas de la ficha que cambian la forma de trabajar:
   [setup-openspec](.claude/skills/setup-openspec/SKILL.md); hasta resolverlo, no
   trabajes con especificaciones. No preguntes antes de `setup-project-context`
   ni de `setup-openspec`: ya lo incluyen. Con `OpenSpec <versión>`, sigue el
-  workflow que instaló. Con `No se usa`, no lo propongas salvo que se pida.
+  workflow que instaló; si `openspec --version` no responde o faltan las
+  skills `.claude/skills/openspec-*`, sigue antes
+  [setup-openspec](.claude/skills/setup-openspec/SKILL.md). Con `No se usa`, no lo propongas salvo que se pida.
 - `Capa de vistas`: crea y modifica vistas solo con la tecnología declarada,
   aunque no sea la del framework. `No aplica`: no hay interfaz propia.
 - `Sistema de diseño`: si tiene valor, el catálogo lo sirve ese servidor MCP
