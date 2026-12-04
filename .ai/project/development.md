@@ -4,10 +4,6 @@ Consulta este documento antes de implementar, corregir, refactorizar o revisar
 código y pruebas. Recoge los datos y las decisiones propios del proyecto; las
 pautas generales de código están en `.claude/rules/` y no se repiten aquí.
 
-Antes de crear un fichero de código o de pruebas, lee uno existente del mismo
-tipo y capa: las reglas de `.claude/rules/` entran al leer un fichero, no al
-crearlo.
-
 ## Comandos
 
 Registra únicamente comandos comprobados y su directorio de ejecución. Si el
@@ -46,10 +42,17 @@ prompt el alcance: `formato`, `analisis`, `compilar`, `unit`, `integration`
 o `e2e` (combinables), la parte («unit de backend») o una prueba concreta.
 No modifica código: los arreglos los hace la conversación principal.
 
+Mientras `test-runner` trabaja, no repitas sus comprobaciones (ni en paralelo
+ni después sobre el mismo árbol): duplicarlas puede bloquear el entorno, por
+ejemplo la base de datos de pruebas. Espera su informe y úsalo. Lo que
+devuelva como «no ejecutado» queda sin comprobar; no lo des por validado. Las
+pruebas de pantalla (capturas, imágenes, regresión visual) nunca las ejecuta
+`test-runner`: las lanzas tú.
+
 `test-runner` no lee esta tabla: ejecuta los comandos que el setup le genera
 a partir de ella, de la "Base de datos de pruebas" y del "Entorno local". Si
 cambias cualquiera de las tres, regenera su bloque con
-[Generar los comandos de test-runner](../../.claude/skills/setup-project-context/comandos-test-runner.md).
+[Generar los comandos de test-runner](../../.claude/skills/regenerar-test-runner/SKILL.md).
 
 ### Base de datos de pruebas
 
@@ -79,11 +82,13 @@ Anota aquí cualquier forma obligatoria de lanzar los comandos (shell,
 capitalización de la ruta, opciones de memoria): el setup la incorpora a los
 comandos de `test-runner`.
 
+<!-- stack:laravel:inicio -->
 > Aclaración: en Windows con PHP de Laragon o XAMPP, `openssl_pkey_new()`
 > falla si no encuentra `openssl.cnf`; en las pruebas que generan claves,
 > pasa la opción `config` con un fichero mínimo. PHPStan puede necesitar
 > `--memory-limit`. Python no suele estar instalado: para scripts auxiliares,
 > usa `php`.
+<!-- stack:laravel:fin -->
 
 ## Convenciones propias del proyecto
 
@@ -98,6 +103,7 @@ justificada a una regla.
 | ---------- | -------- |
 | [POR DEFINIR] | [POR DEFINIR] |
 
+<!-- stack:backend:inicio -->
 ## API
 
 Aplica si el proyecto expone una API REST. Estas decisiones prevalecen sobre
@@ -113,6 +119,7 @@ implementa después. Si además lo consume una SPA, lee antes
 | Nombres de campos (`camelCase` o `snake_case`) | [POR DEFINIR] |
 | Paginación | [POR DEFINIR] |
 | Fichero del contrato OpenAPI | [POR DEFINIR] |
+<!-- stack:backend:fin -->
 
 ## Sistema de diseño
 

@@ -16,27 +16,9 @@ leer_comando
 agente="$(dirname "$0")/../agents/test-runner.md"
 [ -f "$agente" ] || bloquear "no se encuentra $agente"
 
-# Las dos funciones dejan el resultado en $R en lugar de imprimirlo: en
-# Windows cada subproceso cuesta décimas de segundo y el hook se ejecuta en
-# cada comando.
-
-# Quita espacios de los extremos y junta los repetidos.
-normalizar() {
-  local IFS=$' \t\r\n'
-  set -f
-  # shellcheck disable=SC2086
-  set -- $1
-  set +f
-  IFS=' '
-  R="$*"
-}
-
-# Quita las comillas inversas con las que una celda puede venir escrita.
-sin_formato() {
-  normalizar "$1"
-  R=${R#\`}
-  R=${R%\`}
-}
+# normalizar y sin_formato: las mismas que usa el generador del bloque.
+# shellcheck source=../lib/celdas.sh
+. "$(dirname "$0")/../lib/celdas.sh"
 
 # ¿Coincide $1 con el comando de la fila $2? {prueba} admite el nombre o la
 # ruta de una prueba: sin espacios, comillas ni caracteres de la shell.

@@ -1,11 +1,19 @@
+---
+name: regenerar-test-runner
+description: Regenera el bloque de comandos de test-runner y sus permisos a partir de la tabla "Comandos", la "Base de datos de pruebas" y el "Entorno local" de development.md. Úsalo tras cambiar cualquiera de esas tablas.
+disable-model-invocation: true
+---
+
 # Generar los comandos de test-runner
 
-Lo aplica `setup-project-context` al final de su fase 4, cuando `development.md` ya está actualizado y
-los stacks no usados se han retirado. También lo aplican `setup-testing` en
-su fase 6 y cualquier tarea que cambie la tabla "Comandos", la "Base de datos
-de pruebas" o el "Entorno local". `test-runner` usa `haiku` y no interpreta
-la tabla: aquí se resuelve todo lo que exige criterio, para que el agente
-solo ejecute.
+Lo aplica `setup-project-context` al final de su fase 4, cuando
+`development.md` ya está actualizado y los stacks no usados se han
+retirado. También lo aplica `setup-testing` en su fase 6. Cualquier tarea
+que cambie la tabla "Comandos", la "Base de datos de pruebas" o el
+"Entorno local" lo sigue leyendo este fichero, y el usuario puede
+invocarlo con `/regenerar-test-runner`. `test-runner` usa `haiku` y no
+interpreta la tabla: aquí se resuelve todo lo que exige criterio, para
+que el agente solo ejecute.
 
 1. Si no existe `.claude/agents/test-runner.md`, omite este procedimiento e
    indícalo en el informe.
@@ -56,12 +64,9 @@ solo ejecute.
    - **Requisitos:** un requisito de la columna "Directorio o requisito"
      que no sea un directorio (servidor arrancado, navegadores de
      Playwright) va a `Condición` = `requiere: <requisito>`.
-4. Sustituye solo el contenido entre `<!-- comandos-test-runner:inicio … -->`
-   y `<!-- comandos-test-runner:fin -->` por una tabla con las columnas
-   `Alcance`, `Parte`, `Comando`, `Directorio`, `Incluye` y `Condición`
-   (`—` si está vacía), con las filas en el orden de la tabla del paso 2.
-   Si no queda ninguna fila, deja «Sin generar.». No edites el resto del
-   fichero.
+4. Escribe las filas, una por línea, con las columnas `Alcance`, `Parte`,
+   `Comando`, `Directorio`, `Incluye` y `Condición` (`—` si está vacía),
+   en un fichero temporal fuera del repositorio:
 
    ```markdown
    | Alcance | Parte | Comando | Directorio | Incluye | Condición |
@@ -73,15 +78,23 @@ solo ejecute.
    | prueba | Backend | php artisan test --compact --filter={prueba} | . | — | — |
    ```
 
-5. Añade a `permissions.allow` de `.claude/settings.json`, por cada fila que
-   se pueda ejecutar (sin `no aplica` ni `no ejecutar`), dos reglas:
-   `Bash(<comando>)` y `PowerShell(<comando>)`. Para la fila `prueba`,
-   `Bash(<comando hasta {prueba}>*)` y su equivalente de `PowerShell`.
-   `test-runner` declara las dos herramientas y en Windows puede usar
-   cualquiera; una regla de `Bash` no cubre lo que se ejecuta con
-   `PowerShell`. Antes de sustituir el bloque, lee el anterior y quita de
-   `allow` las reglas de sus comandos que ya no estén. No toques las demás
-   reglas.
+5. Pásalas al script, desde la raíz del proyecto:
+
+   ```bash
+   bash .claude/skills/regenerar-test-runner/scripts/generar-test-runner.sh --filas <fichero>
+   ```
+
+   El script comprueba la forma de las filas (y rechaza las que escriben
+   ficheros o llevan `cd`), las ordena por alcance, sustituye solo el
+   contenido entre las marcas `comandos-test-runner` de
+   `.claude/agents/test-runner.md` y sincroniza `permissions.allow` de
+   `.claude/settings.json`: quita las reglas de las filas anteriores y añade
+   `Bash(…)` y `PowerShell(…)` de cada fila que se pueda ejecutar
+   (`test-runner` declara las dos herramientas y una regla de una no cubre
+   la otra). Si rechaza alguna fila, no cambia nada: corrígela y repite. Si
+   no queda ninguna fila, usa `--vaciar`, que deja «Sin generar.». Si
+   termina con `pendiente` porque no hay `node` ni `php`, haz tú la
+   edición de permisos que indica.
 6. Anota en el informe las filas generadas y las omitidas con su motivo.
 
 Un hook (`.claude/hooks/test-runner-solo-bloque.sh`) compara cada comando

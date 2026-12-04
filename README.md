@@ -16,9 +16,11 @@ ampliarla sin romperla está en [docs/diseno.md](docs/diseno.md).
 | `.claude/rules/`             | Pautas de código, seguridad y pruebas                  |
 | `.claude/skills/README.md`   | Catálogo de procedimientos reutilizables               |
 
-`AGENTS.md` es el único punto de entrada; no hay `CLAUDE.md`. No añadas
-imports de todos los documentos: los detalles se consultan solo cuando la
-tarea los necesita.
+`AGENTS.md` es el único punto de entrada; no hay `CLAUDE.md`. Claude Code lo
+lee como instrucciones del proyecto desde la versión 2.1.277, siempre que no
+haya un `CLAUDE.md` en la carpeta del proyecto ni en una superior: el setup
+comprueba las dos cosas. No añadas imports de todos los documentos: los
+detalles se consultan solo cuando la tarea los necesita.
 
 ## Integraciones nativas
 
@@ -36,7 +38,7 @@ Estos archivos aplican controles que no dependen de que el modelo obedezca:
 
 | Archivo | Control |
 | ------- | ------- |
-| `.claude/settings.json` | Bloquea leer y editar `.env.prod*`, editar `.env`, `.env.local` y `.env.*.local`, y leer claves y certificados (el `.env` local sí puede leerse); permite sin preguntar las órdenes de Git del commit inicial del setup y `git rm`; pide confirmación antes de `git push` y de las migraciones y los comandos `db:` de Artisan, tanto desde Bash como desde PowerShell. Al terminar, el setup retira los permisos de `git init`, `git add` y `git commit`: desde entonces, cada commit pide confirmación |
+| `.claude/settings.json` | Bloquea leer y editar `.env.prod*`, editar `.env`, `.env.local` y `.env.*.local`, y leer claves y certificados (el `.env` local sí puede leerse); permite sin preguntar las órdenes de Git del commit de la fase 0 del setup, desde Bash y desde PowerShell; pide confirmación antes de `git push` y de las migraciones y los comandos `db:` de Artisan, tanto desde Bash como desde PowerShell. Al terminar, el setup retira los permisos de `git init`, `git add` y `git commit`: desde entonces, cada commit pide confirmación |
 | `.claude/hooks/revisor-solo-lectura.sh` | Los revisores solo pueden ejecutar lecturas de Git, comprobaciones estáticas y auditorías de dependencias; nunca pruebas ni comandos que escriban |
 | `.claude/hooks/test-runner-solo-bloque.sh` | `test-runner` solo puede ejecutar los comandos que el setup le genera, escritos igual; nada de instalar, migrar ni corregir |
 
@@ -69,8 +71,10 @@ Quien quiera la memoria para sí puede reactivarla en su
 2. Ejecuta `/setup-project-context`. Las skills de setup solo se ejecutan al
    invocarlas: el agente no las lanza por su cuenta. Si el proyecto no tiene
    repositorio Git o no tiene commits, el setup lo inicializa y crea el commit
-   inicial antes de empezar. Si está dentro de otro repositorio (un
-   monorepo), trabaja sobre ese y no crea uno anidado. Si la herramienta
+   inicial antes de empezar. Si el generador del framework ya creó el
+   repositorio con su commit y la plantilla está sin versionar, crea un
+   commit solo con la plantilla. Si está dentro de otro repositorio (un
+   monorepo), trabaja sobre ese, no crea uno anidado ni hace commits. Si la herramienta
    deniega ese commit, te pregunta si lo autorizas. Ese commit es la
    línea base que permite revisar y deshacer lo que el setup retira; el
    resultado del setup queda sin commit para que lo revises. Si `.gitignore`
@@ -86,7 +90,11 @@ Quien quiera la memoria para sí puede reactivarla en su
 5. Con las tecnologías, las vistas y la base de datos confirmadas, el setup
    retira lo de los stacks que no uses. La sección "Stacks" del informe
    indica qué se conservó y qué se retiró; lo que depende de una respuesta
-   pendiente no se borra.
+   pendiente no se borra. La primera vez (ficha sin rellenar y `test-runner`
+   sin comandos), la plantilla se da por recién copiada y se retira aunque
+   no esté en Git. Al repetir el setup, solo se retira lo versionado y sin
+   cambios locales. Por eso conviene no rellenar la ficha a mano antes del
+   primer setup.
 6. Si el stack declara servidores MCP (por ejemplo, `dsjex`, el Sistema de
    Diseño de la Junta de Extremadura, para las vistas React de Laravel), el
    setup los añade a `.mcp.json`. Apruébalos en la primera sesión: añadirlos
@@ -141,8 +149,8 @@ estudio.
 
 En modo automático, un clasificador revisa cada comando aunque haya una regla
 `allow` en `settings.json`, y deniega los que ve masivos o destructivos (por
-ejemplo, un `git rm` de muchos ficheros). Para el setup y para las retiradas
-grandes, usa un modo que pida confirmación (Shift+Tab) o ejecuta tú el
+ejemplo, el script que retira los stacks no usados). Para el setup y para las
+retiradas grandes, usa un modo que pida confirmación (Shift+Tab) o ejecuta tú el
 comando que el agente te indique.
 
 Los campos `[POR DEFINIR]` que no afecten al trabajo actual pueden mantenerse
@@ -224,7 +232,7 @@ orden de pruebas primero en cada cambio.
 
 Los comandos `/opsx:*` no vienen en la plantilla: los genera OpenSpec al
 instalarlo, en la versión que corresponde. La plantilla solo aporta
-`/leer_requisitos`, que lee un documento de requisitos de `docs/` (o el que
+`/leer-requisitos`, que lee un documento de requisitos de `docs/` (o el que
 le indiques), lo divide en cambios de OpenSpec con hitos mostrables, los
 crea en orden de dependencias y añade al documento el plan de
 implementación. Solo planifica: no implementa nada. Si el proyecto no usa
@@ -291,7 +299,8 @@ genérico y sin comandos: `setup-project-context` y `setup-testing` le
 escriben los del proyecto, ya resueltos a partir de la tabla "Comandos", la
 "Base de datos de pruebas" y el "Entorno local" de
 [development.md](.ai/project/development.md), y los autorizan en
-`.claude/settings.json`. Hasta entonces no ejecuta nada.
+`.claude/settings.json`. Hasta entonces no ejecuta nada. Si cambias después
+esas tablas, regenera sus comandos con `/regenerar-test-runner`.
 
 Se le puede acotar el alcance por tipo (`formato`, `analisis`, `compilar`,
 `unit`, `integration`, `e2e`), por parte en proyectos con backend y vistas,
@@ -300,8 +309,12 @@ backend». Sin alcance, ejecuta todo salvo `e2e`. No modifica código.
 
 ## Skills de código
 
-Referencia técnica que Claude no carga por su cuenta. La usan los revisores,
-las reglas indican cuándo leerla y tú puedes invocarla (`/laravel-tdd`).
+Referencia técnica con las decisiones de la casa. Las de pruebas, JPA,
+mappers y patrones de Laravel se activan solas al tocar un fichero de su
+tipo (`paths:`); las demás, las de seguridad, diseño de API, accesibilidad y
+contrato, las indica una regla antes de la tarea. Los revisores leen las
+suyas y tú puedes invocarlas (`/api-design`; las que se activan por fichero,
+una vez tocado uno de su tipo).
 
 | Stack | Skills |
 | ----- | ------ |
@@ -314,17 +327,13 @@ las reglas indican cuándo leerla y tú puedes invocarla (`/laravel-tdd`).
 ## Reglas de código
 
 `.claude/rules/` contiene pautas breves por lenguaje (`comun/`, `java/`,
-`php/`, `react/` e `inertia/`). Cada una se carga sola al leer un fichero que
-coincide con su `paths:`, así que no hace falta citarlas. Las convenciones
+`php/`, `react/` e `inertia/`). Cada una se carga sola al leer, crear o editar un
+fichero que coincide con su `paths:`, así que no hace falta citarlas. Las convenciones
 propias del proyecto van en `development.md` y prevalecen sobre ellas.
 
-Dos consecuencias prácticas:
-
-- Usa una sesión por cambio: una regla cargada no se descarga hasta que
-  termina la sesión o se compacta la conversación. `/context` muestra las
-  que hay cargadas.
-- Para crear un fichero nuevo, el agente lee antes uno vecino del mismo tipo:
-  las reglas entran al leer, no al crear.
+Usa una sesión por cambio: una regla cargada no se descarga hasta que
+termina la sesión o se compacta la conversación. `/context` muestra las que
+hay cargadas.
 
 ## Pendientes conocidos
 

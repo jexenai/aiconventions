@@ -9,6 +9,7 @@ procedimientos. No cargues todas las skills al comenzar.
 | Preparar el contexto | Al adoptar la plantilla, completar campos pendientes o actualizar la estructura documentada | [setup-project-context](setup-project-context/SKILL.md) |
 | Decidir sobre OpenSpec | Al adoptar la plantilla o cuando se plantee usar OpenSpec: decisión del usuario y, si procede, instalación e inicialización | [setup-openspec](setup-openspec/SKILL.md) |
 | Preparar las pruebas | Cuando a una parte del proyecto le faltan las herramientas para ejecutar sus pruebas o su análisis: instalación con confirmación, pruebas semilla y comandos | [setup-testing](setup-testing/SKILL.md) |
+| Regenerar los comandos de `test-runner` | Tras cambiar la tabla "Comandos", la "Base de datos de pruebas" o el "Entorno local" de `development.md`; lo aplican también el setup y `setup-testing` | [regenerar-test-runner](regenerar-test-runner/SKILL.md) |
 | Liberar una versión | Cuando el usuario pide liberar una versión o generar el manual de usuario: manual con capturas por perfil en `docs/manual/`, novedades, commit y tag, con su revisión antes de cerrar | [liberar-version](liberar-version/SKILL.md) |
 
 ## Añadir un procedimiento
@@ -31,7 +32,7 @@ la tarea requiere aislamiento de contexto, herramientas especializadas o
 trabajo paralelo; documenta esa decisión en su `SKILL.md`.
 
 Las skills y los comandos de OpenSpec los genera OpenSpec al instalarlo. No
-los copies ni los reimplementes. El comando `/leer_requisitos` sí es de la
+los copies ni los reimplementes. La skill `/leer-requisitos` sí es de la
 plantilla: planifica un documento de requisitos en cambios de OpenSpec y
 solo se conserva si el proyecto lo usa.
 

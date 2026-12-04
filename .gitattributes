@@ -1,2 +1,5 @@
 # Los scripts de hooks los ejecuta bash: con CRLF fallarían en Windows.
 *.sh text eol=lf
+# La documentación y las instrucciones, en LF: evita diffs con ruido entre
+# Windows y el resto, y que los scripts lean un \r al final de las líneas.
+*.md text eol=lf

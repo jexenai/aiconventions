@@ -1,6 +1,6 @@
 ---
 name: springboot-security
-description: Configuración de Spring Security en Spring Boot 3 y 4 - cadena de filtros, autenticación con sesión o JWT, autorización por método y por propiedad del recurso, CSRF, CORS, cabeceras, contraseñas, límite de peticiones y subida de ficheros. Úsala al añadir o cambiar autenticación, autorización o configuración de seguridad.
+description: Configuración de Spring Security en Spring Boot 3 y 4 - cadena de filtros, autenticación con sesión o JWT, autorización por método y por propiedad del recurso, CSRF, CORS, cabeceras y límite de peticiones. Úsala al añadir o cambiar autenticación, autorización o configuración de seguridad.
 disable-model-invocation: true
 ---
 
@@ -127,12 +127,6 @@ no con `@CrossOrigin` repartido por los controladores. Nunca origen `*` con
 credenciales. La cookie de sesión entre sitios distintos necesita además
 `SameSite=None` y `Secure`.
 
-## Contraseñas
-
-`PasswordEncoderFactories.createDelegatingPasswordEncoder()` (bcrypt por
-defecto, admite migrar de algoritmo). Nunca compares contraseñas en claro ni
-con hashes rápidos (MD5, SHA).
-
 ## Límite de peticiones
 
 - Mejor en el balanceador o la pasarela, si existen.
@@ -141,16 +135,6 @@ con hashes rápidos (MD5, SHA).
 - Detrás de un proxy, la IP real viene en `X-Forwarded-For` solo si el proxy
   es de confianza (`server.forward-headers-strategy`); si no, se falsifica.
 - Responde 429 con `Retry-After`.
-
-## Ficheros subidos
-
-- Tamaño máximo en `spring.servlet.multipart.max-file-size` y
-  `max-request-size`.
-- Comprueba el tipo por contenido, no por la extensión ni el
-  `Content-Type` del cliente.
-- Guarda con nombre generado fuera de las rutas servidas y normaliza la ruta
-  (`Path.normalize()` y comprobación de que sigue dentro del directorio
-  base).
 
 ## Dependencias
 

@@ -14,9 +14,8 @@ usuario lo pida.
 
 El resultado son las herramientas elegidas instaladas y configuradas, una
 prueba semilla por tipo que pasa y los comandos registrados en
-`development.md` y en la ficha de `AGENTS.md`. Las pruebas semilla son
-también el fichero vecino que hace cargar las reglas de `.claude/rules/` al
-escribir las siguientes.
+`development.md` y en la ficha de `AGENTS.md`. Las pruebas semilla sirven
+de ejemplo para las siguientes.
 
 ## Límites
 
@@ -166,9 +165,8 @@ declara pendiente todo lo que dependía de ella.
 ## Fase 4: pruebas semilla
 
 Crea una prueba por cada tipo preparado que no tenga ya una, en su carpeta
-(`unit`, `integration` o `e2e`, según el tipo). Como aún no hay un fichero
-vecino, lee antes las reglas del tipo en `.claude/rules/` (`comun/pruebas.md`
-y las del lenguaje, y las de `inertia/` si existen).
+(`unit`, `integration` o `e2e`, según el tipo). Las reglas de
+`.claude/rules/` y la skill de pruebas del stack entran al crear el fichero.
 
 - Prueba comportamiento real del código existente: una página que se
   muestra, un componente que pinta su etiqueta o una ruta protegida que
@@ -212,7 +210,7 @@ test("muestra el nombre del usuario en la cabecera", () => {
    ficha de `AGENTS.md`.
 2. Completa la tabla "Base de datos de pruebas" con la respuesta a T4.
 3. Regenera los comandos de `test-runner` y sus permisos con
-   [Generar los comandos de test-runner](../setup-project-context/comandos-test-runner.md).
+   [Generar los comandos de test-runner](../regenerar-test-runner/SKILL.md).
 
 Termina con un informe con estas secciones:
 

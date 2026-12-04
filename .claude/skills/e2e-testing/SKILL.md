@@ -1,7 +1,9 @@
 ---
 name: e2e-testing
-description: Pruebas de extremo a extremo con Playwright - organización, localizadores, esperas, sesión reutilizada, configuración, pruebas intermitentes y artefactos en GitLab CI.
-disable-model-invocation: true
+description: Pruebas de extremo a extremo con Playwright - organización, sesión reutilizada, datos, configuración con Laravel o la SPA, pruebas intermitentes y job de GitLab CI. Úsala al escribir o corregir pruebas de Playwright.
+paths:
+  - "**/tests/e2e/**"
+  - "**/playwright.config.{js,ts,mjs,mts}"
 ---
 
 # Pruebas de extremo a extremo con Playwright
@@ -24,27 +26,6 @@ playwright.config.ts
 ```
 
 Un fichero por flujo de usuario, con nombres que describen el caso.
-
-## Localizadores y esperas
-
-```ts
-test("crea un pedido y lo muestra en el listado", async ({ page }) => {
-  await page.goto("/pedidos/nuevo");
-  await page.getByLabel("Referencia").fill("PED-1");
-  await page.getByRole("button", { name: "Guardar" }).click();
-
-  await expect(page.getByRole("alert")).toHaveText(/pedido creado/i);
-  await expect(page.getByRole("row", { name: /PED-1/ })).toBeVisible();
-});
-```
-
-- Localizadores por rol, etiqueta y texto, en el mismo orden que Testing
-  Library; `getByTestId` como último recurso.
-- Las acciones y los `expect` de Playwright esperan solos. Nunca
-  `page.waitForTimeout()`; si hace falta esperar una respuesta concreta,
-  `page.waitForResponse()`.
-- Comprueba lo que ve el usuario, no el estado interno ni la base de datos,
-  salvo que el efecto no sea visible.
 
 ## Sesión y datos
 
@@ -85,11 +66,8 @@ export default defineConfig({
 
 ## Pruebas intermitentes
 
-- Para confirmar que una prueba es intermitente:
-  `npx playwright test crear-pedido --repeat-each=10`.
-- Corrige la causa (espera fija, datos compartidos, orden entre pruebas).
-  Si hay que apartarla temporalmente, `test.fixme()` con el motivo y la
-  incidencia, nunca borrarla.
+- Corrige la causa. Si hay que apartarla temporalmente, `test.fixme()` con
+  el motivo y la incidencia, nunca borrarla.
 - Un reintento que pasa en CI es un aviso, no un éxito: revisa la traza.
 
 ## GitLab CI

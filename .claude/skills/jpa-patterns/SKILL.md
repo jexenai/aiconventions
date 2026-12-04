@@ -1,14 +1,16 @@
 ---
 name: jpa-patterns
 description: Patrones de JPA e Hibernate en Spring Boot con Oracle - entidades, relaciones, consultas, proyecciones, transacciones, bloqueo optimista, migraciones y conexión en WebLogic o JBoss. Úsala al diseñar o cambiar entidades, repositorios o consultas, o al resolver problemas de N+1, transacciones o rendimiento de acceso a datos.
-disable-model-invocation: true
+paths:
+  - "**/{models,repositories}/**/*.java"
+  - "**/db/{migration,changelog}/**"
 ---
 
 # Patrones de JPA
 
-Complementa `.claude/rules/java/patrones.md`, que ya fija relaciones `LAZY`,
-`JOIN FETCH` y paginación, y `.claude/rules/java/oracle.md`, si existe, con
-las restricciones de Oracle 19c. Aquí va el detalle.
+Complementa `.claude/rules/java/patrones.md` y
+`.claude/rules/java/oracle.md`, si existe, con las restricciones de Oracle
+19c. Aquí va el detalle.
 
 ## Entidades
 
@@ -71,10 +73,9 @@ public class Pedido {
 - `@Version` para bloqueo optimista en entidades que se editan de forma
   concurrente; traduce `OptimisticLockException` a 409 en el manejador
   centralizado.
-- `EnumType.STRING`, nunca `ORDINAL`: reordenar el enum corrompe los datos.
-- `equals()` y `hashCode()` basados en el identificador de negocio o en el
-  `id` con clase constante; nunca en todas las columnas ni en relaciones.
-- `@ManyToOne` es `EAGER` por defecto en JPA: decláralo `LAZY` siempre.
+- Relaciones `LAZY` siempre, también `@ManyToOne`, que es `EAGER` por
+  defecto. Carga lo necesario con `JOIN FETCH` o `@EntityGraph`, y pagina
+  los listados con `Pageable`.
 
 ## Auditoría
 
@@ -120,17 +121,10 @@ public record PedidoResumen(Long id, String referencia, EstadoPedido estado) {}
   el detalle en una segunda consulta.
 - `@Modifying(clearAutomatically = true)` para que el contexto de
   persistencia no devuelva datos obsoletos tras una actualización masiva.
-- Escrituras masivas con `hibernate.jdbc.batch_size` y `order_inserts`; con
-  `GenerationType.IDENTITY` Hibernate desactiva el *batching*.
-- Para ver el SQL real al depurar: `logging.level.org.hibernate.SQL=DEBUG`,
-  nunca en producción.
 
 ## Transacciones
 
 - Transacciones cortas: nada de llamadas HTTP ni esperas dentro.
-- `@Transactional` funciona por proxy: una llamada desde la misma clase no
-  abre transacción.
-- Por defecto solo se revierte con excepciones no comprobadas.
 - `spring.jpa.open-in-view=false`: evita consultas perezosas desde la capa
   web, que ocultan N+1 y alargan la conexión.
 

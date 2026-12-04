@@ -1,14 +1,16 @@
 ---
 name: react-testing
-description: Pruebas de componentes y hooks de React con React Testing Library, Vitest o Jest y MSW - configuración, proveedores, red simulada, asincronía, accesibilidad con axe y cuándo pasar a Playwright. Úsala al escribir o corregir pruebas de componentes, hooks o páginas React.
-disable-model-invocation: true
+description: Pruebas de componentes y hooks de React con React Testing Library, Vitest o Jest y MSW - servidor de MSW, proveedores, páginas de Inertia, hooks con contexto y accesibilidad con axe. Úsala al escribir o corregir pruebas de componentes, hooks o páginas React.
+paths:
+  - "**/*.{test,spec}.{js,jsx,ts,tsx}"
+  - "**/__tests__/**/*.{js,jsx,ts,tsx}"
+  - "**/vitest.config.{js,ts,mjs,mts}"
 ---
 
 # Pruebas en React
 
 Complementa `.claude/rules/react/pruebas.md`, que fija herramientas,
-carpetas (`unit`, `integration`, `e2e`), prioridad de consultas, `userEvent`
-y la regla de no usar *snapshots*. Con OpenSpec, el orden de pruebas
+carpetas (`unit`, `integration`, `e2e`) y la regla de no usar *snapshots*. Con OpenSpec, el orden de pruebas
 primero lo fija `openspec/config.yaml`.
 
 ## Red simulada con MSW
@@ -65,11 +67,6 @@ test("muestra un error si falla el guardado", async () => {
 });
 ```
 
-- `userEvent.setup()` una vez por prueba y cada acción con `await`.
-- `queryBy*` para comprobar que algo **no** está;
-  `waitForElementToBeRemoved` para lo que desaparece.
-- Los avisos de `act()` indican un fallo real (actualización tras desmontar,
-  asincronía sin esperar): corrígelos, no los silencies.
 
 ## *Hooks* con contexto
 
@@ -95,14 +92,7 @@ test("el formulario no tiene infracciones de accesibilidad", async () => {
 });
 ```
 
-Detecta etiquetas y `alt` que faltan, ARIA incorrecto y orden de
-encabezados. No mide el contraste real: JSDOM no aplica CSS.
-
-## Cuándo pasar a Playwright
-
-JSDOM no tiene maquetación real, *scroll*, arrastrar y soltar, portapapeles,
-descargas ni navegación entre páginas. Para eso, o para un flujo completo de
-usuario, usa Playwright.
+No mide el contraste real: JSDOM no aplica CSS.
 
 ## Comandos
 

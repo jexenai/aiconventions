@@ -1,9 +1,9 @@
 ---
-name: "Leer requisitos"
-description: "Lee los requisitos de docs/, los planifica en changes de OpenSpec con hitos mostrables y documenta el orden y las dependencias"
+name: leer-requisitos
+description: Lee los requisitos de docs/, los planifica en changes de OpenSpec con hitos mostrables y documenta el orden y las dependencias. Úsalo solo cuando el usuario lo invoque.
 argument-hint: "[ruta del documento de requisitos, opcional]"
 allowed-tools: Bash(openspec:*)
-category: "Workflow"
+disable-model-invocation: true
 ---
 
 Planifica los requisitos del proyecto como una serie de changes de OpenSpec.

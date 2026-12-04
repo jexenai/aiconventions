@@ -5,9 +5,7 @@ paths:
 # PHP: patrones de Laravel
 
 Al crear un endpoint o cambiar uno ya expuesto, lee antes
-`.claude/skills/api-design/SKILL.md`, si existe. Al crear o cambiar un caso
-de uso, un validador, un modelo o una consulta, lee antes
-`.claude/skills/laravel-patterns/SKILL.md`, si existe.
+`.claude/skills/api-design/SKILL.md`, si existe.
 
 ## Carpetas
 
@@ -75,13 +73,10 @@ está en `comun/organizacion-backend.md`. Aquí, solo lo propio de Laravel:
   (`solicituds`, `motivo_denegacions`). Lo demás, por la convención de
   Laravel: sin `$primaryKey` ni claves foráneas explícitas en las
   relaciones.
-- Relaciones con `with()` para evitar consultas N+1, y
-  `Model::preventLazyLoading()` fuera de producción para detectarlas.
-- Listados con `paginate()`, nunca `all()` sin límite.
-- *Scopes* para las consultas repetidas y `casts` para tipar atributos.
+- `Model::preventLazyLoading()` fuera de producción, para detectar las
+  consultas N+1.
 
-## Configuración y colas
+## Configuración
 
 - `config()` en el código; `env()` solo dentro de `config/`, porque con la
   configuración en caché devuelve `null` fuera de ahí.
-- El trabajo lento (correos, integraciones, procesos pesados) va a *jobs*.

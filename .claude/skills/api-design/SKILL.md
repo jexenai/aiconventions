@@ -39,26 +39,15 @@ implementar.
 
 ## Métodos y códigos
 
-| Método | Uso | Respuesta correcta |
-| ------ | --- | ------------------ |
-| `GET` | Leer; sin efectos | 200 |
-| `POST` | Crear o lanzar una acción | 201 con cabecera `Location` al crear; 200 o 202 en acciones |
-| `PUT` | Sustituir entero | 200 con el recurso o 204 |
-| `PATCH` | Modificar en parte | 200 con el recurso |
-| `DELETE` | Borrar | 204 |
+Los códigos HTTP estándar, con estas decisiones:
 
-| Error | Cuándo |
-| ----- | ------ |
-| 400 | Petición mal formada (JSON inválido, tipo incorrecto) |
-| 401 | Sin autenticar o con credenciales no válidas |
-| 403 | Autenticado sin permiso |
-| 404 | No existe, o existe pero es ajeno y no debe revelarse |
-| 409 | Conflicto de estado: duplicado, versión obsoleta (`@Version`), transición no permitida |
-| 422 | Datos bien formados pero no válidos (validación) |
-| 429 | Límite de peticiones, con `Retry-After` |
-| 500 | Error inesperado, sin detalles internos |
-
-Nunca 200 con un `"success": false` en el cuerpo.
+- Crear responde 201 con cabecera `Location`; borrar, 204.
+- 400 solo para la petición mal formada (JSON inválido, tipo incorrecto); la
+  validación de datos bien formados es 422, en Spring y en Laravel.
+- 404 también para un recurso ajeno que no debe revelarse.
+- 409 para conflictos de estado: duplicado, versión obsoleta (`@Version`),
+  transición no permitida.
+- Nunca 200 con un `"success": false` en el cuerpo.
 
 ## Respuestas
 
@@ -70,7 +59,6 @@ Nunca 200 con un `"success": false` en el cuerpo.
   Spring (Jackson) y `snake_case` en Laravel (Eloquent). No los mezcles.
 - Fechas en ISO 8601 con zona (`2026-01-15T10:30:00Z`); importes con
   decimales exactos (`BigDecimal`, `decimal` de Eloquent), nunca `float`.
-- Identificadores opacos: el cliente no debe deducir nada de ellos.
 
 ## Errores
 
@@ -124,21 +112,17 @@ pueda interpretar y, en validación, el detalle por campo.
 ## Versionado y compatibilidad
 
 - Sin versión en la ruta: la API evoluciona con cambios compatibles.
-- Compatibles: añadir endpoints, campos de respuesta o parámetros
-  opcionales.
-- Incompatibles, solo con acuerdo explícito con los clientes y despliegue
-  coordinado: quitar o renombrar campos, cambiar tipos o nulabilidad, cambiar
-  rutas o la autenticación. Si ambas formas deben convivir, publica un
-  recurso nuevo y anuncia la retirada del antiguo con la cabecera `Sunset`.
+- Los incompatibles (quitar o renombrar campos, cambiar tipos, nulabilidad,
+  rutas o autenticación), solo con acuerdo explícito con los clientes y
+  despliegue coordinado. Si ambas formas deben convivir, publica un recurso
+  nuevo y anuncia la retirada del antiguo con la cabecera `Sunset`.
 
 ## Antes de dar por terminado un endpoint
 
 - [ ] URL, método y códigos según esta guía y los endpoints existentes.
-- [ ] Entrada validada y errores en el formato común.
-- [ ] Autenticación exigida, o marcado como público de forma explícita.
+- [ ] Errores en el formato común.
 - [ ] Autorización sobre el recurso concreto, no solo el rol.
 - [ ] Listados paginados con tamaño máximo.
-- [ ] Sin detalles internos en errores (trazas, SQL, clases).
 - [ ] Contrato OpenAPI actualizado, si el proyecto lo mantiene.
 - [ ] Esquema del cuerpo de la petición con un `example` completo.
 - [ ] Operación con `tags` del recurso al que pertenece.

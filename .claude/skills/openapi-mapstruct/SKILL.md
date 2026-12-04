@@ -1,7 +1,8 @@
 ---
 name: openapi-mapstruct
 description: DTO generados desde el contrato OpenAPI y mapeo entidad-DTO con MapStruct - configuración de Maven, configuración compartida de mappers, lectura, alta, modificación, paginación, referencias, objetos embebidos, texto con formato propio y pruebas. Úsala al crear o cambiar un mapper, o al exponer una entidad nueva en la API.
-disable-model-invocation: true
+paths:
+  - "**/mappers/**/*.java"
 ---
 
 # DTO de OpenAPI y mapeo con MapStruct

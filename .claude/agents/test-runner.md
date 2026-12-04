@@ -34,8 +34,8 @@ Sin generar.
 <!-- comandos-test-runner:fin -->
 
 Si el bloque dice «Sin generar», no ejecutes nada y devuelve solo: «No
-ejecutado: comandos sin generar. Ejecuta setup-project-context o
-setup-testing.»
+ejecutado: comandos sin generar. Ejecuta setup-project-context,
+setup-testing o regenerar-test-runner.»
 
 ## Alcance
 

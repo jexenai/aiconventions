@@ -1,6 +1,6 @@
 ---
 name: laravel-security
-description: Seguridad en Laravel 12 o superior - Sanctum (SPA y tokens), sesión, policies, validación, CSRF, CORS, cabeceras, límite de peticiones, ficheros, colas y registro de eventos de seguridad. Úsala al añadir o cambiar autenticación, autorización, endpoints expuestos o configuración de producción.
+description: Seguridad en Laravel 12 o superior - Sanctum (SPA y tokens), sesión, policies, validación, CSRF, CORS, cabeceras, límite de peticiones y registro de eventos de seguridad. Úsala al añadir o cambiar autenticación, autorización, endpoints expuestos o configuración de producción.
 disable-model-invocation: true
 ---
 
@@ -62,21 +62,6 @@ Route::put('/pedidos/{pedido}', ...)->middleware('can:update,pedido');
   explícita del proyecto.
 - En la API, un recurso ajeno responde 403 o 404, nunca los datos.
 
-## Modelos
-
-- `$hidden` para contraseñas, tokens y secretos de doble factor.
-- Contraseñas con `Hash::make()` o el cast `'password' => 'hashed'`; nunca
-  `md5()` ni `sha1()`. Casts `'encrypted'` o `'encrypted:array'` para datos
-  sensibles en reposo.
-- `$request->safe()->only([...])` cuando solo parte de lo validado debe
-  llegar al modelo.
-
-## Salida en JavaScript
-
-En Blade, los datos para scripts van con `@js($datos)`, no con
-`{{ json_encode(...) }}`. Si hay que permitir HTML de usuario, sanea con una
-lista blanca (HTMLPurifier) antes de guardarlo o de mostrarlo.
-
 ## CSRF y CORS
 
 - Excluye de CSRF solo rutas con otra verificación, como *webhooks*
@@ -101,24 +86,8 @@ del proxy: con `*`, cualquiera falsifica la IP de origen.
   `Referrer-Policy`, `Content-Security-Policy` y
   `frame-ancestors 'none'`.
 - HTTPS forzado (`URL::forceScheme('https')` en producción o en Apache).
-- `php artisan config:cache` en el despliegue; `APP_KEY` definida y nunca
-  compartida entre entornos.
-- `APP_DEBUG=false` en producción: con `true`, los errores muestran trazas y
-  configuración.
-
-## Ficheros
-
-- Reglas `file`, `mimes`, `extensions` y `max` (y `dimensions` en
-  imágenes).
-- Guárdalos con nombre generado y fuera de `public/`, salvo que deban ser
-  públicos.
-- Documentos privados en el disco `local`, servidos con una ruta que
-  autoriza, o con `Storage::temporaryUrl()` si el disco lo admite.
-
-## Colas
-
-- `ShouldBeEncrypted` en *jobs* con datos sensibles.
-- Pasa identificadores, no modelos con datos sensibles serializados.
+- `php artisan config:cache` en el despliegue; `APP_KEY` nunca compartida
+  entre entornos.
 
 ## Registro de eventos de seguridad
 

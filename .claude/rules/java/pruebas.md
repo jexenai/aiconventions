@@ -6,9 +6,6 @@ paths:
 
 JUnit 5, Hamcrest y Mockito.
 
-Antes de escribir o corregir una prueba, lee
-`.claude/skills/springboot-tdd/SKILL.md`, si existe.
-
 ## Carpetas
 
 Bajo `src/test/java/<paquete raíz>/`, con la misma ruta que el código
@@ -43,7 +40,6 @@ probado dentro de cada una:
 - Dobles en el contexto de Spring con `@MockitoBean` desde Spring Boot 3.4,
   donde `@MockBean` queda obsoleto (se elimina en Spring Boot 4). Con una
   versión anterior a la 3.4, `@MockBean`: `@MockitoBean` aún no existe.
-- Variantes del mismo caso con `@ParameterizedTest`.
 - Código asíncrono con Awaitility, no con `Thread.sleep()`.
 - Toda prueba lleva al menos una aserción (de Hamcrest o, con MockMvc, un
   `andExpect`), también las de arranque del contexto (p. ej.

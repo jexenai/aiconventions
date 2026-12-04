@@ -5,9 +5,7 @@ paths:
 # Java: patrones de Spring Boot
 
 Al crear un endpoint o cambiar uno ya expuesto, lee antes
-`.claude/skills/api-design/SKILL.md`, si existe. Al crear o cambiar una
-entidad, un repositorio o una consulta, lee antes
-`.claude/skills/jpa-patterns/SKILL.md`, si existe.
+`.claude/skills/api-design/SKILL.md`, si existe.
 
 ## Paquetes
 
@@ -81,9 +79,8 @@ está en `comun/organizacion-backend.md`. Aquí, solo lo propio de Spring Boot:
   excepción de dominio a su código HTTP y los errores de Bean Validation a
   422 (`api-design`).
 
-## Inyección y configuración
+## Configuración
 
-- Inyección por constructor con campos `final`; nunca `@Autowired` en campos.
 - Configuración en clases `@ConfigurationProperties` tipadas, no en `@Value`
   repartidos.
 
@@ -102,7 +99,4 @@ está en `comun/organizacion-backend.md`. Aquí, solo lo propio de Spring Boot:
   Excepciones, con `name` explícito y un comentario que lo explique: una
   tabla heredada que no sigue la convención, o un nombre que resultaría ser
   una palabra reservada de la base de datos (`oracle.md`, si existe).
-- Relaciones `LAZY`. Carga lo necesario con `JOIN FETCH` o `@EntityGraph`
-  para evitar consultas N+1.
-- Listados paginados con `Pageable` y `Page<T>`.
 - `CascadeType.ALL` y `orphanRemoval` solo si el hijo no existe sin el padre.

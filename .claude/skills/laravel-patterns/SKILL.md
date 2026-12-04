@@ -1,7 +1,8 @@
 ---
 name: laravel-patterns
 description: Ejemplos de la arquitectura de Laravel que fijan las reglas - caso de uso, validador de entidad y excepción de dominio, controlador con FormRequest y Resource, y Eloquent como capa de datos (modelo, scopes, relaciones, transacciones) con Oracle. Úsala al crear o cambiar un caso de uso, un validador, un modelo o una consulta.
-disable-model-invocation: true
+paths:
+  - "**/app/{Actions,Validator,Models}/**/*.php"
 ---
 
 # Patrones de Laravel

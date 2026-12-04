@@ -7,7 +7,8 @@ Los agentes no lo leen durante su trabajo.
 ## Principios
 
 - **Carga bajo demanda.** De lo que aporta el proyecto, solo `AGENTS.md` y
-  las descripciones de skills y subagentes están siempre en contexto. La
+  las descripciones de los subagentes y de las skills que el modelo puede
+  invocar están siempre en contexto. La
   memoria automática de Claude Code está desactivada en
   `.claude/settings.json` para que todo el equipo trabaje con las mismas
   instrucciones. El resto se lee cuando la tarea lo necesita: documentos enlazados desde la tabla
@@ -29,10 +30,10 @@ Los agentes no lo leen durante su trabajo.
 - **Controles que no dependen del modelo.** Lo que no debe ocurrir nunca va
   en `.claude/settings.json` o en un hook, no solo en texto.
   Las reglas de `Bash(…)` no cubren la herramienta PowerShell que Claude
-  Code ofrece en Windows: cada regla `ask` se declara para las dos. Los
-  permisos `allow` del commit inicial (`git init`, `git add`,
-  `git commit`) solo existen para la fase 0 del setup, que los retira al
-  terminar; si se quedaran, «no hagas commits sin petición» dependería solo
+  Code ofrece en Windows: cada regla `ask` se declara para las dos, y
+  también los `allow` del commit de la fase 0. Esos permisos (`git init`,
+  `git add`, `git commit`) solo existen para la fase 0 del setup, que los
+  retira al terminar; si se quedaran, «no hagas commits sin petición» dependería solo
   del texto.
 
 ## Skills y agentes
@@ -56,9 +57,10 @@ Los agentes no lo leen durante su trabajo.
   copias enlazadas no aportaba nada. `.claude/skills/README.md` es el
   catálogo que enlaza `AGENTS.md`.
 - Los comandos `/opsx:*` no se versionan en la plantilla: los genera
-  OpenSpec al instalarlo y así corresponden a su versión. El único comando
-  propio es `/leer_requisitos`, que depende de OpenSpec y por eso tiene su
-  fila en la tabla de retirada del setup.
+  OpenSpec al instalarlo y así corresponden a su versión. La única skill
+  propia ligada a OpenSpec es `/leer-requisitos`, que por eso tiene su
+  fila en la tabla de retirada del setup. Como crea cambios de OpenSpec,
+  solo se ejecuta al invocarla (`disable-model-invocation`).
 - Solo tres procedimientos pueden instalar, y siempre con confirmación en el
   momento: `setup-openspec` (OpenSpec), `setup-testing` (herramientas de
   pruebas y análisis, como dependencias de desarrollo) y `liberar-version`
@@ -67,9 +69,8 @@ Los agentes no lo leen durante su trabajo.
 - `setup-testing` elige las herramientas en su propia tabla, no en
   `templates/`, hasta que se decida cómo declarar el estándar de pruebas en
   las plantillas. Las versiones las toma de la documentación oficial,
-  compatibles con el manifiesto. Sus pruebas semilla existen también para
-  que la primera prueba escrita a mano tenga un fichero vecino y cargue las
-  reglas.
+  compatibles con el manifiesto. Sus pruebas semilla dejan una prueba
+  real de cada tipo que sirve de ejemplo para las siguientes.
 
 ### Revisores
 
@@ -114,48 +115,65 @@ Los agentes no lo leen durante su trabajo.
   bloque de comandos vacío, y el setup lo especializa.
 - Usa `haiku`, que no debe interpretar una tabla con huecos, filas
   compartidas o comandos que corrigen. Por eso el criterio va en
-  [Generar los comandos de test-runner](../.claude/skills/setup-project-context/comandos-test-runner.md),
+  [Generar los comandos de test-runner](../.claude/skills/regenerar-test-runner/SKILL.md),
   que aplica un modelo capaz con el usuario delante: elige solo comandos de
   lectura, compila sin pruebas, separa unitarias e integración, marca las
   inclusiones, incorpora el "Entorno local" y bloquea las filas con base de
   datos sin confirmar. El agente solo ejecuta las filas del bloque.
 - La fuente sigue siendo la tabla "Comandos" de `development.md`, que usa
   también la conversación principal. El bloque es derivado: lo regeneran
-  `setup-project-context`, `setup-testing` y cualquier tarea que cambie la
+  `setup-project-context`, `setup-testing`, `/regenerar-test-runner` y cualquier tarea que cambie la
   tabla, la "Base de datos de pruebas" o el "Entorno local".
-- El mismo paso añade cada comando ejecutable a `permissions.allow`, para
-  que el agente no dependa de confirmaciones al ejecutarse en segundo plano.
-  Lo añade como `Bash(…)` y como `PowerShell(…)`: el agente declara las dos
-  herramientas y una regla de una no cubre la otra.
+- El bloque y sus permisos los escribe
+  `scripts/generar-test-runner.sh` de la skill `regenerar-test-runner`, con las filas
+  que decide el modelo: comprueba su forma, rechaza los comandos que
+  escriben ficheros y sincroniza `permissions.allow` (quita las reglas de
+  las filas anteriores y añade las nuevas), para que el agente no dependa de
+  confirmaciones al ejecutarse en segundo plano. Las añade como `Bash(…)` y
+  como `PowerShell(…)`: el agente declara las dos herramientas y una regla
+  de una no cubre la otra.
 - Ejecuta pruebas, así que no lleva el hook de los revisores, sino el suyo
   (`.claude/hooks/test-runner-solo-bloque.sh`): solo deja pasar los
   comandos del bloque generado, escritos igual, y bloquea las filas
   marcadas «no ejecutar». Así, que no instale, no arregle ni lance una
   migración no depende de que un modelo pequeño obedezca su prompt. Los dos
-  hooks comparten la lectura del comando en `leer-comando.sh`. Su valor está en no llenar el contexto principal con la salida
+  hooks comparten la lectura del comando en `leer-comando.sh`, y el de
+  `test-runner` lee las celdas del bloque con `.claude/lib/celdas.sh`, el mismo fichero
+  que usa `generar-test-runner.sh` al escribirlo: así no pueden leerlas de
+  forma distinta. Su valor está en no llenar el contexto principal con la salida
   de la suite.
 
 ### Skills de código
 
 Detalle y ejemplos que no caben en las reglas, en las que se basan sin
-repetirlas. Llevan `disable-model-invocation: true`: Claude no las carga por
-su cuenta, para no duplicar lo que ya leen los revisores. Se usan de tres
-formas:
+repetirlas. Solo recogen decisiones de la casa y ejemplos con sus nombres: lo
+que un modelo actual ya sabe del framework (códigos HTTP, buenas prácticas
+de Testing Library o de WCAG) no se repite. Hay dos grupos, según qué marca
+el momento de usarlas (el mismo criterio que en las reglas):
 
-- El programador las invoca cuando le interesan (`/springboot-tdd`).
-- Los revisores leen las suyas si el alcance lo requiere.
-- Una regla o `development.md` indica leerla antes de una tarea concreta:
-  `springboot-security` y `laravel-security` al cambiar la configuración de
-  seguridad, la autenticación o la subida de ficheros, `api-design` al crear
-  o cambiar un endpoint, `jpa-patterns` al crear o cambiar una entidad, un
-  repositorio o una consulta, `laravel-patterns` al crear o cambiar un
-  caso de uso, un validador, un modelo o una consulta, `openapi-mapstruct` al crear o cambiar un
-  mapper, `springboot-tdd`, `laravel-tdd` y `react-testing` antes de
-  escribir o corregir una prueba de su stack,
-  `e2e-testing` al escribir pruebas de Playwright, `frontend-a11y` antes de
-  crear o cambiar un formulario o un componente interactivo y `contract-first` antes
-  de cambiar el contrato de la API.
-  La lectura funciona aunque la skill no sea invocable por el modelo.
+- **Por tipo de fichero**, con `paths:` en su cabecera: `springboot-tdd`,
+  `laravel-tdd` y `react-testing` (ficheros de prueba), `e2e-testing`
+  (`tests/e2e/` y la configuración de Playwright), `jpa-patterns`
+  (`models/`, `repositories/` y migraciones), `openapi-mapstruct`
+  (`mappers/`) y `laravel-patterns` (`app/Actions`, `app/Validator` y
+  `app/Models`). Claude Code no las carga al arrancar: al leer, crear o
+  editar un fichero que coincide, registra su descripción y el modelo
+  decide invocarla. Se comprobó con una skill de sonda: Opus y Sonnet la
+  invocaron solos al escribir una prueba; Haiku, no. Por eso no llevan
+  `disable-model-invocation` (con él, `paths` no tendría efecto para el
+  modelo) y las reglas ya no dicen «léela antes de…». Hasta que se toca un
+  fichero que coincide, tampoco están disponibles como `/comando`.
+- **Por acción**, con `disable-model-invocation: true`: `api-design` al
+  crear o cambiar un endpoint, `springboot-security` y `laravel-security`
+  al cambiar la seguridad o la autenticación, `frontend-a11y` antes de
+  crear o cambiar un formulario o un componente interactivo y
+  `contract-first` antes de cambiar el contrato de la API. Ningún fichero
+  delata ese momento, así que una línea de la regla indica leerlas. La
+  lectura funciona aunque la skill no sea invocable por el modelo, y el
+  programador puede invocarlas (`/api-design`).
+
+Los revisores leen las suyas con Read si el alcance lo requiere, sea cual
+sea su grupo.
 
 ### Manual de usuario
 
@@ -191,7 +209,7 @@ formas:
 
 ## Reglas de código
 
-| Regla | Se carga al leer |
+| Regla | Se carga al leer, crear o editar |
 | ----- | ---------------- |
 | `comun/estilo-codigo.md` | Cualquier fichero de código de los stacks (`.java`, `.php`, `.js`, `.jsx`, `.ts`, `.tsx`) |
 | `comun/seguridad.md` | Solo backend: `.java`, `.php` y `.sql` |
@@ -207,15 +225,24 @@ formas:
 | `inertia/pruebas.md` | Pruebas PHP de `tests/` |
 
 - Cada regla declara `paths:` en su cabecera, así que Claude Code solo la
-  carga al leer un fichero que coincide: una tarea sin código no las carga, y
+  carga al leer, crear o editar un fichero que coincide: una tarea sin código no las carga, y
   un proyecto Java no carga las de PHP ni React aunque estén copiadas.
+- Que la regla y la skill por tipo de fichero actúan ya sobre el primer
+  fichero creado, sin leer antes otro del mismo tipo, se comprobó con una
+  sonda en Claude Code 2.1.285. Por eso `development.md` y `setup-testing`
+  ya no piden leer antes un fichero vecino ni las reglas. Es lo que más
+  importa en una aplicación nueva, donde casi todo se crea desde cero. Si
+  una versión posterior cambia la carga, repite la sonda: una regla que
+  pida una marca inconfundible (por ejemplo, el comentario
+  `// sonda-regla` en la primera línea) y una sesión nueva que cree el
+  primer fichero de ese tipo sin leer nada antes. Si ese primer `Write`
+  no lleva la marca, recupera la lectura previa de las reglas en
+  `setup-testing` y en `development.md`.
 - Elige la herramienta según lo que marca el momento. Si lo marca un tipo de
   fichero (una prueba, el `pom.xml`, una migración), usa una regla con un
   `paths:` preciso. Si lo marca una acción que ningún fichero delata (crear
   un endpoint, cambiar la seguridad, desplegar), usa una skill y una línea en
   la regla que diga «léela antes de…».
-- Una regla entra al leer un fichero que coincide, no al crearlo: por eso
-  `development.md` pide leer un fichero vecino antes de crear uno nuevo.
 - Una regla cargada no se descarga hasta que termina la sesión o se compacta
   la conversación. Con Inertia, controlador y página forman un mismo
   contrato: trabájalos en la misma sesión aunque el cambio sea grande.
@@ -256,7 +283,19 @@ formas:
   fusiona en `.mcp.json` solo cuando el stack los declara. Así un backend sin
   interfaz no arrastra un catálogo de componentes.
 - La plantilla trae las reglas, revisores y skills de todos los stacks, y el
-  setup retira lo que el proyecto no usa según la tabla fija de su sección
-  "Retirar los stacks no usados". Cualquier artefacto nuevo que dependa de un
-  stack necesita su fila en esa tabla, y las referencias a él desde otros
-  ficheros, la salvedad «si existe».
+  setup retira lo que el proyecto no usa con
+  `.claude/skills/setup-project-context/scripts/retirar-stacks.sh`. Cualquier
+  artefacto nuevo que dependa de un stack necesita su entrada en la lista
+  `componentes` de ese script, y las referencias a él desde otros ficheros,
+  la salvedad «si existe». Si es una parte de un fichero que se conserva,
+  rodéala con las marcas `<!-- stack:<marca>:inicio -->` y `:fin`, como
+  las secciones de `development.md`.
+- El setup es una skill larga y de muchas preguntas, así que es fácil que la
+  conversación se compacte a mitad. Tras compactar, Claude Code solo
+  conserva los primeros 5.000 tokens de cada skill invocada. Por eso su
+  `SKILL.md` es un núcleo breve (límites, orden de fases, mecanismo de
+  preguntas) y el detalle de cada fase está en un anexo que se lee al
+  empezarla. Lo mecánico (retirar stacks, escribir el bloque de
+  `test-runner`, fusionar `.mcp.json`) lo hacen scripts de `scripts/`, que
+  usan `node` o, si no hay, `php` para el JSON; sin ninguno de los dos,
+  indican la edición que hay que hacer a mano.

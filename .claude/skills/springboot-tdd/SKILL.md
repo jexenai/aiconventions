@@ -1,7 +1,8 @@
 ---
 name: springboot-tdd
 description: Pruebas en Spring Boot 3 y 4 con JUnit 5, Hamcrest, Mockito, MockMvc, spring-security-test y Testcontainers, con ejemplos por capa. Úsala al escribir o corregir pruebas de casos de uso, validadores, controladores o repositorios, o al implementar una funcionalidad con pruebas primero.
-disable-model-invocation: true
+paths:
+  - "**/src/test/**/*.java"
 ---
 
 # Pruebas en Spring Boot
@@ -112,11 +113,6 @@ class PedidoRepositoryTest {
 > detectar la mayoría de problemas de dialecto; si el proyecto usa algo
 > propio de 19c, las pruebas de integración van contra la base de datos de
 > integración del equipo.
-
-## Datos de prueba
-
-Constructores de datos (*builders*) o métodos fábrica con valores por
-defecto válidos, y en cada prueba solo los campos que importan para el caso.
 
 ## Comandos
 

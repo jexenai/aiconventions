@@ -969,10 +969,12 @@
     <h1>De la petición al commit</h1>
     <p class="entradilla">
       El ciclo completo de la plantilla, seguido de principio a fin sobre un caso
-      real: <strong>un formulario de alta de clientes</strong> en un proyecto
-      Laravel con vistas React. Cada paso indica <strong>quién lo ejecuta</strong> y
-      <strong>qué tiene el agente principal delante</strong> en ese momento, porque eso es lo
-      que hace predecible el resultado.
+      real: <strong>un formulario de alta de clientes</strong> en un monorepo con
+      <strong>dos tecnologías</strong>: un backend Spring Boot con contrato OpenAPI
+      en <code>backend/</code> y una SPA React en <code>frontend/</code>, con el
+      harness en la raíz. Cada paso indica <strong>quién lo ejecuta</strong> y
+      <strong>qué tiene el agente principal delante</strong> en ese momento, porque
+      eso es lo que hace predecible el resultado.
     </p>
     <div class="actores">
       <span class="actores-rotulo">Actores</span>
@@ -991,6 +993,7 @@
     <ol>
       <li><a href="#empezar">Para empezar</a></li>
       <li><a href="#reparto">El reparto</a></li>
+      <li><a href="#monorepo">Un harness, dos proyectos</a></li>
       <li><a href="#adopcion">0 · Adopción</a></li>
       <li><a href="#arranque">1 · Arranque</a></li>
       <li><a href="#encuadre">2 · Encuadre</a></li>
@@ -1037,8 +1040,9 @@
           <dt>Subagente de pruebas</dt>
           <dd>El agente <code>test-runner</code>, en el que el agente principal delega las
           comprobaciones del área o de la suite. Usa los comandos que el proyecto tiene
-          registrados y devuelve solo el resultado y los fallos, para que la salida
-          completa no llene la ventana. Tampoco modifica código.</dd>
+          registrados, cada uno en la carpeta de su parte, y devuelve solo el resultado
+          y los fallos, para que la salida completa no llene la ventana. Tampoco
+          modifica código.</dd>
         </div>
         <div>
           <dt>Ventana de contexto</dt>
@@ -1048,14 +1052,15 @@
         </div>
         <div>
           <dt>Regla</dt>
-          <dd>Una hoja corta de pautas de un lenguaje (PHP, React…). Entra sola en la
-          ventana cuando el agente principal abre un fichero de ese lenguaje. Nadie tiene que
-          acordarse de pedirla.</dd>
+          <dd>Una hoja corta de pautas de un lenguaje (Java, React…). Entra sola en la
+          ventana cuando el agente principal abre o crea un fichero de ese lenguaje,
+          esté en la carpeta que esté. Nadie tiene que acordarse de pedirla.</dd>
         </div>
         <div>
           <dt>Skill</dt>
           <dd>Un procedimiento o guía más larga que solo se carga cuando se invoca
-          (<code>/commit</code>) o cuando una regla dice «léela antes de…».</dd>
+          (<code>/commit</code>), cuando se toca un fichero de su tipo o cuando una
+          regla dice «léela antes de…».</dd>
         </div>
         <div>
           <dt>Escenario</dt>
@@ -1077,6 +1082,7 @@
         <li><span class="etapa u">Petición</span></li>
         <li><span class="etapa s">Escenarios</span></li>
         <li><span class="etapa u">Revisas y apruebas</span></li>
+        <li><span class="etapa">Contrato</span></li>
         <li><span class="etapa r">Prueba en rojo</span></li>
         <li><span class="etapa v">Código en verde</span></li>
         <li><span class="etapa">Ordenar</span></li>
@@ -1089,7 +1095,8 @@
       <p>
         Las etapas en verde claro son decisiones tuyas: el agente principal propone, pero no
         avanza sin ti. Las moradas las conduce OpenSpec, la herramienta de
-        especificaciones. El trío rojo, verde y ordenar se repite por cada escenario.
+        especificaciones. El contrato OpenAPI se cambia antes que el código de las dos
+        partes, y el trío rojo, verde y ordenar se repite por cada escenario.
       </p>
     </section>
 
@@ -1113,18 +1120,18 @@
           <tbody>
             <tr>
               <td><span class="actor a-harness">Harness</span></td>
-              <td>El programa que envuelve al modelo (Claude Code). Carga <code>AGENTS.md</code> y las reglas por ruta, aplica permisos y arranca los servidores MCP</td>
+              <td>El programa que envuelve al modelo (Claude Code). Carga <code>AGENTS.md</code> y las reglas por ruta, aplica permisos y hooks, y arranca los servidores MCP</td>
               <td>No interpreta la documentación: no sabe qué dice la ficha</td>
             </tr>
             <tr>
               <td><span class="actor a-agente">Agente principal</span></td>
-              <td>La conversación con la que trabajas: lee, decide qué documento abrir, llama a las herramientas, escribe el código y las pruebas, y lanza los subagentes cuando se lo confirmas</td>
+              <td>La conversación con la que trabajas: lee, decide qué documento abrir, llama a las herramientas, escribe el código y las pruebas de las dos partes, y lanza los subagentes cuando se lo confirmas</td>
               <td>No puede saltarse un permiso ni aprobar un servidor</td>
             </tr>
             <tr>
               <td><span class="actor a-skill">Skill</span></td>
               <td>Aporta un procedimiento o una guía cuando la tarea coincide</td>
-              <td>No se ejecuta sola: el agente principal o quien desarrolla la invoca</td>
+              <td>Los procedimientos no se ejecutan solos: el agente principal o quien desarrolla los invoca</td>
             </tr>
             <tr>
               <td><span class="actor a-spec">OpenSpec</span></td>
@@ -1133,17 +1140,17 @@
             </tr>
             <tr>
               <td><span class="actor a-revisor">Subagente revisor</span></td>
-              <td>Un subagente que lanza el agente principal: otro agente, con su propia ventana limpia, que lee el cambio terminado y devuelve un informe</td>
-              <td>No modifica código y no se lanza si el usuario no lo pide o lo confirma</td>
+              <td>Un subagente que lanza el agente principal: otro agente, con su propia ventana limpia, que lee el cambio terminado y devuelve un informe. Hay uno por tecnología, así que un cambio que cruza las dos partes tiene uno por parte</td>
+              <td>No modifica código, no ejecuta pruebas y no se lanza si el usuario no lo pide o lo confirma</td>
             </tr>
             <tr>
               <td><span class="actor a-pruebas">Subagente de pruebas</span></td>
-              <td>El agente <code>test-runner</code>: ejecuta formato, análisis, compilación y pruebas con los comandos que el setup le escribe a partir de <code>development.md</code>, acotado al alcance que le indica el agente principal, y devuelve solo el resultado y los fallos</td>
+              <td>El agente <code>test-runner</code>: ejecuta formato, análisis, compilación y pruebas con los comandos que el setup le escribe a partir de <code>development.md</code>, cada uno en el directorio de su parte, acotado al alcance que le indica el agente principal, y devuelve solo el resultado y los fallos</td>
               <td>No modifica código, no instala nada, no inventa los comandos que falten y no ejecuta pruebas sobre una base de datos sin confirmar</td>
             </tr>
             <tr>
               <td><span class="actor a-usuario">Usuario</span></td>
-              <td>Pide, revisa los escenarios, decide si pasar subagentes revisores, aprueba servidores y permisos</td>
+              <td>Pide, revisa los escenarios y el contrato, decide si pasar subagentes revisores, aprueba servidores y permisos</td>
               <td>No debería tener que repetir contexto que ya está escrito</td>
             </tr>
           </tbody>
@@ -1153,6 +1160,81 @@
       <p>
         La plantilla no inventa ninguno de estos papeles: se limita a dejar escrito,
         en el sitio donde cada actor ya mira, lo que necesita para no equivocarse.
+      </p>
+    </section>
+
+    <!-- ============ MONOREPO ============ -->
+    <section class="fase" id="monorepo">
+      <div class="fase-cab">
+        <span class="fase-ord">§</span>
+        <h2>Un harness, dos proyectos</h2>
+      </div>
+
+      <p>
+        El recorrido sigue la estructura que ya se ha probado con la plantilla: un
+        único repositorio Git, el harness en la raíz y cada proyecto en su
+        subcarpeta. Claude Code se abre siempre en la raíz, que es donde están
+        <code>AGENTS.md</code>, <code>.claude/</code> y <code>openspec/</code>.
+      </p>
+
+      <figure class="codigo">
+        <figcaption>El repositorio<span class="etiqueta et-codigo">Monorepo</span></figcaption>
+        <div class="terminal">/                                   <span class="c">← raíz: Git, harness y especificaciones</span>
+├─ AGENTS.md                        <span class="c">ficha con un valor por parte</span>
+├─ .ai/project/                     <span class="c">architecture.md y development.md, comunes</span>
+├─ .claude/                         <span class="c">reglas, skills, agentes, hooks y permisos</span>
+├─ .mcp.json                        <span class="c">el catálogo de componentes, para la SPA</span>
+├─ docs/stack.yaml                  <span class="c">springboot-react, adaptado al proyecto</span>
+├─ openspec/                        <span class="c">un cambio cubre las dos partes</span>
+├─ backend/                         <span class="c">Spring Boot 3, Java 21, Maven con wrapper</span>
+│  ├─ mvnw · pom.xml
+│  └─ src/
+│     ├─ main/java/…/               <span class="c">controllers, actions, validator, models, mappers…</span>
+│     ├─ main/resources/openapi.yml <span class="c">← el contrato, fuente única de la API</span>
+│     └─ test/java/…/               <span class="c">unit/ e integration/</span>
+└─ frontend/                        <span class="c">React 18 en JavaScript, Vite y Yarn</span>
+   ├─ package.json · vite.config.js
+   └─ src/
+      ├─ features/{entidades}/      <span class="c">api, hooks y components de cada entidad</span>
+      └─ tests/                     <span class="c">unit/, integration/ y setup/</span></div>
+      </figure>
+
+      <p>
+        Nada del harness es «del backend» o «del frontend»: lo que cambia entre partes
+        se resuelve de tres maneras, y conviene tenerlas presentes durante todo el
+        recorrido.
+      </p>
+
+      <div class="tabla-caja">
+        <table>
+          <thead>
+            <tr><th>Qué</th><th>Cómo distingue la parte</th><th>Ejemplo</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Reglas y skills por tipo de fichero</td>
+              <td>Por la ruta: sus <code>paths:</code> empiezan por <code>**/</code>, así que valen en cualquier subcarpeta</td>
+              <td><code>**/*.java</code> coincide con <code>backend/src/main/java/…</code>; <code>**/*.{js,jsx,ts,tsx}</code>, con <code>frontend/src/…</code></td>
+            </tr>
+            <tr>
+              <td>Ficha y tabla «Comandos»</td>
+              <td>Por etiqueta: un valor por parte, con su carpeta</td>
+              <td><code>Backend: ./mvnw test (en backend/) · Vistas: yarn test (en frontend/)</code></td>
+            </tr>
+            <tr>
+              <td>Comandos de <code>test-runner</code></td>
+              <td>Por la columna <code>Directorio</code> de cada fila; el hook admite que el agente anteponga <code>cd backend &amp;&amp;</code></td>
+              <td><code>cd frontend &amp;&amp; yarn vitest run src/tests/integration --reporter=dot</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Lo único que las dos partes comparten de verdad es el <strong>contrato
+        OpenAPI</strong>. Vive en el backend, porque de él salen sus interfaces y sus
+        DTO, y la SPA lo usa como referencia de lo que envía y recibe. Por eso un
+        cambio de comportamiento que cruza las dos partes empieza siempre por él.
       </p>
     </section>
 
@@ -1178,19 +1260,22 @@
             <h3>Elegir el stack</h3>
             <p>
               El plugin genera <code>docs/stack.yaml</code> a partir de una plantilla
-              de <code>templates/</code>. Para este recorrido, <code>laravel-api</code>:
-              PHP 8.3 o superior con Laravel exponiendo una API REST, una SPA React en
-              <code>resources/js/</code> que la consume, Oracle 19c en producción y SQLite en
-              desarrollo y pruebas, identidad por el SSO corporativo (JWT),
-              el Sistema de Diseño JEX y GitLab CI. Ese archivo
-              es la intención declarada del equipo, no la prueba de lo implementado:
-              todo lo que salga de él se contrasta después con el repositorio.
+              de <code>templates/</code>. Para este recorrido, <code>springboot-react</code>:
+              Java 21 y Spring Boot 3 empaquetado como <code>war</code> para WebLogic
+              15.1.1, una SPA React 18 con Vite desplegada en Apache 2.4, Oracle 19c y
+              GitLab CI. El equipo lo completa con lo propio del proyecto: la
+              autenticación por el SSO corporativo (JWT), sus dependencias obligatorias
+              y el catálogo del Sistema de Diseño JEX servido por el MCP <code>dsjex</code>.
+              Ese archivo es la intención declarada del equipo, no la prueba de lo
+              implementado: todo lo que salga de él se contrasta después con el
+              repositorio.
             </p>
             <p>
-              La forma de unir Laravel y React se elige aquí, con el stack, porque en
-              Laravel se decide al crear el proyecto: el kit oficial de React ya trae
-              Inertia, y una API se crea sin él. La otra opción es
-              <code>laravel-inertia</code>.
+              La plantilla describe el backend en la raíz (<code>pom.xml</code>,
+              <code>src/main/java/</code>) y la SPA en <code>frontend/</code>. Aquí el
+              backend está en <code>backend/</code>: el setup no se fía de la
+              declaración, busca los manifiestos reales y propone las rutas y los
+              comandos observados.
             </p>
           </div>
         </li>
@@ -1205,21 +1290,23 @@
             <h3>Rellenar la ficha con evidencia</h3>
             <p>
               La skill solo arranca cuando el usuario la invoca, y sigue un flujo
-              fijo de siete fases. Primero se asegura de que hay repositorio Git
-              con una línea base: si no lo hay, lo crea y versiona el estado inicial.
-              Después analiza el repositorio sin tocar nada y
-              prepara una propuesta para cada dato de la ficha: propósito,
-              tecnologías, ruta del código, vistas, comandos de arranque y pruebas,
-              base de datos y sistema de diseño.
+              fijo de siete fases. Primero se asegura de que hay repositorio Git en la
+              raíz con una línea base: si no lo hay, lo crea y versiona el estado
+              inicial; si el generador ya creó el repositorio y la plantilla está sin
+              versionar, hace un commit solo con la plantilla. Como la ficha está toda
+              en <code>[POR DEFINIR]</code> y <code>test-runner</code> no tiene
+              comandos, trabaja en modo <strong>primera adopción</strong>.
             </p>
             <p>
-              Después plantea siempre el mismo guion de nueve preguntas en tres
-              rondas —ficha, ejecución y OpenSpec—, también al repetir el setup.
-              Como <code>laravel-api</code> fija el puente, la pregunta de las vistas
-              propone <strong>API REST + SPA</strong> como primera opción y el usuario
-              la confirma: Laravel expone endpoints JSON y React los consume. Lo que
-              nadie confirma queda en <code>[POR DEFINIR]</code> en lugar de
-              inventarse.
+              Después analiza el repositorio sin tocar nada: encuentra
+              <code>backend/pom.xml</code> con su wrapper y
+              <code>frontend/package.json</code> con <code>yarn.lock</code>, y
+              prepara una propuesta por dato y por parte. Plantea siempre el mismo
+              guion de nueve preguntas en tres rondas —ficha, ejecución y OpenSpec—.
+              La de la ruta del código ofrece lo declarado y lo observado, y el
+              usuario elige lo observado; la de las vistas propone
+              <strong>API REST + SPA</strong>, que fija el stack. Lo que nadie
+              confirma queda en <code>[POR DEFINIR]</code> en lugar de inventarse.
             </p>
           </div>
         </li>
@@ -1236,10 +1323,9 @@
               Es la tercera ronda del guion, obligatoria y sin opción recomendada:
               usar OpenSpec es una decisión de equipo, no un dato deducible del
               repositorio. Si el usuario acepta, la misma ejecución continúa con
-              <code>setup-openspec</code>, que pregunta las herramientas y confirma
-              la instalación antes de instalarlo —una de las tres excepciones a la
-              regla de no instalar dependencias; las otras son <code>setup-testing</code>
-              y <code>liberar-version</code>—.
+              <code>setup-openspec</code>, que confirma la instalación antes de
+              instalarlo. OpenSpec se inicializa una sola vez, en la raíz: un cambio
+              describe el comportamiento del producto, no el de una carpeta.
             </p>
             <p>
               Al inicializarlo escribe en <code>openspec/config.yaml</code> la política
@@ -1265,68 +1351,63 @@
             <div class="paso-meta"><span class="actor a-skill">setup-project-context</span></div>
             <h3>Materializar lo que el stack declare y retirar lo que sobra</h3>
             <p>
-              <code>laravel-api</code> declara el servidor MCP <code>dsjex</code>, el
-              catálogo del Sistema de Diseño de la Junta de Extremadura. La skill lo
-              añade a <code>.mcp.json</code> sin arrancarlo: configurar un servidor no
-              es activarlo. Tampoco llama a su paso de inicio,
-              <code>iniciar_proyecto</code>, que crea una SPA con Vite: deja en
-              <code>development.md</code> cómo aplicarlo dentro de Laravel
-              (<code>resources/js/</code> en lugar de <code>src/</code>, tokens en
-              <code>app.css</code>, la plantilla Blade raíz en una ruta comodín) para
-              cuando el servidor esté aprobado.
+              El stack declara el servidor MCP <code>dsjex</code>. La skill lo añade a
+              <code>.mcp.json</code> en la raíz sin arrancarlo: configurar un servidor
+              no es activarlo. Tampoco llama a su paso de inicio,
+              <code>iniciar_proyecto</code>: deja en <code>development.md</code> cómo
+              aplicarlo a esta SPA (ya existe, en <code>frontend/src/</code>, en
+              JavaScript y con Yarn) para cuando el servidor esté aprobado.
             </p>
             <p>
-              También documenta el SSO como la autenticación requerida; si el
-              proyecto trae otra, la señala sin retirarla, porque es código de
-              aplicación. Y comprueba que el repositorio usa de verdad el puente del
-              stack: si fuera un proyecto con Inertia, el informe recomendaría
-              volver a generar <code>docs/stack.yaml</code> con
-              <code>laravel-inertia</code>.
-            </p>
-            <p>
-              Después retira de <code>.claude/</code> lo de los stacks que el proyecto no
-              usa. Lo hace con una tabla fija, no con el criterio del agente principal, y al final
-              comprueba que no queda nada. Si la respuesta sobre tecnologías o vistas
-              quedó pendiente, no borra nada.
+              Después retira de <code>.claude/</code> lo de los stacks que el proyecto
+              no usa. Con dos tecnologías se conservan las dos: la retirada no mira
+              carpetas, sino respuestas del guion. Como es la primera adopción, retira
+              también lo que aún no está en Git: es la copia de la plantilla, sin
+              modificar.
             </p>
             <figure class="codigo">
-              <figcaption><code>.claude/</code> tras la adopción<span class="etiqueta et-verde">Laravel + React</span></figcaption>
-              <div class="terminal">rules/comun/            <span class="g">✓ se queda</span>   <span class="c">pautas de cualquier lenguaje</span>
-rules/php/              <span class="g">✓ se queda</span>   <span class="c">backend Laravel</span>
-rules/react/            <span class="g">✓ se queda</span>   <span class="c">vistas React</span>
-<span class="t">rules/java/</span>             <span class="r">✗ retirada</span>   <span class="c">no hay Spring Boot</span>
+              <figcaption><code>.claude/</code> tras la adopción<span class="etiqueta et-verde">Spring Boot + React</span></figcaption>
+              <div class="terminal">rules/comun/            <span class="g">✓ se queda</span>   <span class="c">cualquier lenguaje; seguridad y organización, solo backend</span>
+rules/java/             <span class="g">✓ se queda</span>   <span class="c">backend/, incluida oracle.md</span>
+rules/react/            <span class="g">✓ se queda</span>   <span class="c">frontend/</span>
+<span class="t">rules/php/</span>              <span class="r">✗ retirada</span>   <span class="c">no hay Laravel</span>
 <span class="t">rules/inertia/</span>          <span class="r">✗ retirada</span>   <span class="c">se eligió API REST + SPA</span>
-agents/php-reviewer     <span class="g">✓</span>
+agents/java-reviewer    <span class="g">✓</span>
 agents/react-reviewer   <span class="g">✓</span>
 agents/security-reviewer<span class="g">✓</span>            <span class="c">siempre</span>
-<span class="t">agents/java-reviewer</span>    <span class="r">✗</span>
+<span class="t">agents/php-reviewer</span>     <span class="r">✗</span>
 agents/test-runner      <span class="g">✓</span>            <span class="c">siempre: el setup le escribe los comandos</span>
-skills/laravel-*        <span class="g">✓</span>
-skills/react-testing, frontend-a11y, e2e-testing <span class="g">✓</span>
+skills/springboot-*, jpa-patterns, openapi-mapstruct <span class="g">✓</span>
+skills/react-testing, frontend-a11y, e2e-testing     <span class="g">✓</span>
 skills/api-design, contract-first <span class="g">✓</span>   <span class="c">hay API REST + SPA</span>
-<span class="t">skills/springboot-*, jpa-patterns, openapi-mapstruct</span> <span class="r">✗</span></div>
+skills/liberar-version  <span class="g">✓</span>            <span class="c">hay interfaz React</span>
+skills/leer-requisitos  <span class="g">✓</span>            <span class="c">se usa OpenSpec</span>
+<span class="t">skills/laravel-*</span>        <span class="r">✗</span></div>
             </figure>
             <p>
-              El informe del setup lo resume en su sección «Stacks», con una fila por
-              componente: conservado, retirado o pendiente.
-            </p>
-            <p>
-              Lo último que hace la fase es escribir los comandos del subagente de pruebas.
-              <code>test-runner</code> llega de la plantilla genérico, con un bloque vacío:
-              usa un modelo menor y no debe interpretar la tabla «Comandos», que puede tener
-              huecos, filas compartidas o comandos que corrigen ficheros. La skill resuelve
-              todo eso ahora y deja en el agente una fila por parte y alcance, lista para
-              ejecutar, y autoriza cada comando en <code>.claude/settings.json</code>. En un
-              proyecto recién creado aún faltan herramientas: las filas sin comando se omiten
-              y <code>setup-testing</code> completará el bloque.
+              Lo último que hace la fase es escribir los comandos del subagente de
+              pruebas, con el procedimiento de <code>regenerar-test-runner</code>.
+              <code>test-runner</code> llega de la plantilla genérico, con un bloque
+              vacío: usa un modelo menor y no debe interpretar la tabla «Comandos». La
+              skill deja una fila por parte y alcance, lista para ejecutar, con su
+              directorio, y autoriza cada comando en <code>.claude/settings.json</code>.
+              En un proyecto recién creado aún faltan herramientas: el backend no
+              tiene formateador ni análisis, y la SPA no tiene pruebas.
             </p>
             <div class="terminal"><span class="c">&lt;!-- comandos-test-runner:inicio --&gt;</span>
-formato      Backend  vendor/bin/pint --test
-unit         Backend  php artisan test --testsuite=Unit --compact
-integration  Backend  php artisan test --testsuite=Feature --compact
-prueba       Backend  php artisan test --compact --filter={prueba}
-<span class="c">compilar     Backend  —   no aplica</span>
+<span class="c">alcance      parte    comando                         directorio  condición</span>
+compilar     Backend  ./mvnw -q -DskipTests package   backend
+unit         Backend  ./mvnw -q test                  backend     requiere: Docker en marcha
+prueba       Backend  ./mvnw -q test -Dtest={prueba}  backend     requiere: Docker en marcha
+analisis     Vistas   yarn lint                       frontend
+compilar     Vistas   yarn build                      frontend
 <span class="c">&lt;!-- comandos-test-runner:fin --&gt;</span></div>
+            <p>
+              Las pruebas del backend arrancan un Oracle efímero con Testcontainers: no
+              tocan ninguna base compartida, pero necesitan Docker. Esa condición queda
+              en la fila, y <code>test-runner</code> la informa como «no ejecutado» si
+              Docker no está en marcha, en lugar de darla por buena.
+            </p>
           </div>
         </li>
 
@@ -1337,23 +1418,23 @@ prueba       Backend  php artisan test --compact --filter={prueba}
             <h3>Cerrar la ficha</h3>
             <p>
               El resultado son unas pocas filas que el agente principal leerá en cada sesión
-              posterior. No son documentación: son interruptores.
+              posterior. No son documentación: son interruptores. Con dos partes, cada
+              fila que depende de la parte lleva un valor por parte y su carpeta.
             </p>
-            <div class="terminal"><span class="c">| Dato                 | Valor                                                  |</span>
-| Código de aplicación | app/                                                   |
-| Arrancar en local    | composer dev (backend y Vite juntos)                   |
-| Pruebas habituales   | Backend: php artisan test · Vistas: <span class="r">[POR DEFINIR]</span>      |
-| Capa de vistas       | React en resources/js/, API REST + SPA                 |
-| <span class="s">Especificaciones</span>     | <span class="s">OpenSpec 0.9.2</span>                                         |
-| <span class="k">Sistema de diseño</span>    | <span class="k">Sistema de Diseño JEX, servido por dsjex</span></div>
+            <div class="terminal"><span class="c">| Dato                 | Valor                                                         |</span>
+| Código de aplicación | Backend: backend/src/main/java/ · Vistas: frontend/src/       |
+| Arrancar en local    | Backend: ./mvnw spring-boot:run (en backend/) ·               |
+|                      | Vistas: yarn dev (en frontend/)                               |
+| Pruebas habituales   | Backend: ./mvnw test (en backend/) · Vistas: <span class="r">[POR DEFINIR]</span>      |
+| Capa de vistas       | React 18 (SPA con Vite) en frontend/src/, que consume la API  |
+| <span class="s">Especificaciones</span>     | <span class="s">OpenSpec 1.16.0</span>                                               |
+| <span class="k">Sistema de diseño</span>    | <span class="k">Catálogo servido por el servidor MCP dsjex</span></div>
             <p>
-              Cuando el proyecto tiene dos partes, arranque y pruebas llevan un comando
-              por parte, salvo que un único script arranque las dos, como
-              <code>composer dev</code>. Las pruebas de las vistas quedan pendientes:
-              el <code>package.json</code> de Laravel solo trae <code>dev</code> y
-              <code>build</code>, y el setup no inventa un <code>npm test</code> que
-              no existe. Su informe recomienda el paso
-              siguiente.
+              Las pruebas de las vistas quedan pendientes: el <code>package.json</code>
+              de Vite trae <code>dev</code>, <code>build</code> y <code>lint</code>,
+              pero no <code>test</code>, y el setup no inventa un comando que no
+              existe. El lint no cuenta como prueba. Como falta la herramienta, el setup
+              pregunta al final si se prepara ahora.
             </p>
           </div>
         </li>
@@ -1369,51 +1450,47 @@ prueba       Backend  php artisan test --compact --filter={prueba}
             <p>
               Sin un ejecutor de pruebas en las vistas, el ciclo de pruebas primero se
               rompe en el frontend: no hay forma de ver fallar la prueba del escenario.
-              <code>setup-testing</code> lo resuelve. Como el resto de los setups, solo
-              arranca cuando el usuario lo invoca.
+              <code>setup-testing</code> lo resuelve, en la misma ejecución si el
+              usuario lo acepta o más tarde con <code>/setup-testing</code>.
             </p>
             <p>
-              Primero anota qué tiene cada parte y qué le falta. Después pregunta en dos
-              rondas qué preparar —vistas, backend, extremo a extremo y la base de datos
-              de pruebas— y ofrece solo lo que falta. Antes de instalar, confirma los
-              comandos exactos y las versiones, que toma de la documentación oficial
-              compatibles con el manifiesto. Instala solo dependencias de desarrollo, no
-              toca <code>.env</code> ni el código de la aplicación, y deja el job de CI
-              como fragmento en el informe.
+              Primero anota qué tiene cada parte y qué le falta. Después pregunta qué
+              preparar y ofrece solo lo que falta. Antes de instalar, confirma los
+              comandos exactos y las versiones, compatibles con el manifiesto de cada
+              parte. Instala con la herramienta de esa parte —aquí, Yarn en
+              <code>frontend/</code>—, solo dependencias de desarrollo, sin tocar
+              <code>.env</code> ni el código de la aplicación.
             </p>
             <figure class="codigo">
-              <figcaption>Estado antes y después<span class="etiqueta et-verde">Laravel + React</span></figcaption>
-              <div class="terminal">Backend  · pruebas       <span class="g">✓ preparado</span>      <span class="c">PHPUnit viene con Laravel</span>
-Backend  · análisis      <span class="r">✗ falta</span> → <span class="g">Larastan</span>
-Backend  · base pruebas  <span class="g">✓ preparado</span>      <span class="c">SQLite en memoria, la declarada para pruebas</span>
-Backend  · Oracle        <span class="r">✗ falta oci8</span>    <span class="c">solo producción; software del sistema: se informa</span>
-Vistas   · componentes   <span class="r">✗ falta</span> → <span class="g">Vitest + Testing Library</span>
-Vistas   · lint          <span class="r">✗ falta</span> → <span class="g">ESLint + react-hooks + jsx-a11y</span>
-Vistas   · tipos         <span class="r">✗ falta</span> → <span class="g">tsc --noEmit</span>
-<span class="c">Extremo  · Playwright    — no por ahora</span></div>
+              <figcaption>Estado antes y después<span class="etiqueta et-verde">Spring Boot + React</span></figcaption>
+              <div class="terminal">Backend  · pruebas       <span class="g">✓ preparado</span>      <span class="c">JUnit 5 y Mockito vienen con Spring Boot</span>
+Backend  · base pruebas  <span class="g">✓ preparado</span>      <span class="c">Oracle de Testcontainers, aislado</span>
+Backend  · formato       <span class="r">✗ falta</span>          <span class="c">no hay Spotless: queda pendiente</span>
+Backend  · análisis      <span class="r">✗ falta</span>          <span class="c">no hay Checkstyle: queda pendiente</span>
+Vistas   · componentes   <span class="r">✗ falta</span> → <span class="g">Vitest + Testing Library + MSW + vitest-axe</span>
+Vistas   · lint          <span class="g">✓ preparado</span>      <span class="c">oxlint, ya en el package.json</span>
+Vistas   · tipos         —                 <span class="c">no aplica: la SPA es JavaScript</span>
+Extremo  · Playwright    <span class="r">✗ falta</span> → <span class="g">solo Chromium</span></div>
             </figure>
             <p>
               Por último crea <strong>una prueba semilla por tipo</strong> sobre código que
               ya existe, la ejecuta y registra los comandos en la ficha y en
-              <code>development.md</code>. La semilla no está solo para comprobar la
-              instalación. Las reglas de pruebas entran al <em>leer</em> un fichero de
-              prueba, y en un proyecto nuevo no había ninguno de React: a partir de ahora,
-              la primera prueba del escenario tiene un vecino que leer.
+              <code>development.md</code>. Sirve para comprobar la instalación y deja
+              una prueba real de cada tipo como ejemplo para las siguientes.
             </p>
-            <div class="terminal"><span class="c">| Pruebas habituales | Backend: php artisan test · Vistas: npm test |</span></div>
+            <div class="terminal"><span class="c">| Pruebas habituales | Backend: ./mvnw test (en backend/) · Vistas: yarn test (en frontend/) |</span></div>
             <p>
-              Con los comandos ya registrados, vuelve a generar el bloque de comandos de
-              <code>test-runner</code>. Es el mismo paso con el que lo dejó
-              <code>setup-project-context</code>, ahora con las herramientas nuevas: solo
-              comandos que no corrigen, unitarias e integración por separado, la salida
-              resumida y cada comando autorizado en <code>.claude/settings.json</code>. El
-              subagente usa un modelo menor y no interpreta la tabla: ejecuta estas filas.
+              Con los comandos ya registrados, vuelve a generar el bloque de
+              <code>test-runner</code> con <code>regenerar-test-runner</code>, el mismo
+              paso con el que lo dejó el setup. Unitarias e integración de las vistas
+              van por separado, por carpeta; en el backend comparten comando porque no
+              hay Failsafe, y la fila lo declara en <code>Incluye</code>.
             </p>
-            <div class="terminal">unit         Backend  php artisan test --testsuite=Unit --compact
-integration  Backend  php artisan test --testsuite=Feature --compact
-unit         Vistas   npm test -- --reporter=dot      <span class="c">incluye integration</span>
-analisis     Vistas   npm run lint
-<span class="c">compilar     Backend  —   no aplica</span></div>
+            <div class="terminal">unit         Backend  ./mvnw -q test                                     backend   <span class="c">incluye integration</span>
+unit         Vistas   yarn vitest run src/tests/unit --reporter=dot       frontend
+integration  Vistas   yarn vitest run src/tests/integration --reporter=dot frontend
+e2e          Vistas   yarn test:e2e --reporter=dot                        frontend  <span class="c">requiere: navegadores de Playwright</span>
+prueba       Vistas   yarn vitest run {prueba} --reporter=dot             frontend</div>
           </div>
         </li>
       </ol>
@@ -1440,9 +1517,11 @@ analisis     Vistas   npm run lint
             <div class="paso-meta"><span class="actor a-harness">Harness</span></div>
             <h3>Cargar el punto de entrada</h3>
             <p>
-              Lee <code>AGENTS.md</code>. Es una carga mecánica: el harness no
-              entiende el contenido, solo lo inyecta. Por eso la ficha vive ahí —es
-              el único archivo que se carga siempre—.
+              Lee <code>AGENTS.md</code> de la raíz. Es una carga mecánica: el harness
+              no entiende el contenido, solo lo inyecta. Por eso la ficha vive ahí —es
+              el único archivo que se carga siempre—. Hay un solo
+              <code>AGENTS.md</code> para las dos partes: lo que cambia entre ellas ya
+              va etiquetado dentro.
             </p>
           </div>
         </li>
@@ -1455,14 +1534,15 @@ analisis     Vistas   npm run lint
             <p>
               Aplica las reglas de <code>deny</code> y <code>ask</code> de
               <code>.claude/settings.json</code>, detecta el <code>.mcp.json</code>
-              versionado y registra las skills y los subagentes disponibles (revisores y
-              de pruebas). De los subagentes solo carga una descripción de unas treinta palabras, para
-              saber que existen. Las reglas de <code>.claude/rules/</code> quedan a la
-              espera: cada una indica en su cabecera <code>paths:</code> qué ficheros la
-              activan, y ninguno se ha abierto todavía.
+              versionado y registra los subagentes disponibles (revisores y de
+              pruebas). De los subagentes solo carga una descripción de unas treinta
+              palabras, para saber que existen. Las reglas de <code>.claude/rules/</code>
+              y las skills por tipo de fichero quedan a la espera: cada una indica en
+              su cabecera <code>paths:</code> qué ficheros la activan, y ninguno se ha
+              abierto todavía.
             </p>
             <p>
-              Un servidor MCP de proyecto no se activa solo: queda como
+              El servidor MCP del proyecto no se activa solo: queda como
               <code>⏸ Pending approval</code> hasta que alguien lo apruebe, una vez.
             </p>
             <div class="nota">
@@ -1473,7 +1553,9 @@ analisis     Vistas   npm run lint
                 <strong>carga los servidores de proyecto sin preguntar</strong>. El
                 único apagado fiable es
                 <code>"disabledMcpjsonServers": ["dsjex"]</code>, que tiene
-                precedencia sobre cualquier activación.
+                precedencia sobre cualquier activación. <code>.mcp.json</code> es de la
+                raíz y no admite alcance por carpeta: el catálogo está disponible
+                también mientras se trabaja en el backend, aunque solo lo use la SPA.
               </p>
             </div>
           </div>
@@ -1484,11 +1566,12 @@ analisis     Vistas   npm run lint
         <h4>Qué hay en la ventana al terminar la fase 1</h4>
         <div class="carga">
           <div class="fila-carga"><span><code>AGENTS.md</code> — ficha y reglas generales</span><span class="estado e-si">Cargado</span></div>
-          <div class="fila-carga"><span>Descripción de skills y subagentes</span><span class="estado e-bajo">Declaradas</span></div>
-          <div class="fila-carga"><span>Reglas de <code>.claude/rules/</code></span><span class="estado e-bajo">A la espera de un fichero</span></div>
+          <div class="fila-carga"><span>Descripción de los subagentes y de las skills invocables</span><span class="estado e-bajo">Declaradas</span></div>
+          <div class="fila-carga"><span>Reglas de <code>.claude/rules/</code> y skills por tipo de fichero</span><span class="estado e-bajo">A la espera de un fichero</span></div>
           <div class="fila-carga"><span><code>.ai/project/development.md</code></span><span class="estado e-no">No leído</span></div>
           <div class="fila-carga"><span><code>.ai/project/architecture.md</code></span><span class="estado e-no">No leído</span></div>
           <div class="fila-carga"><span>Especificaciones de <code>openspec/</code></span><span class="estado e-no">No leídas</span></div>
+          <div class="fila-carga"><span>Contrato <code>backend/src/main/resources/openapi.yml</code></span><span class="estado e-no">No leído</span></div>
           <div class="fila-carga"><span>Catálogo de componentes</span><span class="estado e-no">No consultado</span></div>
         </div>
       </div>
@@ -1496,7 +1579,9 @@ analisis     Vistas   npm run lint
       <p>
         La diferencia entre <em>declarado</em> y <em>cargado</em> es la idea central
         de toda la plantilla. Ni el MCP, ni las skills, ni las reglas añaden contexto
-        al arrancar: añaden la capacidad de ir a buscarlo cuando haga falta.
+        al arrancar: añaden la capacidad de ir a buscarlo cuando haga falta. Que el
+        repositorio tenga dos tecnologías no cambia el arranque: hasta que se toca un
+        fichero, no entra ni Java ni React.
       </p>
     </section>
 
@@ -1510,9 +1595,9 @@ analisis     Vistas   npm run lint
 
       <p>
         Llega la petición: <em>«añade un formulario de alta de clientes: nombre y
-        email, solo para gestores»</em>. No menciona dónde va el código, cómo se
-        prueba, ni si hay que escribir una especificación. No debería tener que
-        hacerlo.
+        email, solo para gestores»</em>. No menciona en qué carpeta va cada parte,
+        cómo se prueba, ni si hay que escribir una especificación. No debería tener
+        que hacerlo.
       </p>
 
       <ol class="pasos">
@@ -1523,10 +1608,11 @@ analisis     Vistas   npm run lint
             <h3>Leer la ficha, que ya está en contexto</h3>
             <p>
               Sin abrir ningún fichero, el agente principal ya sabe que el backend vive en
-              <code>app/</code> y las vistas en <code>resources/js/</code>, que se unen
-              por una API REST, que las pruebas se lanzan con
-              <code>php artisan test</code> y <code>npm test</code>, que hay un
-              catálogo de componentes y que el proyecto trabaja con OpenSpec.
+              <code>backend/src/main/java/</code> y las vistas en
+              <code>frontend/src/</code>, que se unen por una API REST, que las pruebas
+              se lanzan con <code>./mvnw test</code> en <code>backend/</code> y
+              <code>yarn test</code> en <code>frontend/</code>, que hay un catálogo de
+              componentes y que el proyecto trabaja con OpenSpec.
             </p>
           </div>
         </li>
@@ -1537,15 +1623,16 @@ analisis     Vistas   npm run lint
             <div class="paso-meta"><span class="actor a-agente">Agente principal</span></div>
             <h3>Clasificar la tarea</h3>
             <p>
-              Un alta de clientes introduce comportamiento nuevo en las dos capas: un
-              endpoint que guarda datos y una pantalla que lo usa. No es trivial. Con
-              la fila <code>Especificaciones</code> resuelta, el agente principal sabe que el
+              Un alta de clientes introduce comportamiento nuevo en las dos partes y en
+              el contrato que las une: una operación de la API que guarda datos y una
+              pantalla que la usa. No es trivial. Con la fila
+              <code>Especificaciones</code> resuelta, el agente principal sabe que el
               comportamiento esperado se acuerda antes de escribir código.
             </p>
             <p>
-              Corregir una errata en un texto, en cambio, saltaría directamente a la
-              implementación. La plantilla no obliga a especificar lo que no lo
-              necesita.
+              Corregir una errata en un texto de la SPA, en cambio, saltaría
+              directamente a la implementación. La plantilla no obliga a especificar lo
+              que no lo necesita.
             </p>
           </div>
         </li>
@@ -1589,15 +1676,15 @@ analisis     Vistas   npm run lint
             </div>
             <h3>Proponer el cambio</h3>
             <p>
-              El agente principal abre una propuesta con los comandos que OpenSpec instaló. El
-              trabajo se parte en documentos separados dentro de una carpeta de cambio.
+              El agente principal abre una propuesta con los comandos que OpenSpec instaló. Un
+              solo cambio cubre las dos partes: el comportamiento es del producto.
             </p>
             <div class="terminal"><span class="s">/opsx:propose</span> alta de clientes con nombre y email, solo gestores
 
 <span class="c">crea</span>  openspec/changes/alta-cliente/
         ├─ proposal.md   <span class="c">qué se quiere y por qué</span>
         ├─ specs/        <span class="c">comportamiento esperado: los escenarios</span>
-        ├─ design.md     <span class="c">decisiones técnicas: endpoint, tabla, pantalla</span>
+        ├─ design.md     <span class="c">decisiones técnicas: operación del contrato, tabla, pantalla</span>
         └─ tasks.md      <span class="c">plan de trabajo, una tarea por escenario</span></div>
             <p>
               Los escenarios son el corazón del cambio. Cada uno describe un caso que
@@ -1616,7 +1703,7 @@ Un gestor puede dar de alta un cliente con nombre y email.
 <span class="s">#### Scenario: Email duplicado</span>
 - <span class="k">GIVEN</span> un cliente existente con email cliente@ejemplo.test
 - <span class="k">WHEN</span> un gestor da de alta otro con el mismo email
-- <span class="k">THEN</span> la respuesta es 422 con el error en el campo email
+- <span class="k">THEN</span> la respuesta es 400 con el error en el campo email
 - <span class="k">AND</span> no se crea ningún cliente nuevo
 
 <span class="s">#### Scenario: Usuario sin permiso</span>
@@ -1632,6 +1719,14 @@ Un gestor puede dar de alta un cliente con nombre y email.
 - <span class="k">THEN</span> el error aparece bajo el campo Email
 - <span class="k">AND</span> el campo queda marcado como no válido</div>
             </figure>
+            <p>
+              El 400 del duplicado no es casual. La skill <code>api-design</code>
+              propone 409 para un duplicado y 422 para la validación, pero la sección
+              «API» de <code>development.md</code> fija el formato de error del
+              proyecto (<code>ApiError</code> de la librería corporativa, con 400) y
+              prevalece sobre la guía general. El agente principal lo lee antes de
+              escribir el escenario.
+            </p>
           </div>
         </li>
 
@@ -1643,8 +1738,9 @@ Un gestor puede dar de alta un cliente con nombre y email.
             <p>
               Este es el momento que justifica toda la fase. Corregir aquí un
               malentendido cuesta una frase; corregirlo después de implementar cuesta
-              una tarde. ¿Falta el teléfono? ¿Un email con mayúsculas cuenta como
-              duplicado? Se decide ahora, sobre texto legible, no sobre un diff.
+              una tarde, y en dos partes. ¿Falta el teléfono? ¿Un email con mayúsculas
+              cuenta como duplicado? Se decide ahora, sobre texto legible, no sobre un
+              diff.
             </p>
             <p>
               Si la petición y la especificación discrepan, o si la especificación
@@ -1661,22 +1757,26 @@ Un gestor puede dar de alta un cliente con nombre y email.
               <span class="actor a-agente">Agente principal</span>
               <span class="actor a-spec">OpenSpec</span>
             </div>
-            <h3>El plan: una tarea por escenario, prueba primero</h3>
+            <h3>El plan: contrato primero, una tarea por escenario, prueba primero</h3>
             <p>
               Al generar <code>tasks.md</code>, OpenSpec entrega al agente principal las
               <code>rules</code> de <code>config.yaml</code>. Por eso cada tarea
-              nombra su escenario y empieza por su prueba.
+              nombra su escenario y empieza por su prueba. Y como la API la consume una
+              SPA, la primera tarea es el contrato: así lo pide la sección «API» de
+              <code>development.md</code> y la skill <code>contract-first</code>.
             </p>
             <figure class="codigo">
               <figcaption><code>tasks.md</code><span class="etiqueta et-prueba">Plan</span></figcaption>
-              <div class="terminal"><span class="k">## 1. Backend (Laravel)</span>
-- [ ] 1.1 Prueba «Alta correcta» en rojo; ruta, tabla, modelo, validación y respuesta
-- [ ] 1.2 Prueba «Email duplicado» en rojo; regla de email único
-- [ ] 1.3 Prueba «Usuario sin permiso» en rojo; política de acceso
-<span class="k">## 2. Frontend (React)</span>
-- [ ] 2.1 Prueba «Error del servidor junto al campo» en rojo; formulario del catálogo
-<span class="k">## 3. Cierre</span>
-- [ ] 3.1 Pruebas del área afectada en verde: php artisan test · npm test</div>
+              <div class="terminal"><span class="k">## 1. Contrato</span>
+- [ ] 1.1 Operación POST /clientes y sus esquemas en backend/src/main/resources/openapi.yml
+<span class="k">## 2. Backend (Spring Boot, en backend/)</span>
+- [ ] 2.1 Prueba «Alta correcta» en rojo; controlador, caso de uso, entidad, mapper y migración
+- [ ] 2.2 Prueba «Email duplicado» en rojo; regla en ClienteValidator
+- [ ] 2.3 Prueba «Usuario sin permiso» en rojo; @PreAuthorize en el caso de uso
+<span class="k">## 3. Frontend (React, en frontend/)</span>
+- [ ] 3.1 Prueba «Error del servidor junto al campo» en rojo; formulario del catálogo
+<span class="k">## 4. Cierre</span>
+- [ ] 4.1 Pruebas del área en verde: ./mvnw test (backend/) · yarn test (frontend/)</div>
             </figure>
           </div>
         </li>
@@ -1703,87 +1803,108 @@ Un gestor puede dar de alta un cliente con nombre y email.
       <p>
         Con <code>/opsx:apply alta-cliente</code> empieza la implementación. Antes de
         ver el código conviene entender una pieza que actúa en segundo plano todo el
-        tiempo: las reglas de <code>.claude/rules/</code>.
+        tiempo: las reglas de <code>.claude/rules/</code>. En un monorepo es la que
+        hace que el agente principal se comporte como un programador de Java en
+        <code>backend/</code> y de React en <code>frontend/</code> sin que nadie se lo
+        diga.
       </p>
 
       <h4 class="sub">Cómo entra una regla en la ventana</h4>
 
       <div class="activacion" role="group" aria-label="Activación de una regla">
         <div class="act-caja">
-          <strong>1 · El agente principal lee un fichero</strong>
-          <code>app/Http/Controllers/ClienteController.php</code>
+          <strong>1 · El agente principal lee o crea un fichero</strong>
+          <code>backend/src/main/java/…/controllers/ClientesController.java</code>
         </div>
         <div class="act-flecha" aria-hidden="true">→</div>
         <div class="act-caja">
           <strong>2 · El harness compara</strong>
-          la ruta con el <code>paths:</code> de cada regla: <code>**/*.php</code> coincide;
+          la ruta con el <code>paths:</code> de cada regla: <code>**/*.java</code> coincide
+          aunque el fichero esté dentro de <code>backend/</code>;
           <code>**/*.{js,jsx,ts,tsx}</code> no.
         </div>
         <div class="act-flecha" aria-hidden="true">→</div>
         <div class="act-caja">
           <strong>3 · Carga las que coinciden</strong>
-          las comunes y las de PHP. Las de React siguen fuera. Nadie tuvo que
-          pedirlas.
+          las comunes de backend y las de Java. Las de React siguen fuera. Nadie tuvo
+          que pedirlas.
         </div>
       </div>
 
       <p>
         Cada regla es una hoja corta, de uno o dos kilobytes, con la cabecera que
-        dice cuándo entra. Por ejemplo, la de seguridad de PHP:
+        dice cuándo entra. Por ejemplo, la de DTO y mapeo de Java, que solo entra en
+        las carpetas donde se mapea:
       </p>
 
       <figure class="codigo">
-        <figcaption><code>.claude/rules/php/seguridad.md</code> (extracto)<span class="etiqueta et-codigo">Regla</span></figcaption>
+        <figcaption><code>.claude/rules/java/datos.md</code> (extracto)<span class="etiqueta et-codigo">Regla</span></figcaption>
         <div class="terminal"><span class="k">---
 paths:
-  - "**/*.php"</span>             <span class="c">← entra al abrir cualquier .php</span>
+  - "**/{mappers,controllers,actions,validator,models}/**/*.java"</span>
 <span class="k">---</span>
-# PHP: seguridad
+# Java: DTO y mapeo
 
-- `$fillable` en cada modelo y nunca `$guarded = []` junto con
-  `$request-&gt;all()`. Crea y actualiza con `$request-&gt;validated()`.
-- Autoriza con Policies o Gates (`$this-&gt;authorize()`, `can()`).
+- Los DTO de la API solo salen del contrato OpenAPI mediante
+  `openapi-generator`. No escribas DTO a mano […] y no edites los
+  generados: si cambia su forma, cambia primero el contrato.
+- Todo mapeo entre entidad y DTO […] se hace con MapStruct.
 - …</div>
       </figure>
 
-      <h4 class="sub">Qué reglas carga cada fichero de este cambio</h4>
+      <h4 class="sub">Qué reglas y skills carga cada fichero de este cambio</h4>
 
       <div class="tabla-caja">
         <table>
           <caption class="sr">Reglas cargadas según el fichero abierto</caption>
           <thead>
-            <tr><th>Fichero que abre el agente principal</th><th>Reglas que entran</th><th>Por qué</th></tr>
+            <tr><th>Fichero que abre o crea el agente principal</th><th>Reglas que entran</th><th>Por qué</th></tr>
           </thead>
           <tbody>
             <tr>
-              <td><code>app/Http/Controllers/ClienteController.php</code></td>
-              <td><code>comun/estilo-codigo</code> <code>comun/seguridad</code> <code>php/estilo-codigo</code> <code>php/patrones</code> <code>php/seguridad</code> <code>php/oracle</code></td>
-              <td>Código PHP de producción: todo menos pruebas. <code>php/oracle</code> entra con cualquier <code>.php</code> porque el proyecto usa Oracle; en otro proyecto, el setup la habría retirado</td>
+              <td><code>backend/src/main/resources/openapi.yml</code></td>
+              <td>Ninguna</td>
+              <td>Es YAML y no es configuración de Spring: el contrato lo guían la sección «API» de <code>development.md</code> y la skill <code>contract-first</code></td>
             </tr>
             <tr>
-              <td><code>tests/Feature/AltaClienteTest.php</code></td>
-              <td>Las anteriores más <code>comun/pruebas</code> <code>php/pruebas</code></td>
-              <td>Está en <code>tests/</code>: es una prueba</td>
+              <td><code>backend/…/controllers/ClientesController.java</code></td>
+              <td><code>comun/estilo-codigo</code> <code>comun/organizacion-backend</code> <code>comun/seguridad</code> <code>java/estilo-codigo</code> <code>java/patrones</code> <code>java/seguridad</code> <code>java/datos</code></td>
+              <td>Código Java de producción en una carpeta donde se mapea</td>
             </tr>
             <tr>
-              <td><code>phpunit.xml</code></td>
-              <td><code>comun/pruebas</code> <code>php/pruebas</code></td>
-              <td>Configura las pruebas; no es código</td>
+              <td><code>backend/…/models/Cliente.java</code></td>
+              <td>Las anteriores más <code>java/oracle</code>; registra la skill <code>jpa-patterns</code></td>
+              <td>Entidad JPA: el proyecto usa Oracle; en otro, el setup habría retirado <code>oracle.md</code></td>
             </tr>
             <tr>
-              <td><code>resources/js/features/clientes/components/AltaClienteForm.tsx</code></td>
+              <td><code>backend/…/mappers/ClienteMapper.java</code></td>
+              <td>Las de código Java; registra la skill <code>openapi-mapstruct</code></td>
+              <td>Mapper de MapStruct</td>
+            </tr>
+            <tr>
+              <td><code>backend/src/main/resources/db/migration/oracle/V7__crear_cliente.sql</code></td>
+              <td><code>comun/seguridad</code> <code>java/oracle</code>; registra <code>jpa-patterns</code></td>
+              <td>SQL de una migración</td>
+            </tr>
+            <tr>
+              <td><code>backend/src/test/java/…/integration/controllers/AltaClienteTest.java</code></td>
+              <td>Las de código Java más <code>comun/pruebas</code> <code>java/pruebas</code>; registra la skill <code>springboot-tdd</code></td>
+              <td>Está en <code>src/test/</code>: es una prueba</td>
+            </tr>
+            <tr>
+              <td><code>frontend/src/features/clientes/components/AltaClienteForm.jsx</code></td>
               <td><code>comun/estilo-codigo</code> <code>react/estilo-codigo</code> <code>react/patrones</code> <code>react/seguridad</code></td>
-              <td>Componente React; la seguridad común es de backend</td>
+              <td>Componente React; la seguridad y la organización comunes son de backend</td>
             </tr>
             <tr>
-              <td><code>resources/js/tests/integration/AltaClienteForm.test.tsx</code></td>
-              <td>Las anteriores más <code>comun/pruebas</code> <code>react/pruebas</code></td>
-              <td>Termina en <code>.test.tsx</code></td>
+              <td><code>frontend/src/tests/integration/AltaClienteForm.test.jsx</code></td>
+              <td>Las anteriores más <code>comun/pruebas</code> <code>react/pruebas</code>; registra la skill <code>react-testing</code></td>
+              <td>Termina en <code>.test.jsx</code></td>
             </tr>
             <tr>
-              <td><code>vite.config.js</code></td>
-              <td><code>comun/estilo-codigo</code> y las tres de React que no son de pruebas</td>
-              <td>Es un <code>.js</code>, aunque sea configuración</td>
+              <td><code>frontend/vite.config.js</code></td>
+              <td><code>comun/estilo-codigo</code>, las tres de React que no son de pruebas y <code>react/pruebas</code></td>
+              <td>Es un <code>.js</code> y además configura Vitest</td>
             </tr>
             <tr>
               <td><code>openspec/changes/…/spec.md</code></td>
@@ -1796,54 +1917,56 @@ paths:
 
       <ul class="lista">
         <li>
+          <strong>La carpeta no importa; la extensión y la ruta interna, sí.</strong>
+          Los <code>paths:</code> empiezan por <code>**/</code>, así que las reglas
+          funcionan igual en <code>backend/</code>, en <code>frontend/</code> o en la
+          raíz. No hay que adaptar ninguna regla al monorepo.
+        </li>
+        <li>
           <strong>Cada regla entra solo cuando hace falta.</strong> Las de pruebas,
-          con ficheros de prueba; la seguridad común, solo con backend; las de
-          Oracle, solo en proyectos con Oracle. Corregir un controlador no carga
-          nada de pruebas.
+          con ficheros de prueba; la seguridad común y la organización del backend,
+          solo con Java; la de Oracle, solo en las carpetas de datos. Corregir un
+          componente React no carga nada de Java.
         </li>
         <li>
-          <strong>Entran al leer, no al crear.</strong> Si el agente principal
-          escribiera un fichero nuevo sin haber leído antes ninguno de su tipo, sus
-          reglas no entrarían. Por eso <code>development.md</code> le pide leer un
-          fichero vecino del mismo tipo antes de crear uno.
-        </li>
-        <li>
-          <strong>Las reglas de React entran con cualquier <code>.js</code> o
-          <code>.ts</code></strong>, también con ficheros de configuración como
-          <code>vite.config.js</code>. El coste es pequeño y las rutas no permiten
-          excluir carpetas.
+          <strong>Entran al leer, crear o editar.</strong> Claude Code carga la
+          regla cuando el agente usa Read, Write o Edit sobre un fichero que
+          coincide, así que no hace falta leer antes un fichero vecino para crear
+          uno nuevo. Las skills de tipo de fichero (<code>springboot-tdd</code>,
+          <code>openapi-mapstruct</code>, <code>react-testing</code>…) se registran
+          en ese momento y el modelo decide invocarlas.
         </li>
         <li>
           <strong>Lo que depende de una acción, y no de un fichero, va en skills.</strong>
-          Crear un endpoint, cambiar la seguridad o desplegar no se deduce del
-          nombre de un fichero. Por eso la regla lleva una línea del tipo «al crear
-          un endpoint, lee antes <code>api-design</code>», y la guía larga solo entra
-          en ese momento.
+          Crear un endpoint o cambiar la seguridad no se deduce del nombre de un
+          fichero. Por eso <code>java/patrones</code> lleva la línea «al crear un
+          endpoint, lee antes <code>api-design</code>», y la guía larga solo entra en
+          ese momento.
         </li>
         <li>
-          <strong>Leer un documento no activa nada.</strong> Abrir la especificación o
-          <code>development.md</code> no carga reglas de código.
+          <strong>Leer un documento no activa nada.</strong> Abrir la especificación,
+          el contrato o <code>development.md</code> no carga reglas de código.
         </li>
         <li>
           <strong>Una vez dentro, se quedan hasta compactar.</strong> Las reglas no
           se descargan al cambiar de fichero: si en la misma sesión el agente
-          principal pasa de PHP a React, la ventana acaba con las dos. Solo salen al
-          terminar la sesión o al compactar la conversación con <code>/compact</code>,
-          y vuelven a entrar al leer otro fichero que coincida. Si backend y
-          frontend se hacen en sesiones distintas, cada una carga solo lo suyo.
-          <code>/context</code> muestra qué reglas hay cargadas en cada momento.
+          principal pasa de <code>backend/</code> a <code>frontend/</code>, la ventana
+          acaba con Java y React. Solo salen al terminar la sesión o al compactar la
+          conversación con <code>/compact</code>. Si cada parte se hace en su propia
+          sesión, cada una carga solo lo suyo. <code>/context</code> muestra qué
+          reglas hay cargadas en cada momento.
         </li>
       </ul>
 
       <div class="nota idea">
         <span class="nota-rotulo">Por qué no cargarlo todo siempre</span>
         <p>
-          Las reglas de la plantilla juntas ocupan unos 5.800 tokens. Sin
-          <code>paths:</code>, estarían en todas las sesiones, incluidas las de Java
-          en un proyecto que no tiene Java, o una conversación que solo pregunta por
-          la arquitectura. Con <code>paths:</code>, corregir un controlador PHP carga
-          unos 2.100; si además se tocan pruebas, unos 2.800; y una sesión que no
-          toca código, cero.
+          Las reglas de Java, React y comunes de este proyecto suman unos 9.000
+          tokens. Sin <code>paths:</code>, estarían en todas las sesiones, también
+          en una que solo toca la SPA o que solo pregunta por la arquitectura. Con
+          <code>paths:</code>, escribir el controlador carga unos 4.300; si además se
+          tocan pruebas, unos 5.300; el formulario React, unos 2.600; y una sesión
+          que no toca código, cero.
         </p>
       </div>
     </section>
@@ -1852,15 +1975,15 @@ paths:
     <section class="fase" id="backend">
       <div class="fase-cab">
         <span class="fase-ord">Fase 4</span>
-        <h2>Backend: Laravel con pruebas primero</h2>
-        <span class="cadencia">tareas 1.1 a 1.3</span>
+        <h2>Backend: Spring Boot con contrato y pruebas primero</h2>
+        <span class="cadencia">tareas 1.1 a 2.3</span>
       </div>
 
       <p>
-        El backend recibe el formulario, lo valida, comprueba que quien lo envía es
-        gestor y guarda el cliente en la base de datos. Cada una de esas
-        responsabilidades nace de un escenario, y cada escenario pasa por el mismo
-        ciclo de tres tiempos:
+        El backend recibe el alta, comprueba que quien la envía es gestor, aplica la
+        regla del email único y guarda el cliente en Oracle. Antes de todo eso se
+        fija el contrato; después, cada responsabilidad nace de un escenario, y cada
+        escenario pasa por el mismo ciclo de tres tiempos:
       </p>
 
       <div class="ciclo">
@@ -1895,154 +2018,127 @@ paths:
             <h3>Abrir solo lo pertinente</h3>
             <p>
               La tabla «Contexto necesario» de <code>AGENTS.md</code> envía a
-              <code>.ai/project/development.md</code> para implementar: comandos, el
-              formato de la API del proyecto y sus convenciones propias.
+              <code>.ai/project/development.md</code> para implementar: comandos por
+              parte, el formato de la API del proyecto y sus convenciones propias.
               <code>architecture.md</code> no se abre porque la tarea no toca la
               arquitectura.
             </p>
             <p>
-              Después lee el código vecino: <code>routes/api.php</code> y un
-              controlador existente. La regla común lo pide («lee el código afectado
-              antes de cambiarlo»), y es justo esa lectura la que hace entrar las
-              reglas de PHP. Como va a crear un endpoint, la regla
-              <code>php/patrones.md</code> le indica leer antes la skill
-              <code>api-design</code>: así sabe que un alta responde 201 y un error de
-              validación, 422.
-            </p>
-            <p>
-              Antes de escribir la primera prueba, la guía de apply le pide leer una
-              prueba existente del mismo tipo. Es la lectura que hace entrar las
-              reglas de pruebas, que ya no vienen con cualquier fichero PHP.
-            </p>
-          </div>
-        </li>
-
-        <li class="paso paso-hito">
-          <span class="paso-ord">02</span>
-          <div class="paso-cuerpo">
-            <div class="paso-meta"><span class="actor a-agente">Agente principal</span></div>
-            <h3>Escenario «Alta correcta»: rojo</h3>
-            <p>
-              La prueba traduce el escenario a código. El nombre del escenario va en
-              <code>#[TestDox]</code>: así cualquiera, y más tarde el subagente revisor, puede
-              emparejar escenario y prueba con una búsqueda.
-            </p>
-            <figure class="codigo">
-              <figcaption><code>tests/Feature/AltaClienteTest.php</code><span class="etiqueta et-prueba">Prueba</span></figcaption>
-              <div class="terminal">class AltaClienteTest extends TestCase
-{
-    use RefreshDatabase;                         <span class="c">← php/pruebas: base de datos limpia</span>
-
-    #[TestDox('Alta correcta')]                  <span class="c">← nombre del escenario</span>
-    public function test_alta_con_datos_validos_crea_el_cliente(): void
-    {
-        <span class="c">// GIVEN un usuario con rol gestor</span>
-        $gestor = User::factory()-&gt;create(['rol' =&gt; 'gestor']);
-
-        <span class="c">// WHEN envía el alta con nombre y email válidos</span>
-        $this-&gt;actingAs($gestor)
-            -&gt;postJson('/api/clientes', [     <span class="c">← php/pruebas: postJson en la API</span>
-                'nombre' =&gt; 'Cliente Ejemplo',
-                'email' =&gt; 'cliente@ejemplo.test',
-            ])
-            <span class="c">// THEN se crea el cliente y la respuesta es 201 con sus datos</span>
-            -&gt;assertCreated()
-            -&gt;assertJsonPath('data.email', 'cliente@ejemplo.test');
-
-        $this-&gt;assertDatabaseHas('clientes', ['email' =&gt; 'cliente@ejemplo.test']);
-    }
-}</div>
-            </figure>
-            <p>El agente principal la ejecuta sola, antes de escribir nada más:</p>
-            <div class="terminal rojo">$ php artisan test --filter=AltaClienteTest
-
-   <span class="r">FAIL</span>  Tests\Feature\AltaClienteTest
-  <span class="r">⨯</span> Alta correcta
-  Expected response status code [201] but received 404.
-
-  Tests:  <span class="r">1 failed</span></div>
-            <p>
-              Un 404 significa «esa dirección no existe»: es exactamente lo que falta.
-              Es un fallo <strong>por el motivo esperado</strong>. Si hubiera fallado
-              por un error de sintaxis o porque falta una clase de la prueba, no
-              valdría: habría que arreglarlo hasta que el único motivo del fallo sea
-              el comportamiento pendiente.
+              La sección «API» le dice dos cosas: el contrato está en
+              <code>backend/src/main/resources/openapi.yml</code> y se cambia antes que
+              el código, y como lo consume una SPA, antes hay que leer
+              <code>contract-first</code>. Después lee el código vecino: un controlador
+              existente, que hace entrar las reglas de Java. Como va a crear un
+              endpoint, <code>java/patrones</code> le indica leer también
+              <code>api-design</code>.
             </p>
           </div>
         </li>
 
         <li class="paso">
+          <span class="paso-ord">02</span>
+          <div class="paso-cuerpo">
+            <div class="paso-meta">
+              <span class="actor a-agente">Agente principal</span>
+              <span class="actor a-usuario">Usuario</span>
+            </div>
+            <h3>Tarea 1.1: el contrato, antes que el código de las dos partes</h3>
+            <p>
+              El agente principal añade la operación y sus esquemas. El formato de la
+              entrada —obligatorios, longitudes, email— se declara aquí, no en el
+              código: el generador lo traslada a los DTO como Bean Validation.
+            </p>
+            <figure class="codigo">
+              <figcaption><code>backend/src/main/resources/openapi.yml</code> (extracto)<span class="etiqueta et-codigo">Contrato</span></figcaption>
+              <div class="terminal"><span class="k">/clientes</span>:
+  <span class="k">post</span>:
+    operationId: crearCliente
+    tags: [Clientes]
+    requestBody:
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AltaCliente' }
+    responses:
+      '201': { description: Cliente creado, content: { application/json: { schema: { $ref: '#/components/schemas/Cliente' } } } }
+      '400': { $ref: '#/components/responses/ErrorValidacion' }
+      '403': { $ref: '#/components/responses/Prohibido' }
+
+<span class="k">AltaCliente</span>:
+  type: object
+  required: [nombre, email]
+  properties:
+    nombre: { type: string, maxLength: 200 }
+    email:  { type: string, format: email, maxLength: 200 }</div>
+            </figure>
+            <p>
+              Con el contrato cambiado, <code>./mvnw generate-sources</code> en
+              <code>backend/</code> genera la interfaz <code>ClientesApiDelegate</code>
+              y los DTO <code>AltaCliente</code> y <code>Cliente</code>. Nadie los
+              escribe ni los edita: <code>java/datos</code> lo prohíbe. La skill
+              <code>contract-first</code> pide revisar el diff del contrato con quien
+              mantiene la otra parte; en este equipo, el mismo usuario que aprobó los
+              escenarios lo confirma.
+            </p>
+          </div>
+        </li>
+
+        <li class="paso paso-hito">
           <span class="paso-ord">03</span>
           <div class="paso-cuerpo">
             <div class="paso-meta"><span class="actor a-agente">Agente principal</span></div>
-            <h3>Escenario «Alta correcta»: verde</h3>
+            <h3>Escenario «Alta correcta»: rojo</h3>
             <p>
-              Ahora sí, el mínimo código para que pase. Las reglas de PHP ya están en
-              la ventana y marcan cómo escribirlo:
+              La prueba traduce el escenario a código. El nombre del escenario va en
+              <code>@DisplayName</code>: así cualquiera, y más tarde el subagente revisor,
+              puede emparejar escenario y prueba con una búsqueda. Hereda de la clase
+              base de las pruebas de API del proyecto, que arranca Spring con un Oracle
+              de Testcontainers y aporta el usuario de prueba.
             </p>
             <figure class="codigo">
-              <figcaption><code>app/Http/Controllers/ClienteController.php</code><span class="etiqueta et-codigo">Código</span></figcaption>
-              <div class="terminal">class ClienteController extends Controller
-{
-    public function __construct(private readonly CrearCliente $crearCliente) {}
+              <figcaption><code>backend/src/test/java/…/integration/controllers/AltaClienteTest.java</code><span class="etiqueta et-prueba">Prueba</span></figcaption>
+              <div class="terminal">class AltaClienteTest extends PruebaApiOracle {     <span class="c">← Oracle efímero, ninguna base compartida</span>
 
-    public function store(StoreClienteRequest $request): JsonResponse
-    {
-        $cliente = $this-&gt;crearCliente-&gt;ejecutar($request-&gt;validated());
+    @Autowired
+    private MockMvc mockMvc;
 
-        return (new ClienteResource($cliente))
-            -&gt;response()
-            -&gt;setStatusCode(201);
+    @Test
+    @DisplayName("Alta correcta")                       <span class="c">← nombre del escenario</span>
+    void crear_conDatosValidos_responde201() throws Exception {  <span class="c">← java/pruebas: metodo_condicion_resultado</span>
+        <span class="c">// GIVEN un usuario con rol gestor</span>
+        <span class="c">// WHEN envía el alta con nombre y email válidos</span>
+        mockMvc.perform(post("/clientes")
+                .with(comoUsuario("GESTOR01Z", List.of("GESTOR")))
+                .contentType(APPLICATION_JSON)
+                .content("""
+                    { "nombre": "Cliente Ejemplo", "email": "cliente@ejemplo.test" }
+                    """))
+            <span class="c">// THEN se crea el cliente y la respuesta es 201 con sus datos</span>
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.email").value("cliente@ejemplo.test"));
+
+        assertThat(clientes.count(), is(1L));            <span class="c">← java/pruebas: Hamcrest</span>
     }
 }</div>
             </figure>
-            <figure class="codigo">
-              <figcaption><code>app/Actions/Clientes/CrearCliente.php</code><span class="etiqueta et-codigo">Código</span></figcaption>
-              <div class="terminal">class CrearCliente
-{
-    public function ejecutar(array $datos): Cliente
-    {
-        return Cliente::create($datos);
-    }
-}</div>
-            </figure>
-            <figure class="codigo">
-              <figcaption><code>app/Http/Requests/StoreClienteRequest.php</code><span class="etiqueta et-codigo">Código</span></figcaption>
-              <div class="terminal">public function rules(): array
-{
-    return [
-        'nombre' =&gt; ['required', 'string', 'max:200'],
-        'email' =&gt; ['required', 'email', 'max:200'],   <span class="c">← aún sin «único»: es otro escenario</span>
-    ];
-}</div>
-            </figure>
             <p>
-              Completan el verde la ruta en <code>routes/api.php</code> (protegida con
-              <code>auth:sanctum</code>), la migración de la tabla
-              <code>clientes</code> con índice único en el email, el modelo
-              <code>Cliente</code> con su <code>$fillable</code> y el recurso
-              <code>ClienteResource</code>.
+              Para que la prueba compile, antes crea un <code>ClientesController</code>
+              vacío que implementa <code>ClientesApiDelegate</code>. La interfaz
+              generada responde 501 por defecto en cada operación. El agente principal
+              ejecuta solo esa prueba, en la carpeta del backend:
             </p>
-            <div class="tabla-caja">
-              <table>
-                <thead>
-                  <tr><th>Lo que hace el código</th><th>Quién lo pidió</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td>Controlador de tres líneas que delega en el caso de uso <code>CrearCliente</code></td><td><code>php/patrones.md</code>: controladores delgados con <code>FormRequest</code>; toda operación pasa por su caso de uso, aunque no tenga reglas propias</td></tr>
-                  <tr><td>Responde con <code>ClienteResource</code>, no con el modelo</td><td><code>php/patrones.md</code>: respuestas con <code>JsonResource</code></td></tr>
-                  <tr><td>Crea con <code>validated()</code> y el modelo declara <code>$fillable</code></td><td><code>php/seguridad.md</code>: evitar la asignación masiva</td></tr>
-                  <tr><td>Responde 201 en <code>/api/clientes</code> (prefijo porque la SPA comparte origen)</td><td>Skill <code>api-design</code> y sección «API» de <code>development.md</code></td></tr>
-                  <tr><td>Nombres en español y en <code>PascalCase</code>, sin <code>dd()</code></td><td><code>php/estilo-codigo.md</code></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="terminal verde">$ php artisan test --filter=AltaClienteTest
+            <div class="terminal rojo">$ cd backend &amp;&amp; ./mvnw -q test -Dtest=AltaClienteTest
 
-   <span class="g">PASS</span>  Tests\Feature\AltaClienteTest
-  <span class="g">✓</span> Alta correcta                                   0.18s
+[<span class="r">ERROR</span>] AltaClienteTest.crear_conDatosValidos_responde201
+  Status expected:&lt;201&gt; but was:&lt;501&gt;
 
-  Tests:  <span class="g">1 passed</span></div>
+[<span class="r">ERROR</span>] Tests run: 1, Failures: 1</div>
+            <p>
+              Un 501 significa «la operación existe en el contrato pero nadie la ha
+              implementado»: es exactamente lo que falta. Es un fallo <strong>por el
+              motivo esperado</strong>. Si hubiera fallado porque no compila o porque
+              Docker no estaba en marcha, no valdría: habría que arreglarlo hasta que
+              el único motivo del fallo sea el comportamiento pendiente.
+            </p>
           </div>
         </li>
 
@@ -2050,27 +2146,96 @@ paths:
           <span class="paso-ord">04</span>
           <div class="paso-cuerpo">
             <div class="paso-meta"><span class="actor a-agente">Agente principal</span></div>
+            <h3>Escenario «Alta correcta»: verde</h3>
+            <p>
+              Ahora sí, el mínimo código para que pase. Las reglas de Java ya están en
+              la ventana y marcan cómo escribirlo:
+            </p>
+            <figure class="codigo">
+              <figcaption><code>backend/…/controllers/ClientesController.java</code><span class="etiqueta et-codigo">Código</span></figcaption>
+              <div class="terminal">@Component
+public class ClientesController implements ClientesApiDelegate {   <span class="c">← interfaz generada del contrato</span>
+
+    private final CrearCliente crearCliente;
+    private final ClienteMapper clienteMapper;
+
+    public ClientesController(CrearCliente crearCliente, ClienteMapper clienteMapper) {
+        this.crearCliente = crearCliente;
+        this.clienteMapper = clienteMapper;
+    }
+
+    @Override
+    public ResponseEntity&lt;Cliente&gt; crearCliente(AltaCliente altaCliente) {
+        var cliente = crearCliente.ejecutar(altaCliente);
+        return ResponseEntity.created(URI.create("/clientes/" + cliente.getId()))
+            .body(clienteMapper.toDto(cliente));
+    }
+}</div>
+            </figure>
+            <figure class="codigo">
+              <figcaption><code>backend/…/actions/clientes/CrearCliente.java</code><span class="etiqueta et-codigo">Código</span></figcaption>
+              <div class="terminal">@Service
+public class CrearCliente {
+
+    …
+
+    @Transactional
+    public es.….models.Cliente ejecutar(AltaCliente altaCliente) {
+        var cliente = clienteMapper.toEntidad(altaCliente);
+        return clienteRepository.save(cliente);
+    }
+}</div>
+            </figure>
+            <p>
+              Completan el verde la entidad <code>Cliente</code> en
+              <code>models/</code> con Lombok, sin <code>@Table</code> ni nombres de
+              columna, el <code>ClienteMapper</code> de MapStruct con
+              <code>MapeoConfig</code>, el repositorio y la migración Flyway de Oracle
+              con la tabla <code>cliente</code> y su secuencia.
+            </p>
+            <div class="tabla-caja">
+              <table>
+                <thead>
+                  <tr><th>Lo que hace el código</th><th>Quién lo pidió</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>El controlador implementa la interfaz generada y no tiene lógica: llama al caso de uso y convierte con el mapper</td><td><code>java/patrones.md</code>: el contrato se actualiza antes y el código se implementa sobre las interfaces generadas</td></tr>
+                  <tr><td>El caso de uso <code>CrearCliente</code>, en <code>actions/clientes</code>, recibe el DTO generado y lleva <code>@Transactional</code></td><td><code>java/patrones.md</code> y <code>comun/organizacion-backend.md</code>: una clase por operación con un único <code>ejecutar</code></td></tr>
+                  <tr><td>Ningún DTO escrito a mano; entidad y DTO se convierten con MapStruct</td><td><code>java/datos.md</code> y la skill <code>openapi-mapstruct</code></td></tr>
+                  <tr><td>Tabla, columnas y secuencia por la convención de Spring Boot</td><td><code>java/patrones.md</code> y <code>java/oracle.md</code></td></tr>
+                  <tr><td>Responde 201 con cabecera <code>Location</code></td><td>Skill <code>api-design</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="terminal verde">$ cd backend &amp;&amp; ./mvnw -q test -Dtest=AltaClienteTest
+
+[<span class="g">INFO</span>] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0</div>
+          </div>
+        </li>
+
+        <li class="paso">
+          <span class="paso-ord">05</span>
+          <div class="paso-cuerpo">
+            <div class="paso-meta"><span class="actor a-agente">Agente principal</span></div>
             <h3>Ordenar</h3>
             <p>
-              Los siguientes escenarios van a repetir los mismos datos de ejemplo, así
-              que el agente principal los saca a un método de la prueba. No cambia lo que se
+              Los siguientes escenarios van a repetir el cuerpo de la petición, así que
+              el agente principal lo saca a un método de la prueba. No cambia lo que se
               comprueba; solo cómo se escribe. Vuelve a ejecutar: sigue en verde.
             </p>
             <figure class="codigo">
-              <figcaption><code>tests/Feature/AltaClienteTest.php</code><span class="etiqueta et-verde">Sigue en verde</span></figcaption>
-              <div class="terminal">private function datosValidos(array $cambios = []): array
-{
-    return array_merge([
-        'nombre' =&gt; 'Cliente Ejemplo',
-        'email' =&gt; 'cliente@ejemplo.test',
-    ], $cambios);
+              <figcaption><code>AltaClienteTest.java</code><span class="etiqueta et-verde">Sigue en verde</span></figcaption>
+              <div class="terminal">private static String alta(String email) {
+    return """
+        { "nombre": "Cliente Ejemplo", "email": "%s" }
+        """.formatted(email);
 }</div>
             </figure>
           </div>
         </li>
 
         <li class="paso">
-          <span class="paso-ord">05</span>
+          <span class="paso-ord">06</span>
           <div class="paso-cuerpo">
             <div class="paso-meta"><span class="actor a-agente">Agente principal</span></div>
             <h3>Los otros dos escenarios, con el mismo ciclo</h3>
@@ -2082,49 +2247,42 @@ paths:
                 <tbody>
                   <tr>
                     <td>Email duplicado</td>
-                    <td><code>Expected 422 but received 500</code>. El índice único de la base de datos rechaza el duplicado, pero con un error interno en lugar de un aviso al usuario.</td>
-                    <td>Añadir <code>unique:clientes,email</code> a la validación. Ahora responde 422 con el error en el campo.</td>
+                    <td><code>Status expected:&lt;400&gt; but was:&lt;201&gt;</code>. Se guardan dos clientes con el mismo email.</td>
+                    <td><code>ClienteValidator.validarCreacion()</code> con la regla privada <code>comprobarQueElEmailNoEstaRegistrado</code>, que lanza la excepción de dominio del proyecto. <code>CrearCliente</code> la llama justo antes de guardar, y el manejador centralizado la traduce a 400 con <code>ApiError</code>.</td>
                   </tr>
                   <tr>
                     <td>Usuario sin permiso</td>
-                    <td><code>Expected 403 but received 201</code>. Cualquiera autenticado puede dar de alta.</td>
-                    <td><code>ClientePolicy::create</code> que exige el rol gestor, y <code>authorize()</code> en el <code>FormRequest</code> que la usa.</td>
+                    <td><code>Status expected:&lt;403&gt; but was:&lt;201&gt;</code>. Cualquiera autenticado puede dar de alta.</td>
+                    <td><code>@PreAuthorize("hasRole('GESTOR')")</code> en <code>CrearCliente.ejecutar</code>, no en el validador: la autorización no es regla de negocio.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p>
-              Fíjate en el primer rojo: sin la prueba, el duplicado habría llegado a
-              producción como un error 500. El escenario lo destapó antes de escribir
-              la solución.
-            </p>
             <div class="nota">
               <span class="nota-rotulo">Formato frente a regla de negocio</span>
               <p>
-                <code>unique:clientes,email</code> depende de los datos guardados, pero
-                es una regla declarativa de Laravel: <code>php/patrones.md</code> la
-                admite en el <code>FormRequest</code>, que devuelve el error en su campo.
-                Una regla que sí dependiera del dominio (por ejemplo, «un cliente dado
-                de baja no admite nuevas altas con el mismo NIF») iría en
-                <code>ClienteValidator::validarCreacion()</code>
-                (<code>php/patrones.md</code>), que <code>CrearCliente</code> llamaría
-                justo antes de guardar.
+                Que el email esté bien formado lo declara el contrato y lo comprueba Bean
+                Validation al entrar en el controlador. Que no esté ya registrado depende
+                de los datos guardados: es una regla de negocio y va en el validador de
+                la entidad, con un método por acción y una regla privada con nombre de
+                condición (<code>comun/organizacion-backend.md</code>). El caso de uso no
+                comprueba nada: coordina.
               </p>
             </div>
-            <div class="terminal verde">$ php artisan test --filter=AltaClienteTest
+            <div class="terminal verde">$ cd backend &amp;&amp; ./mvnw -q test -Dtest='AltaClienteTest,ClienteValidatorTest'
 
-   <span class="g">PASS</span>  Tests\Feature\AltaClienteTest
-  <span class="g">✓</span> Alta correcta                                   0.18s
-  <span class="g">✓</span> Email duplicado                                 0.07s
-  <span class="g">✓</span> Usuario sin permiso                             0.06s
-
-  Tests:  <span class="g">3 passed</span></div>
+[<span class="g">INFO</span>] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0</div>
+            <p>
+              Además de las tres pruebas de API, la regla del duplicado tiene sus
+              pruebas unitarias en <code>unit/validator/ClienteValidatorTest</code>, sin
+              contexto de Spring, como pide <code>java/pruebas.md</code>.
+            </p>
           </div>
         </li>
       </ol>
 
       <div class="ventana">
-        <h4>Qué hay en la ventana mientras escribe PHP</h4>
+        <h4>Qué hay en la ventana mientras escribe el backend</h4>
         <div class="v-leyenda">
           <span class="c-siempre">Siempre cargado</span>
           <span class="c-ruta">Entra por ruta al abrir un fichero</span>
@@ -2132,26 +2290,27 @@ paths:
           <span class="c-cambio">Del cambio de OpenSpec</span>
         </div>
         <div class="v-filas">
-          <div class="v-fila c-siempre"><span class="v-et"><code>AGENTS.md</code> — ficha y reglas generales</span><span class="v-barra"><span style="--w:67%"></span></span><span class="v-tok">≈1.000</span></div>
-          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code> — comandos, API, convenciones</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈1.500</span></div>
-          <div class="v-fila c-cambio"><span class="v-et">Propuesta, escenarios y tareas de <code>alta-cliente</code></span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈1.500</span></div>
-          <div class="v-fila c-cambio"><span class="v-et">Guía de apply de <code>config.yaml</code></span><span class="v-barra"><span style="--w:17%"></span></span><span class="v-tok">≈250</span></div>
-          <div class="v-fila c-ruta"><span class="v-et"><code>comun/</code> estilo y seguridad — al abrir el controlador</span><span class="v-barra"><span style="--w:77%"></span></span><span class="v-tok">≈1.150</span></div>
-          <div class="v-fila c-ruta"><span class="v-et"><code>php/</code> estilo, patrones, seguridad y oracle — al abrir el controlador</span><span class="v-barra"><span style="--w:63%"></span></span><span class="v-tok">≈950</span></div>
-          <div class="v-fila c-ruta"><span class="v-et"><code>comun/</code> y <code>php/</code> pruebas — al abrir una prueba</span><span class="v-barra"><span style="--w:47%"></span></span><span class="v-tok">≈700</span></div>
-          <div class="v-fila c-demanda"><span class="v-et">Skill <code>api-design</code> — la pidió la regla al crear el endpoint</span><span class="v-barra"><span style="--w:97%"></span></span><span class="v-tok">≈1.450</span></div>
+          <div class="v-fila c-siempre"><span class="v-et"><code>AGENTS.md</code> — ficha y reglas generales</span><span class="v-barra"><span style="--w:33%"></span></span><span class="v-tok">≈1.050</span></div>
+          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code> — comandos por parte, API, convenciones</span><span class="v-barra"><span style="--w:78%"></span></span><span class="v-tok">≈2.450</span></div>
+          <div class="v-fila c-cambio"><span class="v-et">Propuesta, escenarios, tareas y guía de apply de <code>alta-cliente</code></span><span class="v-barra"><span style="--w:56%"></span></span><span class="v-tok">≈1.750</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Contrato: la parte que se cambia de <code>openapi.yml</code></span><span class="v-barra"><span style="--w:32%"></span></span><span class="v-tok">≈1.000</span></div>
+          <div class="v-fila c-ruta"><span class="v-et"><code>comun/</code> estilo, organización y seguridad — al abrir el controlador</span><span class="v-barra"><span style="--w:49%"></span></span><span class="v-tok">≈1.550</span></div>
+          <div class="v-fila c-ruta"><span class="v-et"><code>java/</code> patrones, datos, estilo, seguridad y oracle</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈3.150</span></div>
+          <div class="v-fila c-ruta"><span class="v-et"><code>comun/</code> y <code>java/</code> pruebas — al abrir una prueba</span><span class="v-barra"><span style="--w:30%"></span></span><span class="v-tok">≈950</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Skills <code>contract-first</code> y <code>api-design</code> — las pidieron <code>development.md</code> y la regla</span><span class="v-barra"><span style="--w:91%"></span></span><span class="v-tok">≈2.850</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Skills <code>openapi-mapstruct</code>, <code>jpa-patterns</code> y <code>springboot-tdd</code> — si el modelo las invoca</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">0–5.950</span></div>
           <div class="v-fila fuera"><span class="v-et">Reglas <code>react/</code></span><span class="v-barra"></span><span class="v-tok">0</span></div>
-          <div class="v-fila fuera"><span class="v-et">Reglas y skills de Java</span><span class="v-barra"></span><span class="v-tok">retiradas</span></div>
+          <div class="v-fila fuera"><span class="v-et">Reglas y skills de PHP</span><span class="v-barra"></span><span class="v-tok">retiradas</span></div>
           <div class="v-fila fuera"><span class="v-et"><code>architecture.md</code> y otras especificaciones</span><span class="v-barra"></span><span class="v-tok">0</span></div>
         </div>
         <p class="v-total">
-          Instrucciones y guías: <strong>≈ 8.500 tokens</strong>. Si la tarea hubiera
-          sido corregir un controlador, sin tocar pruebas, las reglas se quedarían
-          en ≈ 2.100 en lugar de ≈ 2.800. El resto de la ventana lo ocupan la
-          conversación, el código y las salidas de las pruebas; por eso el agente
-          principal filtra cada ejecución a la prueba del escenario y delega las del
-          área o la suite en el subagente de pruebas, que solo devuelve el resumen y
-          los fallos.
+          Instrucciones y guías: <strong>≈ 14.750 tokens</strong>, y hasta ≈ 20.700 si
+          el modelo invoca las tres skills por tipo de fichero. Es más que en un
+          backend sin contrato: el precio de que los DTO, el mapeo y el formato de la
+          API no se improvisen. El resto de la ventana lo ocupan la conversación, el
+          código y las salidas de las pruebas; por eso el agente principal filtra cada
+          ejecución a la prueba del escenario y delega las del área o la suite en el
+          subagente de pruebas, que solo devuelve el resumen y los fallos.
         </p>
       </div>
     </section>
@@ -2161,13 +2320,13 @@ paths:
       <div class="fase-cab">
         <span class="fase-ord">Fase 4</span>
         <h2>Frontend: el formulario en React</h2>
-        <span class="cadencia">tarea 2.1</span>
+        <span class="cadencia">tarea 3.1</span>
       </div>
 
       <p>
-        El frontend es la pantalla que ve el gestor. No guarda nada por sí mismo:
-        envía los datos al endpoint que acabamos de construir y muestra lo que
-        responde. Así debe quedar:
+        El frontend es la pantalla que ve el gestor, en otra carpeta y con otra
+        herramienta, pero en el mismo cambio. No guarda nada por sí mismo: envía los
+        datos a la operación del contrato y muestra lo que responde. Así debe quedar:
       </p>
 
       <div class="ramas">
@@ -2203,10 +2362,12 @@ paths:
             </div>
             <h3>Abrir un fichero de React: entran sus reglas</h3>
             <p>
-              El agente principal lee un formulario existente en <code>resources/js/</code>. Es un
-              <code>.tsx</code>, así que el harness añade las cuatro reglas de
-              <code>react/</code>. Las de PHP no se van: siguen ahí de la parte
-              anterior.
+              El agente principal lee un formulario existente en
+              <code>frontend/src/features/</code>. Es un <code>.jsx</code>, así que el
+              harness añade las reglas de <code>react/</code>. Las de Java no se van:
+              siguen ahí de la parte anterior. Como va a crear un formulario,
+              <code>react/patrones</code> le indica leer antes la skill
+              <code>frontend-a11y</code>.
             </p>
           </div>
         </li>
@@ -2215,20 +2376,24 @@ paths:
           <span class="paso-ord">02</span>
           <div class="paso-cuerpo">
             <div class="paso-meta"><span class="actor a-agente">Agente principal</span></div>
-            <h3>Consultar el catálogo en lugar de la memoria</h3>
+            <h3>Leer el contrato y consultar el catálogo</h3>
             <p>
-              La sección «Sistema de diseño» de <code>development.md</code> le obliga
-              a buscar en el catálogo antes de crear un componente, a no reimplementar
-              uno que ya existe y a no deducir su uso si el servidor no responde.
-              Así evita el fallo más común: escribir de memoria propiedades que ya no
-              existen.
+              El formulario envía <code>AltaCliente</code> y espera <code>Cliente</code>
+              o el error del proyecto: lo dice el contrato que acaba de escribir en el
+              backend. La SPA está en JavaScript, sin tipos generados, así que la
+              función de API y los <em>mocks</em> de las pruebas siguen el contrato a
+              mano, como pide <code>react/patrones</code>. Con TypeScript, la skill
+              <code>contract-first</code> generaría los tipos desde ese mismo fichero.
+            </p>
+            <p>
+              Para los componentes, la sección «Sistema de diseño» de
+              <code>development.md</code> le obliga a buscar en el catálogo antes de
+              crear uno, a no reimplementar uno que ya existe y a no deducir su uso si
+              el servidor no responde.
             </p>
             <div class="terminal"><span class="c">→ mcp__dsjex__listar_componentes</span>
 
-<span class="c">← devuelve</span>  form · input · label · button · … y las páginas de ejemplo
-
-<span class="c">→ mcp__dsjex__codigo_componente</span>
-  nombre: "form"
+<span class="c">← devuelve</span>  field · input · label · button · … y las páginas de ejemplo
 
 <span class="c">→ mcp__dsjex__ejemplo</span>
   slug: "formulario"
@@ -2243,36 +2408,35 @@ paths:
             <div class="paso-meta"><span class="actor a-agente">Agente principal</span></div>
             <h3>Rojo: la prueba del escenario, antes que el formulario</h3>
             <p>
-              Primero lee la prueba de otro formulario, lo que hace entrar
-              <code>react/pruebas</code>. Luego crea un componente vacío que solo pinta
-              los campos, para que la prueba pueda arrancar: si fallara porque el
-              componente no existe, el motivo no sería el esperado. Después escribe la
-              prueba, que simula la respuesta del servidor sin llamar a nada real:
+              Primero crea un componente vacío que solo pinta los campos, para que la
+              prueba pueda arrancar: si fallara porque el componente no existe, el motivo
+              no sería el esperado. Después escribe la prueba con las utilidades de
+              <code>src/tests/setup/</code>, que simula la respuesta del servidor con
+              MSW sin llamar a nada real:
             </p>
             <figure class="codigo">
-              <figcaption><code>resources/js/tests/integration/AltaClienteForm.test.tsx</code><span class="etiqueta et-prueba">Prueba</span></figcaption>
-              <div class="terminal">it("Error del servidor junto al campo", async () =&gt; {   <span class="c">← nombre del escenario</span>
-  servidor.use(                                          <span class="c">← react/pruebas: red simulada con MSW</span>
-    http.post("/api/clientes", () =&gt;
+              <figcaption><code>frontend/src/tests/integration/AltaClienteForm.test.jsx</code><span class="etiqueta et-prueba">Prueba</span></figcaption>
+              <div class="terminal">test('Error del servidor junto al campo', async () =&gt; {   <span class="c">← nombre del escenario</span>
+  servidor.use(                                            <span class="c">← react/pruebas: red simulada con MSW</span>
+    http.post(`${BACKEND}/clientes`, () =&gt;
       HttpResponse.json(
-        { message: "Datos no válidos",
-          errors: { email: ["Ya existe un cliente con ese email."] } },
-        { status: 422 },
+        { code: '400', error: { email: 'Ya existe un cliente con ese email.' } },  <span class="c">← ApiError, como el contrato</span>
+        { status: 400 },
       ),
     ),
-  );
-  const user = userEvent.setup();                        <span class="c">← react/pruebas: userEvent</span>
-  render(&lt;AltaClienteForm /&gt;);
+  )
+  const user = userEvent.setup()                           <span class="c">← react/pruebas: userEvent</span>
+  renderizarConProveedores(&lt;AltaClienteForm /&gt;)
 
-  await user.type(screen.getByLabelText("Nombre"), "Cliente Ejemplo");
-  await user.type(screen.getByLabelText("Email"), "cliente@ejemplo.test");
-  await user.click(screen.getByRole("button", { name: "Dar de alta" }));
+  await user.type(screen.getByLabelText('Nombre'), 'Cliente Ejemplo')
+  await user.type(screen.getByLabelText('Email'), 'cliente@ejemplo.test')
+  await user.click(screen.getByRole('button', { name: 'Dar de alta' }))
 
-  expect(await screen.findByText("Ya existe un cliente con ese email.")).toBeVisible();
-  expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
-});</div>
+  expect(await screen.findByText('Ya existe un cliente con ese email.')).toBeVisible()
+  expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
+})</div>
             </figure>
-            <div class="terminal rojo">$ npx vitest run resources/js/tests/integration/AltaClienteForm.test.tsx
+            <div class="terminal rojo">$ cd frontend &amp;&amp; yarn vitest run src/tests/integration/AltaClienteForm.test.jsx
 
  <span class="r">FAIL</span>  AltaClienteForm &gt; Error del servidor junto al campo
  Unable to find an element with the text: Ya existe un cliente con ese email.
@@ -2292,32 +2456,35 @@ paths:
             <div class="paso-meta"><span class="actor a-agente">Agente principal</span></div>
             <h3>Verde: el formulario con los componentes del catálogo</h3>
             <figure class="codigo">
-              <figcaption><code>resources/js/features/clientes/components/AltaClienteForm.tsx</code> (extracto)<span class="etiqueta et-codigo">Código</span></figcaption>
+              <figcaption><code>frontend/src/features/clientes/components/AltaClienteForm.jsx</code> (extracto)<span class="etiqueta et-codigo">Código</span></figcaption>
               <div class="terminal">export function AltaClienteForm() {
-  const [errores, setErrores] = useState&lt;ErroresCampo&gt;({});
-  const emailId = useId();
+  const { register, handleSubmit, setError, formState: { errors } } = useForm()
+  const crear = useCrearCliente()                          <span class="c">← features/clientes/hooks</span>
 
-  async function enviar(evento: FormEvent&lt;HTMLFormElement&gt;) {
-    evento.preventDefault();
-    const resultado = await crearCliente(new FormData(evento.currentTarget));  <span class="c">← features/clientes/api</span>
+  async function enviar(datos) {
+    const resultado = await crear.mutateAsync(datos)       <span class="c">← llama a features/clientes/api/crearCliente.js</span>
     if (!resultado.ok) {
-      setErrores(resultado.errores);
-      return;
+      for (const [campo, mensaje] of Object.entries(resultado.errores)) {
+        setError(campo, { message: mensaje })
+      }
+      return
     }
     …
   }
 
   return (
-    &lt;form onSubmit={enviar} noValidate&gt;
+    &lt;form onSubmit={handleSubmit(enviar)} noValidate&gt;
       …
-      &lt;Label htmlFor={emailId}&gt;Email&lt;/Label&gt;                                   <span class="c">← del catálogo</span>
-      &lt;Input id={emailId} name="email" type="email"
-        aria-invalid={Boolean(errores.email)}
-        aria-describedby={errores.email ? `${emailId}-error` : undefined} /&gt;
-      {errores.email &amp;&amp; &lt;p id={`${emailId}-error`} role="alert"&gt;{errores.email[0]}&lt;/p&gt;}
+      &lt;Field&gt;                                                <span class="c">← del catálogo</span>
+        &lt;Label htmlFor="email"&gt;Email&lt;/Label&gt;
+        &lt;Input id="email" type="email" {...register('email')}
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? 'email-error' : undefined} /&gt;
+        {errors.email &amp;&amp; &lt;p id="email-error" role="alert"&gt;{errors.email.message}&lt;/p&gt;}
+      &lt;/Field&gt;
       &lt;Button type="submit"&gt;Dar de alta&lt;/Button&gt;
     &lt;/form&gt;
-  );
+  )
 }</div>
             </figure>
             <div class="tabla-caja">
@@ -2326,15 +2493,15 @@ paths:
                   <tr><th>Lo que hace el código</th><th>Quién lo pidió</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td>La llamada HTTP vive en <code>features/clientes/api/crearCliente.ts</code>, no dentro del componente</td><td><code>react/patrones.md</code>: un caso de uso por operación, en la carpeta de su entidad</td></tr>
-                  <tr><td><code>Label</code>, <code>Input</code> y <code>Button</code> del catálogo</td><td>Sistema de diseño de <code>development.md</code> y el servidor MCP</td></tr>
-                  <tr><td>Cada campo con su etiqueta, botón real para enviar</td><td><code>react/patrones.md</code>: accesibilidad básica</td></tr>
-                  <tr><td>El estado de errores se sustituye, no se modifica</td><td><code>react/estilo-codigo.md</code>: no mutar el estado</td></tr>
+                  <tr><td>La llamada HTTP vive en <code>features/clientes/api/crearCliente.js</code> y el estado de la petición en un <em>hook</em> de la entidad</td><td><code>react/patrones.md</code>: un caso de uso por operación; con TanStack Query, sin <code>fetch</code> en <code>useEffect</code></td></tr>
+                  <tr><td><code>crearCliente.js</code> envía el cuerpo de <code>AltaCliente</code> y traduce <code>ApiError</code> a errores por campo</td><td><code>react/patrones.md</code>: las funciones de API siguen el contrato; sección «API» de <code>development.md</code></td></tr>
+                  <tr><td><code>Field</code>, <code>Label</code>, <code>Input</code> y <code>Button</code> del catálogo</td><td>Sistema de diseño de <code>development.md</code> y el servidor MCP</td></tr>
+                  <tr><td>Error asociado al campo con <code>aria-describedby</code> y <code>aria-invalid</code></td><td>Skill <code>frontend-a11y</code></td></tr>
                   <tr><td>Ninguna clave en variables <code>VITE_</code></td><td><code>react/seguridad.md</code>: todo el bundle es público</td></tr>
                 </tbody>
               </table>
             </div>
-            <div class="terminal verde">$ npx vitest run resources/js/tests/integration/AltaClienteForm.test.tsx
+            <div class="terminal verde">$ cd frontend &amp;&amp; yarn vitest run src/tests/integration/AltaClienteForm.test.jsx
 
  <span class="g">✓</span> AltaClienteForm &gt; Error del servidor junto al campo
 
@@ -2351,10 +2518,13 @@ paths:
             </div>
             <h3>Filtrar lo que escribe en disco</h3>
             <p>
-              Instalar un componente del catálogo toca ficheros. El harness aplica
-              <code>.claude/settings.json</code>: lo que escribe o ejecuta puede pedir
-              confirmación, y si la operación rozara un <code>.env</code> o una clave,
-              la regla de <code>deny</code> la detiene antes de que el agente principal la vea.
+              Instalar un componente del catálogo toca ficheros de
+              <code>frontend/</code>. El harness aplica <code>.claude/settings.json</code>
+              de la raíz, el mismo para las dos partes: lo que escribe o ejecuta puede
+              pedir confirmación, y si la operación rozara un <code>.env</code> o una
+              clave, la regla de <code>deny</code> la detiene antes de que el agente
+              principal la vea. Las reglas usan <code>**/</code>, así que protegen
+              también <code>frontend/.env</code> y las claves de <code>backend/</code>.
             </p>
           </div>
         </li>
@@ -2363,29 +2533,35 @@ paths:
           <span class="paso-ord">06</span>
           <div class="paso-cuerpo">
             <div class="paso-meta"><span class="actor a-agente">Agente principal</span><span class="actor a-pruebas">Subagente de pruebas</span></div>
-            <h3>Cerrar el apply con las pruebas del área</h3>
+            <h3>Cerrar el apply con las pruebas de las dos partes</h3>
             <p>
-              Última tarea del plan: ejecutar las pruebas de las dos partes. El agente
-              principal no las lanza él mismo: delega en <code>test-runner</code> con un
-              alcance, y el subagente ejecuta los comandos que el setup le escribió a partir
-              de la tabla «Comandos» de <code>development.md</code>, no unos adivinados. A la ventana principal
-              solo vuelve el informe. El resultado se guarda para la verificación y para
-              los subagentes revisores, que así no tendrán que repetirlas.
+              Última tarea del plan. El agente principal no las lanza él mismo: delega
+              en <code>test-runner</code> con un alcance, y el subagente ejecuta las
+              filas de su bloque, cada una en su directorio y en secuencia, nunca en
+              paralelo. A la ventana principal solo vuelve el informe. El resultado se
+              guarda para la verificación y para los subagentes revisores, que así no
+              tendrán que repetirlas.
             </p>
             <div class="envio">
-              Alcance: unit e integration, backend y vistas.
+              Alcance: compilar, unit e integration, backend y vistas.
             </div>
             <div class="terminal verde">Resultado global: OK
-Backend · unit         <span class="g">OK (16 pruebas)</span>
-Backend · integration  <span class="g">OK (8 pruebas)</span>
-Vistas  · unit         <span class="g">OK (41 pruebas)</span>
-Vistas  · integration  <span class="g">OK</span>   <span class="c">incluida en unit</span></div>
+Backend · compilar     <span class="g">OK</span>
+Backend · unit         <span class="g">OK (214 pruebas)</span>   <span class="c">incluye integration</span>
+Vistas  · compilar     <span class="g">OK</span>
+Vistas  · unit         <span class="g">OK (38 pruebas)</span>
+Vistas  · integration  <span class="g">OK (61 pruebas)</span></div>
+            <p>
+              Si Docker no hubiera estado en marcha, la fila del backend volvería como
+              «no ejecutado: Docker en marcha (Oracle de Testcontainers)» y el
+              resultado global no la contaría como validada.
+            </p>
           </div>
         </li>
       </ol>
 
       <div class="ventana">
-        <h4>Qué hay en la ventana al pasar de PHP a React, en la misma sesión</h4>
+        <h4>Qué hay en la ventana al pasar de backend/ a frontend/, en la misma sesión</h4>
         <div class="v-leyenda">
           <span class="c-siempre">Siempre cargado</span>
           <span class="c-ruta">Entra por ruta al abrir un fichero</span>
@@ -2393,21 +2569,25 @@ Vistas  · integration  <span class="g">OK</span>   <span class="c">incluida en 
           <span class="c-cambio">Del cambio de OpenSpec</span>
         </div>
         <div class="v-filas">
-          <div class="v-fila c-siempre"><span class="v-et"><code>AGENTS.md</code></span><span class="v-barra"><span style="--w:57%"></span></span><span class="v-tok">≈1.000</span></div>
-          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code></span><span class="v-barra"><span style="--w:86%"></span></span><span class="v-tok">≈1.500</span></div>
-          <div class="v-fila c-cambio"><span class="v-et">Artefactos de <code>alta-cliente</code> y guía de apply</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈1.750</span></div>
-          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>comun/</code> — de la parte PHP</span><span class="v-barra"><span style="--w:89%"></span></span><span class="v-tok">≈1.550</span></div>
-          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>php/</code>, incluida <code>oracle</code> — siguen dentro</span><span class="v-barra"><span style="--w:71%"></span></span><span class="v-tok">≈1.250</span></div>
-          <div class="v-fila c-demanda"><span class="v-et">Skill <code>api-design</code> — sigue dentro</span><span class="v-barra"><span style="--w:83%"></span></span><span class="v-tok">≈1.450</span></div>
-          <div class="v-fila c-ruta"><span class="v-et"><code>react/</code> estilo, patrones y seguridad — al abrir el formulario<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:63%"></span></span><span class="v-tok">≈1.100</span></div>
-          <div class="v-fila c-ruta"><span class="v-et"><code>react/pruebas</code> — al abrir una prueba<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:20%"></span></span><span class="v-tok">≈350</span></div>
-          <div class="v-fila c-demanda"><span class="v-et">Resultados del catálogo MCP — solo 4 componentes<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:46%"></span></span><span class="v-tok">≈800</span></div>
+          <div class="v-fila c-siempre"><span class="v-et"><code>AGENTS.md</code></span><span class="v-barra"><span style="--w:33%"></span></span><span class="v-tok">≈1.050</span></div>
+          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code></span><span class="v-barra"><span style="--w:78%"></span></span><span class="v-tok">≈2.450</span></div>
+          <div class="v-fila c-cambio"><span class="v-et">Artefactos de <code>alta-cliente</code>, guía de apply y contrato</span><span class="v-barra"><span style="--w:87%"></span></span><span class="v-tok">≈2.750</span></div>
+          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>comun/</code> — de la parte Java</span><span class="v-barra"><span style="--w:57%"></span></span><span class="v-tok">≈1.800</span></div>
+          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>java/</code> — siguen dentro</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈3.850</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Skills <code>contract-first</code> y <code>api-design</code> — siguen dentro</span><span class="v-barra"><span style="--w:90%"></span></span><span class="v-tok">≈2.850</span></div>
+          <div class="v-fila c-ruta"><span class="v-et"><code>react/</code> estilo, patrones y seguridad — al abrir el formulario<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:58%"></span></span><span class="v-tok">≈1.800</span></div>
+          <div class="v-fila c-ruta"><span class="v-et"><code>react/pruebas</code> — al abrir una prueba<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:17%"></span></span><span class="v-tok">≈550</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Skill <code>frontend-a11y</code> — la pidió la regla<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:16%"></span></span><span class="v-tok">≈500</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Resultados del catálogo MCP — solo 4 componentes<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:25%"></span></span><span class="v-tok">≈800</span></div>
           <div class="v-fila fuera"><span class="v-et">Catálogo completo de componentes</span><span class="v-barra"></span><span class="v-tok">0</span></div>
         </div>
         <p class="v-total">
-          Instrucciones y guías: <strong>≈ 10.750 tokens</strong>. Si el frontend se
-          hubiera hecho en una sesión nueva, las reglas de PHP y la skill
-          <code>api-design</code> no estarían: ≈ 7.700.
+          Instrucciones y guías: <strong>≈ 18.400 tokens</strong>, sin contar las skills
+          por tipo de fichero que el modelo haya invocado. Si el frontend se hubiera
+          hecho en una sesión nueva, las reglas de Java y las dos skills de la API no
+          estarían: ≈ 11.000. En un monorepo es la razón principal para hacer cada parte
+          en su sesión: el contrato y los escenarios ya están escritos, así que la
+          sesión nueva no pierde nada.
         </p>
       </div>
 
@@ -2443,14 +2623,14 @@ Vistas  · integration  <span class="g">OK</span>   <span class="c">incluida en 
             <h3>Verificar el cambio</h3>
             <p>
               OpenSpec contrasta la implementación con el cambio: tareas completas,
-              requisitos cubiertos y escenarios con prueba. Solo informa; no corrige
-              nada ni impide archivar.
+              requisitos cubiertos y escenarios con prueba, en las dos partes. Solo
+              informa; no corrige nada ni impide archivar.
             </p>
             <div class="terminal"><span class="s">/opsx:verify</span> alta-cliente
 
-<span class="g">✓</span> 5/5 tareas completas
-<span class="g">✓</span> 4/4 escenarios con prueba asociada
-<span class="g">✓</span> Diseño reflejado en el código</div>
+<span class="g">✓</span> 6/6 tareas completas
+<span class="g">✓</span> 4/4 escenarios con prueba asociada  <span class="c">3 en backend/, 1 en frontend/</span>
+<span class="g">✓</span> Diseño reflejado en el código y en el contrato</div>
           </div>
         </li>
 
@@ -2463,18 +2643,21 @@ Vistas  · integration  <span class="g">OK</span>   <span class="c">incluida en 
             </div>
             <h3>La pregunta: ¿pasamos subagentes revisores?</h3>
             <p>
-              Tras verificar, el agente principal no lanza nada por su cuenta. Propone los
-              subagentes revisores que encajan con lo que se ha tocado y pregunta:
+              Tras verificar, el agente principal no lanza nada por su cuenta. La
+              sección «Entrega» de <code>development.md</code> le pide que, si el cambio
+              cruza backend y vistas, proponga el revisor de cada parte, y
+              <code>security-reviewer</code> porque hay un endpoint con entrada de
+              usuario. Así que pregunta:
             </p>
 
             <div class="dialogo" role="group" aria-label="Ejemplo de pregunta del agente principal">
               <div class="dialogo-cab">Pregunta del agente principal</div>
               <p>El cambio <code>alta-cliente</code> está verificado. ¿Quieres pasar algún subagente revisor antes de archivar?</p>
               <ul class="opciones">
-                <li>php-reviewer, react-reviewer y security-reviewer
-                  <small>El cambio toca Laravel, React y un endpoint que recibe datos del usuario</small></li>
+                <li>java-reviewer, react-reviewer y security-reviewer
+                  <small>El cambio toca backend/, frontend/ y una operación que recibe datos del usuario</small></li>
                 <li>Solo algunos, o sobre otra parte
-                  <small>Por ejemplo, solo el backend, o solo <code>app/Http/</code></small></li>
+                  <small>Por ejemplo, solo <code>backend/</code>, o solo el contrato</small></li>
                 <li>No, seguir sin revisar
                   <small>No se lanza ningún subagente revisor</small></li>
               </ul>
@@ -2487,7 +2670,8 @@ Vistas  · integration  <span class="g">OK</span>   <span class="c">incluida en 
                 <p>
                   Cada subagente revisor es otro agente que empieza de cero: no ve la conversación
                   ni el razonamiento del agente principal, solo el resultado. Por eso
-                  sirve de segunda opinión.
+                  sirve de segunda opinión. Cada uno mira su parte; el de seguridad
+                  sigue los datos de una a otra.
                 </p>
                 <p>
                   Solo leen e informan. No cambian ni una línea: las correcciones las
@@ -2505,7 +2689,7 @@ Vistas  · integration  <span class="g">OK</span>   <span class="c">incluida en 
                   Al archivar, la guía de archive de <code>config.yaml</code> lo recuerda
                   una vez si nadie los ofreció tras verificar. Si vuelves a decir que no,
                   se archiva sin revisión. También puedes pedirlos en cualquier momento:
-                  <em>«revisa <code>app/Http</code> con php-reviewer»</em>.
+                  <em>«revisa <code>backend/src/main/java/…/clientes</code> con java-reviewer»</em>.
                 </p>
               </div>
             </div>
@@ -2516,7 +2700,7 @@ Vistas  · integration  <span class="g">OK</span>   <span class="c">incluida en 
           <span class="paso-ord">03</span>
           <div class="paso-cuerpo">
             <div class="paso-meta">
-              <span class="actor a-revisor">Subagente php-reviewer</span>
+              <span class="actor a-revisor">Subagente java-reviewer</span>
               <span class="actor a-revisor">Subagente react-reviewer</span>
               <span class="actor a-revisor">Subagente security-reviewer</span>
             </div>
@@ -2526,17 +2710,18 @@ Vistas  · integration  <span class="g">OK</span>   <span class="c">incluida en 
             </p>
             <div class="envio">
               Alcance: cambio de OpenSpec alta-cliente.<br>
-              Pruebas sobre este mismo árbol: php artisan test, 24 pasan; npm test, 41 pasan. No las repitas.
+              Pruebas sobre este mismo árbol (test-runner): backend ./mvnw test, 214 pasan;
+              frontend yarn vitest, 99 pasan; compilación OK en las dos partes. No las repitas.
             </div>
 
             <div class="revisores">
               <div class="rev">
-                <span class="actor a-revisor">Subagente php-reviewer</span>
+                <span class="actor a-revisor">Subagente java-reviewer</span>
                 <ul>
                   <li>Lee la propuesta, las tareas y los <strong>escenarios</strong> de <code>specs/</code></li>
-                  <li>Usa <code>comun/</code> y <code>php/</code> como lista de comprobación</li>
-                  <li>Lee <code>api-design</code> porque hay un controlador</li>
-                  <li>Ejecuta Pint y PHPStan; las pruebas, no</li>
+                  <li>Usa <code>comun/</code> y <code>java/</code> como lista de comprobación</li>
+                  <li>Lee <code>api-design</code> y <code>openapi-mapstruct</code> porque hay operación y mapper</li>
+                  <li>Puede compilar con <code>mvn -f backend/pom.xml compile</code>; las pruebas, no</li>
                 </ul>
                 <span class="veredicto vd-bloq">Bloqueado · 1 alto</span>
               </div>
@@ -2546,51 +2731,50 @@ Vistas  · integration  <span class="g">OK</span>   <span class="c">incluida en 
                   <li>Lee los mismos artefactos del cambio</li>
                   <li>Usa <code>comun/</code> y <code>react/</code></li>
                   <li>Lee <code>frontend-a11y</code> porque hay un formulario</li>
-                  <li>Ejecuta el lint y la comprobación de tipos</li>
+                  <li>Puede ejecutar <code>npm --prefix frontend run lint</code></li>
                 </ul>
                 <span class="veredicto vd-aviso">Con avisos · 1 medio</span>
               </div>
               <div class="rev">
                 <span class="actor a-revisor">Subagente security-reviewer</span>
                 <ul>
-                  <li>Sigue los datos desde el formulario hasta la tabla</li>
-                  <li>Usa las reglas de seguridad y la skill <code>laravel-security</code></li>
+                  <li>Sigue los datos desde el formulario, por el contrato, hasta la tabla</li>
+                  <li>Usa las reglas de seguridad y la skill <code>springboot-security</code></li>
                   <li>Comprueba que el escenario «Usuario sin permiso» tiene prueba del caso denegado</li>
                 </ul>
                 <span class="veredicto vd-aviso">Con avisos · 1 medio</span>
               </div>
             </div>
 
-            <p>Este es el informe que devuelve <code>php-reviewer</code>:</p>
+            <p>Este es el informe que devuelve <code>java-reviewer</code>:</p>
             <figure class="codigo">
-              <figcaption>Informe de <code>php-reviewer</code><span class="etiqueta et-rojo">Bloqueado</span></figcaption>
+              <figcaption>Informe de <code>java-reviewer</code><span class="etiqueta et-rojo">Bloqueado</span></figcaption>
               <div class="terminal"><span class="r">[ALTO]</span> La prueba de «Email duplicado» no comprueba todo su THEN
-Fichero: tests/Feature/AltaClienteTest.php:41
+Fichero: backend/src/test/java/…/integration/controllers/AltaClienteTest.java:48
 Problema: el escenario exige además que «no se crea ningún cliente
-nuevo», pero la prueba solo comprueba el 422. Si un cambio futuro
+nuevo», pero la prueba solo comprueba el 400. Si un cambio futuro
 guardara el duplicado antes de validar, la prueba seguiría en verde.
-Corrección: añadir assertDatabaseCount('clientes', 1) tras la petición.
+Corrección: comprobar que el recuento de clientes sigue en 1.
 
-<span class="w">[MEDIO]</span> El email no se normaliza antes de validar
-Fichero: app/Http/Requests/StoreClienteRequest.php:14
-Problema: «Cliente@Ejemplo.test» y «cliente@ejemplo.test» se tratan
-como distintos y pasan la regla de email único.
-Corrección: pasarlo a minúsculas en prepareForValidation(), o
-confirmarlo como decisión en la especificación.
+<span class="w">[MEDIO]</span> Dos altas simultáneas con el mismo email pasan el validador
+Fichero: backend/src/main/resources/db/migration/oracle/V7__crear_cliente.sql
+Problema: la tabla no tiene índice único en email; el validador
+consulta antes de guardar y no cubre la concurrencia.
+Corrección: índice único y traducir la violación a 400 en el manejador.
 
-Comprobaciones: pint --test OK · phpstan OK · pruebas recibidas
-(24 pasan), no repetidas.
+Comprobaciones: mvn -f backend/pom.xml compile OK · pruebas recibidas
+(214 pasan), no repetidas.
 Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
             </figure>
             <p>
-              El hallazgo alto es justo el que busca el criterio nuevo de los
-              subagentes revisores: <strong>una prueba que existe pero no comprueba todo lo que
-              promete su escenario</strong>. <code>/opsx:verify</code> no lo vio, porque
-              para él el escenario ya tenía prueba.
+              El hallazgo alto es justo el que buscan los subagentes revisores:
+              <strong>una prueba que existe pero no comprueba todo lo que promete su
+              escenario</strong>. <code>/opsx:verify</code> no lo vio, porque para él el
+              escenario ya tenía prueba.
             </p>
             <p>
               Los otros dos informan de un aviso medio cada uno: el botón no se
-              desactiva mientras se envía, lo que permite un doble clic, y el endpoint
+              desactiva mientras se envía, lo que permite un doble clic, y la operación
               de alta no tiene límite de frecuencia.
             </p>
           </div>
@@ -2607,9 +2791,10 @@ Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
             <p>
               La conversación principal corrige el alto: añade la comprobación que
               faltaba y ejecuta la prueba, que sigue en verde. Los medios se te
-              presentan para que decidas: el doble clic se corrige ahora; el límite de
-              frecuencia se deja anotado como pendiente. Puedes volver a pasar el
-              subagente revisor sobre la corrección si quieres confirmarla.
+              presentan para que decidas: el índice único y el doble clic se corrigen
+              ahora; el límite de frecuencia se deja anotado como pendiente. Puedes
+              volver a pasar el subagente revisor sobre la corrección si quieres
+              confirmarla.
             </p>
             <p>
               La regla es la de <code>development.md</code>: los hallazgos críticos y
@@ -2628,28 +2813,24 @@ Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
           <span class="c-cambio">El cambio a revisar</span>
         </div>
         <div class="v-filas">
-          <div class="v-fila c-siempre"><span class="v-et">Instrucciones de <code>php-reviewer</code></span><span class="v-barra"><span style="--w:43%"></span></span><span class="v-tok">≈1.300</span></div>
-          <div class="v-fila c-siempre"><span class="v-et">Estado de Git — instantánea al lanzarlo</span><span class="v-barra"><span style="--w:10%"></span></span><span class="v-tok">≈300</span></div>
-          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>comun/</code> y <code>php/</code></span><span class="v-barra"><span style="--w:93%"></span></span><span class="v-tok">≈2.800</span></div>
-          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code> y skill <code>api-design</code></span><span class="v-barra"><span style="--w:98%"></span></span><span class="v-tok">≈2.950</span></div>
-          <div class="v-fila c-cambio"><span class="v-et">Propuesta, escenarios y tareas</span><span class="v-barra"><span style="--w:50%"></span></span><span class="v-tok">≈1.500</span></div>
-          <div class="v-fila c-cambio"><span class="v-et">Diff y ficheros PHP tocados</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈3.000</span></div>
-          <div class="v-fila c-ruta duda"><span class="v-et">Las mismas reglas otra vez, por ruta al abrir los PHP — sin confirmar</span><span class="v-barra"><span style="--w:93%"></span></span><span class="v-tok">0–2.800</span></div>
+          <div class="v-fila c-siempre"><span class="v-et">Instrucciones de <code>java-reviewer</code></span><span class="v-barra"><span style="--w:24%"></span></span><span class="v-tok">≈1.300</span></div>
+          <div class="v-fila c-siempre"><span class="v-et">Estado de Git — instantánea al lanzarlo</span><span class="v-barra"><span style="--w:6%"></span></span><span class="v-tok">≈300</span></div>
+          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>comun/</code> y <code>java/</code></span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈5.650</span></div>
+          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code>, <code>api-design</code> y <code>openapi-mapstruct</code></span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈7.450</span></div>
+          <div class="v-fila c-cambio"><span class="v-et">Propuesta, escenarios, tareas y contrato</span><span class="v-barra"><span style="--w:46%"></span></span><span class="v-tok">≈2.500</span></div>
+          <div class="v-fila c-cambio"><span class="v-et">Diff y ficheros Java de <code>backend/</code></span><span class="v-barra"><span style="--w:74%"></span></span><span class="v-tok">≈4.000</span></div>
           <div class="v-fila fuera"><span class="v-et"><code>AGENTS.md</code> — lo evita <code>omitClaudeMd</code></span><span class="v-barra"></span><span class="v-tok">0</span></div>
           <div class="v-fila fuera"><span class="v-et">La conversación del agente principal</span><span class="v-barra"></span><span class="v-tok">0</span></div>
-          <div class="v-fila fuera"><span class="v-et">Reglas de React y código del formulario</span><span class="v-barra"></span><span class="v-tok">0</span></div>
+          <div class="v-fila fuera"><span class="v-et">Reglas de React y código de <code>frontend/</code></span><span class="v-barra"></span><span class="v-tok">0</span></div>
         </div>
         <p class="v-total">
-          Entre <strong>11.850 y 14.650 tokens</strong>, casi todos sobre lo que revisa.
-          Los revisores declaran <code>omitClaudeMd</code> (Claude Code 2.1.271 o
-          superior): no cargan <code>AGENTS.md</code> y llevan en su prompt las reglas
-          generales que necesitan. Las reglas tienen <code>paths:</code> y ninguna entra al
-          arrancar; el revisor las lee a propósito, porque el diff llega por
-          <code>git diff</code> y eso no dispara ninguna. Falta comprobar si, además, se
-          reinyectan al abrir los PHP. La ventana principal, a estas alturas, lleva la
-          conversación entera, dos lenguajes de reglas y todas las salidas de pruebas. Al
-          terminar, el subagente revisor solo devuelve su informe: su lectura no ocupa sitio
-          en la ventana principal.
+          Unos <strong>21.000 tokens</strong>, casi todos sobre lo que revisa. Los
+          revisores declaran <code>omitClaudeMd</code>: no cargan <code>AGENTS.md</code>
+          y llevan en su prompt las reglas generales que necesitan. El revisor de
+          Java no ve nada de la SPA: en un monorepo, separar revisores por tecnología
+          es lo que mantiene limpia cada ventana. La principal, a estas alturas, lleva
+          la conversación entera, dos lenguajes de reglas y todas las salidas de
+          pruebas. Al terminar, el subagente revisor solo devuelve su informe.
         </p>
       </div>
 
@@ -2690,10 +2871,11 @@ Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
             <div class="paso-meta"><span class="actor a-agente">Agente principal</span></div>
             <h3>Rendir cuentas</h3>
             <p>
-              Antes de proponer nada, el agente principal revisa el diff final, elimina restos y
-              repite las comprobaciones si el árbol cambió después de validarlo.
-              Informa de qué cambió, qué comprobó y qué queda pendiente —aquí, el
-              límite de frecuencia—. Hasta aquí, nada se ha versionado.
+              Antes de proponer nada, el agente principal revisa el diff final de las
+              dos partes, elimina restos y repite las comprobaciones si el árbol cambió
+              después de validarlo. Informa de qué cambió, qué comprobó y qué queda
+              pendiente —aquí, el límite de frecuencia—. Hasta aquí, nada se ha
+              versionado.
             </p>
           </div>
         </li>
@@ -2719,12 +2901,15 @@ Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
             <h3>Preparación</h3>
             <p>
               Revisa el estado, el resumen de cambios y el historial reciente —para
-              adoptar las convenciones del repositorio, no las suyas—. Examina el diff
-              evitando volcar binarios completos.
+              adoptar las convenciones del repositorio, no las suyas; aquí, el ámbito
+              <code>backend</code> o <code>frontend</code> cuando el cambio es de una
+              sola parte—. Examina el diff evitando volcar binarios completos.
             </p>
             <p>
               Busca secretos, credenciales, datos personales y artefactos que no deban
-              versionarse. Si aparece alguno, detiene su inclusión e informa.
+              versionarse, como <code>backend/target/</code> o
+              <code>frontend/node_modules/</code>. Si aparece alguno, detiene su
+              inclusión e informa.
             </p>
           </div>
         </li>
@@ -2735,11 +2920,13 @@ Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
             <div class="paso-meta"><span class="actor a-skill">commit</span></div>
             <h3>Staging explícito</h3>
             <p>
-              Añade las rutas una a una. Nada de <code>git add .</code> ni
-              <code>-A</code> sin haber verificado antes todo su alcance: el objetivo es
-              que ningún cambio ajeno entre por arrastre.
+              Añade las rutas una a una, de las dos partes y del cambio de OpenSpec.
+              Nada de <code>git add .</code> ni <code>-A</code> sin haber verificado
+              antes todo su alcance: el objetivo es que ningún cambio ajeno entre por
+              arrastre.
             </p>
-            <div class="terminal">git add app/Http/Controllers/ClienteController.php tests/Feature/AltaClienteTest.php ...
+            <div class="terminal">git add backend/src/main/resources/openapi.yml backend/src/main/java/…/controllers/ClientesController.java ...
+git add frontend/src/features/clientes/ frontend/src/tests/integration/AltaClienteForm.test.jsx ...
 git status --short          <span class="c">¿falta o sobra algo?</span>
 git diff --cached           <span class="c">¿es esto lo que creo?</span>
 git diff --cached --check   <span class="c">errores de espacios en blanco</span></div>
@@ -2754,9 +2941,11 @@ git diff --cached --check   <span class="c">errores de espacios en blanco</span>
             <p>
               Conventional Commits, salvo que el repositorio documente otra convención.
               Tipo elegido por el propósito principal del cambio, resumen concreto sin
-              punto final y en el idioma del proyecto: por ejemplo,
+              punto final y en el idioma del proyecto. Como el cambio cruza las dos
+              partes, el ámbito es el de la funcionalidad, no el de una carpeta:
               <code>feat(clientes): añade el alta de clientes</code>. Cuerpo cuando haya
-              algo que explicar: efectos, migraciones o relación con una especificación.
+              algo que explicar: la operación nueva del contrato, la migración o la
+              relación con la especificación.
             </p>
             <p>
               Sin trailers de autoría, modelo o herramienta, salvo que el repositorio los
@@ -2814,8 +3003,8 @@ git diff --cached --check   <span class="c">errores de espacios en blanco</span>
           <h3>Con escenarios y pruebas primero</h3>
           <p>
             Las tareas no triviales pasan por propuesta, revisión, apply con pruebas
-            primero, verificación y archivado. El comportamiento esperado se acuerda por
-            escrito antes de tocar código.
+            primero, verificación y archivado. Un solo cambio cubre las dos partes y
+            el comportamiento esperado se acuerda por escrito antes de tocar código.
           </p>
         </div>
         <div class="rama">
@@ -2823,32 +3012,34 @@ git diff --cached --check   <span class="c">errores de espacios en blanco</span>
           <h3>Sin fase 3</h3>
           <p>
             El ciclo salta del encuadre a la implementación y la petición hace de
-            especificación. Las reglas por lenguaje siguen actuando igual, y los
-            subagentes revisores se ofrecen tras un cambio grande o en una parte crítica.
+            especificación. El contrato se sigue cambiando primero, porque lo piden
+            <code>development.md</code> y <code>java/patrones</code>, y las reglas por
+            lenguaje actúan igual.
           </p>
         </div>
       </div>
 
-      <h4 class="sub">Según cómo se unen Laravel y React</h4>
+      <h4 class="sub">Según dónde vive cada parte</h4>
 
       <div class="ramas">
         <div class="rama">
-          <span class="rama-sello rama-si">laravel-api</span>
+          <span class="rama-sello rama-si">springboot-react en un monorepo</span>
           <h3>El recorrido de este documento</h3>
           <p>
-            Laravel expone endpoints JSON y React los consume. Hay un contrato que
-            mantener entre las dos partes, así que se conservan las skills
-            <code>api-design</code> y <code>contract-first</code>.
+            Un repositorio, un harness en la raíz y cada parte en su carpeta. Un cambio
+            de OpenSpec y un commit cubren contrato, backend y SPA; las reglas eligen
+            la tecnología por la ruta y <code>test-runner</code>, por el directorio de
+            cada fila.
           </p>
         </div>
         <div class="rama">
-          <span class="rama-sello rama-spec">laravel-inertia</span>
-          <h3>Sin API intermedia</h3>
+          <span class="rama-sello rama-spec">springboot3 + react18 por separado</span>
+          <h3>Dos repositorios, dos harness</h3>
           <p>
-            El controlador pasa los datos directamente a la página React, sin endpoint
-            JSON. Las pruebas del backend comprueban la página que se renderiza, y la
-            skill <code>contract-first</code> se retira en la adopción porque no hay
-            contrato que versionar.
+            Cada repositorio adopta su plantilla y retira la otra tecnología. El
+            contrato vive en el del backend y la SPA lo consume como dependencia
+            externa: cambiarlo exige coordinar dos cambios en dos repositorios, que es
+            justo lo que <code>contract-first</code> intenta ordenar.
           </p>
         </div>
       </div>
@@ -2857,20 +3048,22 @@ git diff --cached --check   <span class="c">errores de espacios en blanco</span>
 
       <div class="ramas">
         <div class="rama">
-          <span class="rama-sello rama-si">react18 · laravel-api · laravel-inertia</span>
+          <span class="rama-sello rama-si">Con <code>context.mcp</code></span>
           <h3>Con catálogo</h3>
           <p>
-            Ambos declaran <code>context.mcp</code>. En Laravel el catálogo aplica a las
-            vistas React de <code>resources/js/</code>; Blade queda solo como plantilla
-            raíz.
+            El stack declara el servidor y el setup lo materializa en
+            <code>.mcp.json</code>. En un monorepo el servidor es de toda la raíz,
+            aunque solo lo use la SPA: no hay forma de limitarlo a
+            <code>frontend/</code>.
           </p>
         </div>
         <div class="rama">
-          <span class="rama-sello rama-no">springboot3 · springboot4</span>
+          <span class="rama-sello rama-no">springboot-react tal cual</span>
           <h3>Sin catálogo</h3>
           <p>
-            No declaran la clave, así que no se genera <code>.mcp.json</code>: no hay
-            servidor que aprobar ni configuración que apagar.
+            La plantilla no declara la clave, así que no se genera
+            <code>.mcp.json</code>: no hay servidor que aprobar ni configuración que
+            apagar, y la SPA usa los componentes que tenga.
           </p>
         </div>
       </div>
@@ -2901,8 +3094,8 @@ git diff --cached --check   <span class="c">errores de espacios en blanco</span>
           </thead>
           <tbody>
             <tr>
-              <td>Propósito, rutas y comandos</td>
-              <td><code>AGENTS.md</code></td>
+              <td>Propósito, rutas y comandos, por parte</td>
+              <td><code>AGENTS.md</code> de la raíz</td>
               <td>Es lo mínimo para trabajar y el único archivo del proyecto siempre cargado; la memoria automática está desactivada</td>
             </tr>
             <tr>
@@ -2911,9 +3104,14 @@ git diff --cached --check   <span class="c">errores de espacios en blanco</span>
               <td>Son los interruptores que bifurcan el ciclo</td>
             </tr>
             <tr>
+              <td>Forma de la API compartida por las dos partes</td>
+              <td><code>backend/src/main/resources/openapi.yml</code></td>
+              <td>Fuente única: de él salen las interfaces y los DTO del backend, y la SPA lo sigue; se cambia antes que el código</td>
+            </tr>
+            <tr>
               <td>Comportamiento esperado de un cambio</td>
               <td><code>openspec/changes/</code></td>
-              <td>Lo sostiene OpenSpec; la plantilla no duplica su workflow</td>
+              <td>Lo sostiene OpenSpec; un cambio cubre las dos partes</td>
             </tr>
             <tr>
               <td>Orden de pruebas primero en un cambio</td>
@@ -2923,27 +3121,27 @@ git diff --cached --check   <span class="c">errores de espacios en blanco</span>
             <tr>
               <td>Pautas de código, seguridad y pruebas</td>
               <td><code>.claude/rules/</code></td>
-              <td>Se cargan solas al tocar un fichero de su lenguaje, y solo entonces</td>
+              <td>Se cargan solas al tocar un fichero de su lenguaje, esté en la carpeta que esté</td>
             </tr>
             <tr>
-              <td>Comandos, convenciones propias, API y entrega</td>
+              <td>Comandos por parte, convenciones propias, formato de la API y entrega</td>
               <td><code>development.md</code></td>
-              <td>Se lee al implementar, que es justo cuando importan</td>
+              <td>Se lee al implementar, que es justo cuando importan; sus decisiones prevalecen sobre las guías generales</td>
             </tr>
             <tr>
-              <td>Guías largas: API, seguridad, pruebas por stack</td>
+              <td>Guías largas: API, contrato, seguridad, pruebas por stack</td>
               <td><code>.claude/skills/</code></td>
-              <td>Solo se leen cuando una regla o un subagente revisor las pide, o al invocarlas</td>
+              <td>Solo se leen al tocar un fichero de su tipo, cuando una regla o un subagente revisor las pide, o al invocarlas</td>
             </tr>
             <tr>
               <td>Revisión de un cambio terminado</td>
               <td><code>.claude/agents/</code></td>
-              <td>Contexto limpio y solo lectura; se lanza cuando el usuario lo decide</td>
+              <td>Un revisor por tecnología, con contexto limpio y solo lectura; se lanza cuando el usuario lo decide</td>
             </tr>
             <tr>
-              <td>Comandos que ejecuta el subagente de pruebas</td>
+              <td>Comandos que ejecuta el subagente de pruebas y su carpeta</td>
               <td>Bloque de <code>.claude/agents/test-runner.md</code></td>
-              <td>Lo deriva el setup de <code>development.md</code>, que sigue siendo la fuente: el modelo menor ejecuta sin interpretar</td>
+              <td>Lo deriva <code>regenerar-test-runner</code> de <code>development.md</code>, que sigue siendo la fuente: el modelo menor ejecuta sin interpretar</td>
             </tr>
             <tr>
               <td>Componentes vetados y tokens propios</td>
@@ -2958,7 +3156,7 @@ git diff --cached --check   <span class="c">errores de espacios en blanco</span>
             <tr>
               <td>Arquitectura, dominio y seguridad</td>
               <td><code>architecture.md</code></td>
-              <td>Describe el sistema construido, no cómo se trabaja en él</td>
+              <td>Describe el sistema construido, las dos partes juntas, no cómo se trabaja en él</td>
             </tr>
             <tr>
               <td>Procedimientos repetibles</td>
@@ -2968,29 +3166,33 @@ git diff --cached --check   <span class="c">errores de espacios en blanco</span>
             <tr>
               <td>Qué herramientas de prueba se instalan</td>
               <td><code>setup-testing</code></td>
-              <td>Solo con confirmación; los comandos resultantes pasan a <code>development.md</code> y al bloque de <code>test-runner</code></td>
+              <td>Solo con confirmación y con la herramienta de cada parte; los comandos resultantes pasan a <code>development.md</code> y al bloque de <code>test-runner</code></td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="nota">
-        <span class="nota-rotulo">Pendiente de comprobar</span>
+        <span class="nota-rotulo">Lo que el monorepo deja a la vista</span>
         <p>
-          Algunos puntos de este recorrido no están verificados contra las herramientas
-          reales: el comportamiento en monorepos, donde <code>.mcp.json</code> es de raíz y no admite alcance por
-          subdirectorio; los nombres exactos de los comandos de OpenSpec, que
-          dependen de la versión instalada; y si un subagente en segundo plano
-          rechaza los comandos no autorizados, motivo por el que el setup añade los de
-          <code>test-runner</code> a <code>permissions.allow</code>.
+          La estructura con el harness en la raíz y cada parte en su carpeta está
+          probada en un proyecto real generado con la plantilla. Quedan dos límites
+          conocidos. La plantilla <code>springboot-react</code> declara el backend en
+          la raíz: el setup propone lo observado, pero conviene ajustar el
+          <code>docs/stack.yaml</code> del proyecto a <code>backend/</code>. Y el hook
+          de los revisores reconoce <code>mvn -f backend/pom.xml</code> y
+          <code>npm --prefix frontend</code>, pero no el wrapper
+          <code>backend/mvnw</code> ni <code>yarn</code>: sin Maven instalado, el
+          revisor de Java anota la compilación como no ejecutada, y por eso recibe
+          antes el resultado de <code>test-runner</code>.
         </p>
         <p>
-          Sí está comprobado en la documentación de Claude Code que las reglas por
-          ruta entran al leer un fichero y no al crearlo, que salen de la ventana al
-          compactar y que <code>paths:</code> admite llaves también en carpetas.
-          Para confirmarlo en un proyecto concreto, <code>/context</code> muestra las
-          reglas cargadas y el hook <code>InstructionsLoaded</code> registra cuándo
-          entra cada una.
+          Que las reglas y las skills por tipo de fichero actúan ya sobre el primer
+          fichero creado se comprobó con una sonda (detalle en
+          <code>docs/diseno.md</code>). Para confirmarlo en un proyecto concreto,
+          <code>/context</code> muestra las reglas cargadas y el hook
+          <code>InstructionsLoaded</code> registra cuándo entra cada una. Los nombres
+          exactos de los comandos de OpenSpec dependen de la versión instalada.
         </p>
       </div>
     </section>

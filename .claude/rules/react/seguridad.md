@@ -8,13 +8,7 @@ paths:
   backend. Nada de secretos en variables `VITE_`: Vite las incluye en el
   *bundle* (en Laravel con vistas React, son las del `.env` con ese
   prefijo).
-- Nada de `dangerouslySetInnerHTML` con datos de usuario o de APIs. Si es
-  imprescindible, sanea antes con DOMPurify.
-- URL que vienen de datos en `href` o `src`: solo `https:`, `http:` o rutas
-  relativas, nunca `javascript:`. Codifica la entrada con
-  `encodeURIComponent` al montar URL.
-- Los enlaces externos con `target="_blank"` llevan
-  `rel="noopener noreferrer"`.
+- `dangerouslySetInnerHTML` solo con contenido saneado con DOMPurify.
 - En servidores (preproducción y producción), sesión en cookies `httpOnly`
   gestionadas por el backend. Si la SPA envía un token `Bearer` del SSO,
   guárdalo solo en memoria, nunca en `localStorage` ni `sessionStorage`.

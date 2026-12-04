@@ -77,8 +77,17 @@ Si una ronda no obtiene respuesta, no vuelvas a preguntar: conserva
    usuario invoca este procedimiento, trátalo como una petición de
    reconsiderar la decisión y plantea P9 igualmente.
 3. Si la respuesta es `No se usa`, regístralo en la ficha y no instales ni
-   ejecutes nada. Retira `.claude/commands/leer_requisitos.md` si existe y no
-   tiene cambios locales: solo sirve con OpenSpec.
+   ejecutes nada. `leer-requisitos` solo sirve con OpenSpec: retíralo con
+   el script de la retirada de stacks, que comprueba antes que no tenga
+   cambios locales, sin repetir a mano lo que hace. Ejecútalo desde la raíz
+   del proyecto, con `pendiente` en las demás opciones para no tocar nada
+   más, e incluye en el informe la fila `OpenSpec` de su tabla:
+
+   ```bash
+   bash .claude/skills/setup-project-context/scripts/retirar-stacks.sh \
+     --java pendiente --php pendiente --react pendiente --oracle pendiente \
+     --inertia pendiente --openspec no
+   ```
 4. Si la respuesta es `Decidir más tarde` o no hay respuesta, conserva
    `[POR DEFINIR]` y decláralo pendiente. No lo conviertas en `No se usa` por
    omisión.

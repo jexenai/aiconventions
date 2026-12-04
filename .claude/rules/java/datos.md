@@ -4,9 +4,6 @@ paths:
 ---
 # Java: DTO y mapeo
 
-Antes de crear o cambiar un mapper, lee
-`.claude/skills/openapi-mapstruct/SKILL.md`, si existe.
-
 - Los DTO de la API solo salen del contrato OpenAPI mediante
   `openapi-generator`. No escribas DTO a mano (ni `record`, ni clases, ni
   proyecciones expuestas) y no edites los generados: si cambia su forma,

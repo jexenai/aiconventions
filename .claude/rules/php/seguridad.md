@@ -12,7 +12,6 @@ antes `.claude/skills/laravel-security/SKILL.md`, si existe.
   `$request->all()`. Crea y actualiza con `$request->validated()`.
 - En `DB::raw()`, `whereRaw()` y `selectRaw()`, los valores van como
   *bindings*, nunca interpolados.
-- En Blade, `{!! !!}` solo con contenido de confianza; `{{ }}` ya escapa.
 - Autoriza con *Policies* o *Gates* (`$this->authorize()`, `can()`).
-- Secretos en `.env`, que no se versiona. Documenta las variables nuevas en
-  `.env.example` sin valores reales.
+- Documenta las variables de entorno nuevas en `.env.example` sin valores
+  reales.
