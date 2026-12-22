@@ -5,8 +5,8 @@ procedimientos. No cargues todas las skills al comenzar.
 
 | Procedimiento | Cuándo utilizarlo | Fuente |
 | ------------- | ----------------- | ------------ |
-| Crear un commit | Cuando el usuario menciona «commit» y su mensaje indica que quiere crear uno, aunque no lo pida de forma explícita; si hay duda, pregunta | [commit](commit/SKILL.md) |
-| Preparar el contexto | Una sola vez, al adoptar la plantilla. Lo que quede pendiente se completa durante el desarrollo | [setup-project-context](setup-project-context/SKILL.md) |
+| Crear un commit | Cuando el mensaje del usuario indica que quiere crear uno, mencione «commit» o lo pida con otras palabras («guarda los cambios en git»); si hay duda, pregunta | [commit](commit/SKILL.md) |
+| Preparar el contexto | Una sola vez, al adoptar la plantilla, y solo si el usuario escribe `/setup-project-context`; si lo pide de otra forma, indícale el comando. Lo que quede pendiente se completa durante el desarrollo | [setup-project-context](setup-project-context/SKILL.md) |
 | Decidir sobre OpenSpec | Al adoptar la plantilla o cuando se plantee usar OpenSpec: decisión del usuario y, si procede, instalación e inicialización | [setup-openspec](setup-openspec/SKILL.md) |
 | Preparar las pruebas | Cuando a una parte del proyecto le faltan las herramientas para ejecutar sus pruebas o su análisis: instalación con confirmación, pruebas semilla y comandos | [setup-testing](setup-testing/SKILL.md) |
 | Regenerar los comandos de `test-runner` | Tras cambiar la tabla "Comandos", la "Base de datos de pruebas" o el "Entorno local" de `development.md`; lo aplican también el setup y `setup-testing` | [regenerar-test-runner](regenerar-test-runner/SKILL.md) |

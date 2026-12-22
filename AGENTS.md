@@ -33,9 +33,16 @@ parte (`Backend: …` · `Vistas: …`).
   exactamente las del guion.
 - No hagas commits, pushes, despliegues, publicaciones, migraciones
   destructivas ni cambios sobre sistemas compartidos sin una petición
-  explícita para ese entorno. Excepción: para un commit basta con que el
-  mensaje del usuario mencione «commit» y su intención sea clara, según
+  explícita para ese entorno. Excepción: para un commit basta con que la
+  intención del usuario sea clara, mencione «commit» o lo pida con otras
+  palabras («guarda los cambios en git»), según
   [commit](.claude/skills/commit/SKILL.md).
+- El setup inicial solo lo lanza el usuario escribiendo
+  `/setup-project-context`, porque borra ficheros y puede crear un commit. Si
+  lo pide de otra forma («prepara el contexto del proyecto», «ejecuta el
+  setup»), indícale ese comando y no sigas los pasos de la skill por tu
+  cuenta. Si solo pide completar datos o documentos concretos, haz únicamente
+  eso.
 
 ## Contexto necesario
 

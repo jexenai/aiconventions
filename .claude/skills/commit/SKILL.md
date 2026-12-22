@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Crea un commit Git siguiendo las convenciones y límites del proyecto. Úsalo siempre que el mensaje del usuario contenga la palabra «commit» o una variante («commits», «commitea», «commitear») y pueda querer crear uno, aunque no lo pida de forma explícita, como en «arregla el test y commit»; la skill valora la intención antes de actuar. No lo uses si la palabra no aparece ni si solo se habla de commits (historial, revisar uno existente, editar esta skill).
+description: Crea un commit Git siguiendo las convenciones y límites del proyecto. Úsalo siempre que el mensaje del usuario contenga la palabra «commit» o una variante («commits», «commitea», «commitear») y pueda querer crear uno, aunque no lo pida de forma explícita, como en «arregla el test y commit», y también cuando pida con otras palabras guardar los cambios en Git («guarda los cambios en git», «versiona esto»); la skill valora la intención antes de actuar. No lo uses porque una tarea haya terminado, ni si solo se habla de commits (historial, revisar uno existente, editar esta skill).
 ---
 
 # Crear un commit
@@ -10,16 +10,17 @@ cambios ajenos al alcance indicado.
 
 ## Intención
 
-El mensaje del usuario debe contener la palabra «commit» o una variante. Sin
-ella, no crees un commit ni lo deduzcas de que la tarea haya terminado. Que
-aparezca tampoco basta: decide por el sentido del mensaje. Si otro
+El mensaje del usuario debe mencionar «commit» o una variante, o pedir con
+otras palabras que los cambios se guarden en Git. Sin eso, no crees un commit
+ni lo deduzcas de que la tarea haya terminado. Que aparezca la palabra
+tampoco basta: decide por el sentido del mensaje. Si otro
 procedimiento del proyecto remite a esta skill, su autorización sustituye a
 esta comprobación.
 
 | Intención | Ejemplos | Qué hacer |
 | --------- | -------- | --------- |
-| Quiere un commit | «commit», «esto ya está para commit», «arregla el test y commit» | Sigue el procedimiento sin pedir confirmación. Si el mensaje incluye otra tarea, termínala antes |
-| Dudosa | «¿hacemos commit?», «quizá tocaría un commit» | Pregunta en una frase si lo creas y no toques el staging hasta que responda |
+| Quiere un commit | «commit», «esto ya está para commit», «arregla el test y commit», «guarda los cambios en git» | Sigue el procedimiento sin pedir confirmación. Si el mensaje incluye otra tarea, termínala antes |
+| Dudosa | «¿hacemos commit?», «quizá tocaría un commit», «guarda los cambios» sin nombrar Git | Pregunta en una frase si lo creas y no toques el staging hasta que responda |
 | No quiere un commit | «¿qué hizo el último commit?», «no hagas commit todavía», «edita la skill commit» | No crees el commit; atiende lo que pide |
 
 La autorización vale para ese commit, no para los siguientes.
