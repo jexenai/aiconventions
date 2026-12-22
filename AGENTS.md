@@ -33,7 +33,9 @@ parte (`Backend: …` · `Vistas: …`).
   exactamente las del guion.
 - No hagas commits, pushes, despliegues, publicaciones, migraciones
   destructivas ni cambios sobre sistemas compartidos sin una petición
-  explícita para ese entorno.
+  explícita para ese entorno. Excepción: para un commit basta con que el
+  mensaje del usuario mencione «commit» y su intención sea clara, según
+  [commit](.claude/skills/commit/SKILL.md).
 
 ## Contexto necesario
 

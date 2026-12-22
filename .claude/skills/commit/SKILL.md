@@ -1,15 +1,30 @@
 ---
 name: commit
-description: Crea un commit Git siguiendo las convenciones y límites del proyecto. Úsalo solo cuando el usuario solicite explícitamente crear un commit.
+description: Crea un commit Git siguiendo las convenciones y límites del proyecto. Úsalo siempre que el mensaje del usuario contenga la palabra «commit» (o una variante como «commits», «commitea» o «commitear») y pueda querer crear uno, aunque no lo pida de forma explícita, por ejemplo «commit», «esto ya está para commit» o «arregla el test y commit». La skill valora la intención antes de actuar. No lo uses si la palabra no aparece ni si solo se habla de commits, como al preguntar por el historial, revisar un commit existente o editar esta skill.
 model: sonnet
 effort: low
 ---
 
 # Crear un commit
 
-Utiliza este procedimiento únicamente cuando el usuario solicite de forma
-explícita crear un commit. La petición de commit no autoriza a hacer push,
-publicar, desplegar ni incluir cambios ajenos al alcance indicado.
+La petición de commit no autoriza a hacer push, publicar, desplegar ni incluir
+cambios ajenos al alcance indicado.
+
+## Intención
+
+El mensaje del usuario debe contener la palabra «commit» o una variante. Sin
+ella, no crees un commit ni lo deduzcas de que la tarea haya terminado. Que
+aparezca tampoco basta: decide por el sentido del mensaje. Si otro
+procedimiento del proyecto remite a esta skill, su autorización sustituye a
+esta comprobación.
+
+| Intención | Ejemplos | Qué hacer |
+| --------- | -------- | --------- |
+| Quiere un commit | «commit», «esto ya está para commit», «arregla el test y commit» | Sigue el procedimiento sin pedir confirmación. Si el mensaje incluye otra tarea, termínala antes |
+| Dudosa | «¿hacemos commit?», «quizá tocaría un commit» | Pregunta en una frase si lo creas y no toques el staging hasta que responda |
+| No quiere un commit | «¿qué hizo el último commit?», «no hagas commit todavía», «edita la skill commit» | No crees el commit; atiende lo que pide |
+
+La autorización vale para ese commit, no para los siguientes.
 
 ## Preparación
 

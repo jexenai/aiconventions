@@ -5,7 +5,7 @@ procedimientos. No cargues todas las skills al comenzar.
 
 | Procedimiento | Cuándo utilizarlo | Fuente |
 | ------------- | ----------------- | ------------ |
-| Crear un commit | Cuando el usuario solicita explícitamente crear un commit Git | [commit](commit/SKILL.md) |
+| Crear un commit | Cuando el usuario menciona «commit» y su mensaje indica que quiere crear uno, aunque no lo pida de forma explícita; si hay duda, pregunta | [commit](commit/SKILL.md) |
 | Preparar el contexto | Al adoptar la plantilla, completar campos pendientes o actualizar la estructura documentada | [setup-project-context](setup-project-context/SKILL.md) |
 | Decidir sobre OpenSpec | Al adoptar la plantilla o cuando se plantee usar OpenSpec: decisión del usuario y, si procede, instalación e inicialización | [setup-openspec](setup-openspec/SKILL.md) |
 | Preparar las pruebas | Cuando a una parte del proyecto le faltan las herramientas para ejecutar sus pruebas o su análisis: instalación con confirmación, pruebas semilla y comandos | [setup-testing](setup-testing/SKILL.md) |
