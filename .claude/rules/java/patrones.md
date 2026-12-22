@@ -79,10 +79,44 @@ está en `comun/organizacion-backend.md`. Aquí, solo lo propio de Spring Boot:
   excepción de dominio a su código HTTP y los errores de Bean Validation a
   422 (`api-design`).
 
+## Transacciones
+
+- Spring solo deshace la transacción con excepciones no comprobadas. Si
+  `ejecutar` lanza una comprobada (`IOException`), lo guardado hasta entonces
+  se confirma: conviértela en una excepción de dominio o declara
+  `rollbackFor = Exception.class`.
+- `@Transactional`, `@PreAuthorize`, `@Async` y `@Cacheable` solo actúan
+  cuando la llamada llega desde otro bean. En un método privado o llamado
+  desde la propia clase no hacen nada, y sin avisar.
+- No captures la excepción de otro caso de uso para seguir adelante: la
+  transacción es la misma y ya está marcada para deshacerse, así que falla al
+  confirmar con `UnexpectedRollbackException`. Comprueba antes la condición.
+- Transacciones cortas: las llamadas HTTP, los correos y los mensajes van
+  después de confirmar. El caso de uso publica un evento y otro lo atiende con
+  `@TransactionalEventListener` en su `ejecutar`. Si este guarda datos,
+  necesita además `@Transactional(propagation = Propagation.REQUIRES_NEW)`:
+  sin él, lo guardado se pierde sin ningún error. El evento no se atiende si
+  se publica fuera de una transacción, ni se reintenta si falla.
+
 ## Configuración
 
 - Configuración en clases `@ConfigurationProperties` tipadas, no en `@Value`
   repartidos.
+
+## Llamadas a otros servicios
+
+- Toda llamada HTTP saliente lleva tiempo máximo de conexión y de lectura:
+  sin él, un servicio que no responde retiene los hilos del servidor hasta
+  agotarlos. Se fijan en `application.yml`, con `connect-timeout` y
+  `read-timeout` bajo `spring.http.clients` en Spring Boot 4 y bajo
+  `spring.http.client` en 3.4 y 3.5. Con una versión anterior no existen esas
+  propiedades: configúralos en la `ClientHttpRequestFactory` del cliente.
+- Crea el cliente a partir del `RestClient.Builder` inyectado.
+  `RestClient.create()`, `RestClient.builder()` y `new RestTemplate()`
+  ignoran esa configuración. En Spring Boot 4, el *builder* lo aporta
+  `spring-boot-starter-restclient`.
+- El destino sale de la configuración y las redirecciones se desactivan
+  (`java/seguridad.md`).
 
 ## JPA
 

@@ -45,6 +45,30 @@ lo que el usuario ha elegido.
 - **Larastan:** `phpstan.neon` con la extensión de Larastan, `paths: [app]`
   y el nivel más alto que el código actual supere sin errores. Si no
   supera ni el nivel 1, genera una *baseline* e indícalo.
+- **Spotless:** `googleJavaFormat` con el estilo que ya use el código
+  (`GOOGLE`, dos espacios; `AOSP`, cuatro) y `ratchetFrom` con la rama
+  principal (`origin/main`), para que solo revise los ficheros cambiados. En
+  CI necesita el historial completo (`GIT_DEPTH: 0`). No ejecutes `apply`
+  sobre el código existente.
+- **Checkstyle:** no lo instales; con Spotless y Error Prone sobra. Si
+  `docs/stack.yaml` propone `checkstyle:check` y el `pom.xml` no configura el
+  plugin, no registres ese comando: aplicaría las reglas de Sun, que chocan
+  con las del proyecto en casi todas las clases.
+- **Error Prone:** plugin del compilador, según su
+  [guía de instalación](https://errorprone.info/docs/installation). Con Maven
+  necesita `.mvn/jvm.config` con los `--add-exports` y `--add-opens` de la
+  guía, que se versiona. `annotationProcessorPaths` sustituye a la detección
+  automática, así que declara también, en este orden, Lombok,
+  `lombok-mapstruct-binding` y MapStruct antes de `error_prone_core`. Añade
+  `-XepDisableWarningsInGeneratedCode`. Si el código existente no compila por
+  sus errores, no lo corrijas: baja esas comprobaciones a aviso
+  (`-Xep:<Nombre>:WARN`) e indícalas en el informe.
+- **ArchUnit:** dependencia de prueba `com.tngtech.archunit:archunit`. La
+  semilla es `unit/ArquitecturaTest`, con el paquete raíz del proyecto y solo
+  las reglas de "Arquitectura con ArchUnit" de la skill `springboot-tdd` cuyos
+  paquetes existan. Si el código actual incumple alguna, no lo corrijas:
+  congélala como explica esa sección e indica en el informe cuántas
+  infracciones quedan registradas.
 - **Base de datos de pruebas:** en `phpunit.xml`, la conexión elegida en
   T4 sin credenciales; las credenciales, en variables de entorno o en un
   `.env.testing` fuera de Git que completa el usuario. En Spring Boot,

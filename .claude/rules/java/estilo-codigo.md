@@ -4,7 +4,9 @@ paths:
 ---
 # Java: estilo de código
 
-- Formateo y análisis con Spotless y Checkstyle si están configurados.
+- Formateo y análisis con Spotless, Checkstyle y Error Prone, si están
+  configurados. Un error de Error Prone para la compilación: corrige el
+  código, no lo silencies con `@SuppressWarnings` ni lo desactives.
 - Sufijos por rol (`*Controller`, `*Repository`, `*Mapper`, `*Exception`,
   `*Interceptor`, `*Validator`) y una clase pública por fichero. Los casos
   de uso no llevan sufijo (`comun/estilo-codigo.md`).

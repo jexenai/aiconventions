@@ -77,6 +77,9 @@ class SeguridadConfig {
 - Para validar JWT, `oauth2ResourceServer` con el emisor configurado
   (`spring.security.oauth2.resourceserver.jwt.issuer-uri`). No escribas un
   filtro propio que interprete el token.
+- Configura también `spring.security.oauth2.resourceserver.jwt.audiences`.
+  Con solo el emisor no se comprueba la audiencia, y vale cualquier token del
+  SSO, aunque se emitiera para otra aplicación.
 - Cookies de sesión `Secure`, `HttpOnly` y `SameSite`
   (`server.servlet.session.cookie.*`); en WebLogic, revisa también
   `weblogic.xml`, que puede prevalecer.
@@ -184,4 +187,6 @@ credenciales. La cookie de sesión entre sitios distintos necesita además
 ## Dependencias
 
 OWASP Dependency-Check (`dependency-check-maven`) en CI con umbral de fallo
-(`failBuildOnCVSS`). Mantén Spring Boot en una versión con soporte.
+(`failBuildOnCVSS`). Mantén Spring Boot en una versión con soporte: consulta
+la fecha de fin de cada rama en
+`https://api.spring.io/projects/spring-boot/generations`, no la supongas.

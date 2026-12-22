@@ -1,6 +1,6 @@
 ---
 name: springboot-tdd
-description: Pruebas en Spring Boot 3 y 4 con JUnit 5, Hamcrest, Mockito, MockMvc, spring-security-test y Testcontainers, con ejemplos por capa. Úsala al escribir o corregir pruebas de casos de uso, validadores, controladores o repositorios, o al implementar una funcionalidad con pruebas primero.
+description: Pruebas en Spring Boot 3 y 4 con JUnit 5, Hamcrest, Mockito, MockMvc, spring-security-test, Testcontainers y ArchUnit, con ejemplos por capa. Úsala al escribir o corregir pruebas de casos de uso, validadores, controladores o repositorios, o al implementar una funcionalidad con pruebas primero.
 paths:
   - "**/src/test/**/*.java"
 ---
@@ -159,6 +159,64 @@ class PedidoRepositoryTest {
 > detectar la mayoría de problemas de dialecto; si el proyecto usa algo
 > propio de 19c, las pruebas de integración van contra la base de datos de
 > integración del equipo.
+
+## Arquitectura con ArchUnit
+
+`unit/ArquitecturaTest` comprueba las capas de
+`.claude/rules/java/patrones.md` sobre las clases compiladas:
+
+```java
+class ArquitecturaTest {
+
+  private static final JavaClasses CLASES = new ClassFileImporter()
+      .withImportOption(new ImportOption.DoNotIncludeTests())
+      .importPackages("es.organismo.aplicacion");   // paquete raíz del proyecto
+
+  @Test
+  void controladores_sinRepositoriosNiTransacciones() {
+    noClasses().that().resideInAPackage("..controllers..")
+        .should().dependOnClassesThat().resideInAPackage("..repositories..")
+        .orShould().dependOnClassesThat().haveSimpleName("Transactional")
+        .check(CLASES);
+  }
+
+  @Test
+  void casosDeUso_soloExponenEjecutar() {
+    methods().that().areDeclaredInClassesThat().resideInAPackage("..actions..")
+        .and().arePublic()
+        .should().haveName("ejecutar")
+        .check(CLASES);
+  }
+
+  @Test
+  void capasInternas_noDependenDeControladores() {
+    noClasses().that().resideInAnyPackage(
+            "..actions..", "..validator..", "..models..", "..mappers..", "..repositories..")
+        .should().dependOnClassesThat().resideInAPackage("..controllers..")
+        .check(CLASES);
+  }
+
+  @Test
+  void auxiliares_noLlamanACasosDeUso() {
+    noClasses().that().resideInAnyPackage(
+            "..validator..", "..models..", "..mappers..", "..repositories..")
+        .should().dependOnClassesThat().resideInAPackage("..actions..")
+        .check(CLASES);
+  }
+}
+```
+
+- Dependencia `com.tngtech.archunit:archunit` y pruebas `@Test` normales, no
+  `archunit-junit5` con `@ArchTest`: con Surefire 3.5.3 (el de Spring Boot
+  3.5.0) esas pruebas no se ejecutan y la compilación sale en verde.
+- `check` es la aserción; no hace falta otra.
+- Una regla cuyo paquete aún no existe falla: añádela cuando el paquete tenga
+  clases.
+- Si el código existente ya incumple una regla, envuélvela con
+  `FreezingArchRule.freeze(...)`: registra las infracciones actuales y solo
+  falla con las nuevas. Necesita `freeze.store.default.allowStoreCreation=true`
+  en `src/test/resources/archunit.properties` la primera vez, y la carpeta
+  `archunit_store` se versiona.
 
 ## Comandos
 

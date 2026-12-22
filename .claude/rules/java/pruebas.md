@@ -20,6 +20,13 @@ probado dentro de cada una:
 `unit/actions/convocatorias/CrearConvocatoriaTest`,
 `integration/controllers/ConvocatoriasControllerTest`.
 
+## Arquitectura
+
+Si el proyecto tiene ArchUnit, `unit/ArquitecturaTest` comprueba las capas de
+`patrones.md` (ejemplo en la skill `springboot-tdd`). Si falla, corrige el
+código: no relajes la regla ni añadas excepciones sin confirmarlo con el
+usuario.
+
 ## Permisos
 
 `@PreAuthorize` solo actúa si Spring crea el caso de uso: ni una prueba

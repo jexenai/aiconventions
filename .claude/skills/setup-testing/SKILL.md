@@ -51,6 +51,9 @@ vigente, y muéstralas en la pregunta de instalación.
 | Laravel con Oracle | Conexión en pruebas | Extensión `oci8` y Oracle Instant Client | — |
 | Spring Boot | Integración | Failsafe (Maven) o una tarea `integrationTest` (Gradle), con Testcontainers si la base es Oracle | `mvn verify` o `./gradlew integrationTest` |
 | Spring Boot | Cobertura | JaCoCo | El de su informe |
+| Spring Boot | Formato | Spotless con `google-java-format` | `mvn spotless:check` o `./gradlew spotlessCheck` |
+| Spring Boot | Análisis estático | Error Prone, solo si se compila con JDK 21 o posterior | El de compilación: se ejecuta dentro de ella |
+| Spring Boot | Arquitectura | ArchUnit (`com.tngtech.archunit:archunit`) | El de las pruebas unitarias |
 | Extremo a extremo | Flujos críticos | Playwright, solo Chromium | `npm run test:e2e` |
 
 > Aclaración: `eslint-plugin-jsx-a11y` 6.10 no admite ESLint 10. Consulta
@@ -109,9 +112,10 @@ opción lleva `(Recomendado)`.
 | T3 | Extremo | ¿Preparo las pruebas de extremo a extremo con Playwright? | `Sí` · `No por ahora` |
 | T4 | BD pruebas | ¿Contra qué base de datos se ejecutan las pruebas? | `Contenedor local de <base de datos>` · `Dejar pendiente` |
 
-En T2, `Análisis estático` es solo para Laravel y `Pruebas de integración`
-solo para Spring Boot: Failsafe o la tarea `integrationTest`, sin base de
-datos.
+En T2, `Análisis estático` es Larastan en Laravel y, en Spring Boot, lo que
+falte de Spotless, Error Prone y ArchUnit: nómbralo en su descripción para que
+el usuario pueda pedir solo una parte. `Pruebas de integración` es solo para
+Spring Boot: Failsafe o la tarea `integrationTest`, sin base de datos.
 
 T4 solo se plantea si la tabla "Base de datos de pruebas" está
 `[POR DEFINIR]` y el proyecto usa base de datos. Una opción no admite texto:

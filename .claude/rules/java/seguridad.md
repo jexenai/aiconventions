@@ -21,6 +21,18 @@ autenticación, CSRF, CORS, cabeceras o sesión), lee antes
   avisa de estos casos (`java:S2077`); si cumplen lo anterior, se marcan en
   Sonar como falso positivo con ese motivo.
 - Protege las operaciones sensibles con `@PreAuthorize`.
+- Llamadas salientes (SSRF): el servidor de destino sale de la configuración
+  o de una lista blanca comparada por igualdad, nunca de una URL que envía el
+  cliente. Desactiva las redirecciones, que Spring Boot sigue por defecto y
+  permiten saltarse esa lista: `redirects: dont-follow`, junto a los tiempos
+  de espera de `patrones.md`.
+- Logs: un salto de línea en un dato del cliente falsifica entradas. Usa el
+  registro estructurado (`logging.structured.format.console` o `.file`,
+  desde Spring Boot 3.4), que los codifica; con otro formato, elimínalos
+  antes de escribir el dato.
+- No deserialices con `ObjectInputStream` datos que vienen de fuera ni de la
+  base de datos: usa JSON con un tipo concreto. Al leer XML, desactiva las
+  declaraciones DOCTYPE en el analizador.
 - Actuator expone solo `health`
   (`management.endpoints.web.exposure.include=health`), nunca `*`: `env` y
   `heapdump` revelan secretos. Si hace falta otro, con un rol propio en la
