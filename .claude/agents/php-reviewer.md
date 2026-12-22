@@ -60,9 +60,12 @@ personal, da el fichero y la línea, nunca su valor.
   `shell_exec()` o `system()` con datos externos; rutas de `Storage`
   construidas con entrada del usuario.
 - **Criptografía:** nada de `md5()` ni `sha1()` para contraseñas ni cifrado
-  propio; `Crypt` y `Hash` de Laravel.
+  propio; `Crypt` y `Hash` de Laravel. Tokens y códigos con `Str::random()` o
+  `random_int()`, no con `uniqid()`, `rand()` ni `md5(time())`.
 - **Rutas y autorización:** *route model binding* con la *policy*
-  correspondiente; en Sanctum, las *abilities* del token cuando se usan.
+  correspondiente; `scopeBindings()` en las rutas anidadas; en Sanctum, las
+  *abilities* del token cuando se usan. Cada ruta protegida tiene prueba del
+  acceso denegado, también con el recurso de otro usuario.
 - **Colas:** *jobs* idempotentes y seguros ante reintentos; nada de modelos
   enteros serializados si basta con el identificador.
 - **Migraciones:** reversibles (`down()`).

@@ -29,5 +29,8 @@ paths:
 - En las pruebas de integración, comprueba el código de estado y la
   estructura (`assertJson`, `assertJsonStructure`), los casos 401/403 y 422,
   y el efecto en base de datos (`assertDatabaseHas`, `assertDatabaseMissing`).
+- Cada ruta protegida lleva la prueba del acceso denegado: sin identidad, sin
+  permiso y, si trabaja con un recurso, con el de otro usuario. En las rutas
+  anidadas, también con un hijo de otro padre (404).
 
 > Aclaración: la cobertura (`--coverage`) necesita Xdebug o PCOV.

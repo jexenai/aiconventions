@@ -1,6 +1,6 @@
 ---
 name: laravel-security
-description: Seguridad en Laravel 13 - Sanctum (SPA y tokens), sesión, contraseñas, policies, validación, CSRF, CORS, límite de peticiones, subida de ficheros, cabeceras y registro de eventos de seguridad. Úsala al añadir o cambiar autenticación, autorización, endpoints expuestos, subida de ficheros o configuración de producción.
+description: Seguridad en Laravel 13 - Sanctum (SPA y tokens), sesión, contraseñas, policies, validación, CSRF, CORS, límite de peticiones, subida de ficheros, peticiones a URL externas, cabeceras, rotación de APP_KEY, dependencias y registro de eventos de seguridad. Úsala al añadir o cambiar autenticación, autorización, endpoints expuestos, subida de ficheros o configuración de producción.
 disable-model-invocation: true
 ---
 
@@ -62,6 +62,8 @@ Route::middleware(['auth:sanctum', 'abilities:pedidos:leer'])
   demasiado para OWASP, que recomienda de 15 a 30 en aplicaciones de riesgo
   bajo y de 2 a 5 en las de riesgo alto. El valor lo decide el equipo:
   pregúntalo y regístralo en `architecture.md`.
+- No uses `SESSION_DRIVER=cookie`: con la `APP_KEY` filtrada, la sesión que
+  guarda el navegador puede servir para ejecutar código en el servidor.
 
 ### Contraseñas
 
@@ -84,6 +86,11 @@ Password::defaults(fn () => Password::min(15));
   externo (envía solo los cinco primeros caracteres del *hash*). Sin salida a
   Internet, espera hasta 30 segundos y da la contraseña por buena: añádelo
   solo si el servidor puede llegar a él.
+- Si el sistema está sujeto al Esquema Nacional de Seguridad (ENS), prevalece
+  sobre lo anterior. Su medida op.acc.6 pide normas de complejidad mínima y
+  limitar los intentos, con bloqueo de la cuenta al superarlos. No supongas
+  los valores: pregunta por los que fije el responsable de seguridad y
+  regístralos en `architecture.md`.
 
 ## Autorización
 
@@ -107,6 +114,14 @@ Route::put('/pedidos/{pedido}', ...)->middleware('can:update,pedido');
   Laravel está vacío y no incluye ese método.
 - Una *policy* por modelo, registrada o descubierta por convención.
 - `authorize()` del `FormRequest` para la autorización ligada a la petición.
+- En rutas anidadas, `scopeBindings()` responde 404 si el hijo no pertenece
+  al padre; la *policy* sigue haciendo falta:
+
+  ```php
+  Route::get('/convocatorias/{convocatoria}/solicitudes/{solicitud}', ...)
+      ->scopeBindings();
+  ```
+
 - `Gate::before()` para superadministradores solo si es una decisión
   explícita del proyecto.
 - En la API, un recurso ajeno responde 403 o 404, nunca los datos.
@@ -199,11 +214,41 @@ return Storage::disk('local')->download($solicitud->ruta, $solicitud->nombre_ori
 - Evita aceptar SVG, HTML, XML o ZIP; si el proyecto los necesita, sigue la
   [guía de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 
+## Peticiones a URL externas
+
+Si la URL, o parte de ella, llega del usuario, puede apuntar a servicios
+internos (SSRF). Compara el dominio completo con una lista blanca, exige
+`https` y no sigas redirecciones, que podrían llevar a otro destino:
+
+```php
+if (parse_url($url, PHP_URL_SCHEME) !== 'https'
+    || ! in_array(parse_url($url, PHP_URL_HOST), config('servicios.destinos_permitidos'), true)) {
+    throw new ReglaDeNegocioException('El destino no está permitido.');
+}
+
+$respuesta = Http::withoutRedirecting()->connectTimeout(3)->timeout(5)->get($url);
+```
+
+- Mejor aún, recibe una clave (`catastro`) y resuelve la URL en `config/`.
+- No devuelvas al cliente la respuesta tal cual.
+- `timeout()` y `connectTimeout()` en toda llamada externa, también a destinos
+  fijos: por defecto son 30 y 10 segundos.
+
+## Contenido escrito por usuarios
+
+- Markdown sin HTML ni enlaces peligrosos:
+  `Str::markdown($texto, ['html_input' => 'strip', 'allow_unsafe_links' => false])`.
+- En Blade, `{{ }}`. `{!! !!}`, solo con contenido que controla la aplicación.
+
 ## Cabeceras y producción
 
 - *Middleware* propio o del servidor con `X-Content-Type-Options: nosniff`,
   `Referrer-Policy`, `Content-Security-Policy` y
   `frame-ancestors 'none'`.
+- En una aplicación ya publicada, la CSP empieza como
+  `Content-Security-Policy-Report-Only`: informa de lo que bloquearía sin
+  romper nada. Cuando no queden avisos legítimos, pásala a
+  `Content-Security-Policy`.
 - HTTPS forzado (`URL::forceScheme('https')` en producción o en Apache).
 - `Strict-Transport-Security` se pone donde termina el HTTPS (balanceador o
   Apache). Es decisión de sistemas: no la añadas por tu cuenta; si falta,
@@ -211,7 +256,15 @@ return Storage::disk('local')->download($solicitud->ruta, $solicitud->nombre_ori
 - `APP_ENV=production` y `APP_DEBUG=false`: con la depuración activa, una
   página de error muestra configuración y datos internos.
 - `php artisan config:cache` en el despliegue; `APP_KEY` nunca compartida
-  entre entornos.
+  entre entornos ni en el repositorio.
+- `APP_KEY` filtrada: quien la tenga puede falsificar lo que la aplicación
+  descifra y, en algunos casos, ejecutar código. Avisa y propón rotarla ya:
+  1. Genera una clave nueva en cada entorno afectado.
+  2. Pon la antigua en `APP_PREVIOUS_KEYS` solo si hay datos cifrados que
+     conservar: mientras esté ahí, Laravel sigue aceptando lo cifrado con ella.
+  3. Vuelve a guardar esos datos con la clave nueva y retira la antigua cuanto
+     antes. Sin datos que conservar, no la pongas: solo se cierran las
+     sesiones.
 - `php.ini` de producción. Lo aplica quien administra el servidor:
 
   ```ini
@@ -230,11 +283,46 @@ return Storage::disk('local')->download($solicitud->ruta, $solicitud->nombre_ori
 
 ## Registro de eventos de seguridad
 
-Canal propio (`Log::channel('security')`) para inicios de sesión fallidos,
-cambios de rol y accesos denegados, con usuario e IP, y sin contraseñas ni
-tokens.
+Canal propio (`Log::channel('security')`) para inicios de sesión correctos y
+fallidos, accesos denegados, cambios de rol o permisos, y exportación o
+borrado de datos sensibles. Sin contraseñas ni tokens, y sin más datos
+personales que el identificador del usuario y la IP.
+
+Cada registro dice quién, desde dónde, sobre qué, qué hizo y con qué
+resultado; la fecha la añade Laravel. Es lo que pide la medida op.exp.8 del
+[ENS](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191):
+
+```php
+Log::channel('security')->warning('acceso_denegado', [
+    'usuario_id' => $request->user()?->id,
+    'ip' => $request->ip(),
+    'recurso' => 'solicitud:'.$solicitud->id,
+    'accion' => 'ver',
+    'resultado' => 'denegado',
+]);
+```
+
+El tiempo de conservación y quién puede leerlo lo decide el equipo.
 
 ## Dependencias
 
-`composer audit` en CI. `composer.lock` versionado y `composer update` solo
-de forma deliberada, nunca en el despliegue.
+- `composer audit --locked` en CI, y que su fallo detenga el despliegue.
+- `composer.lock` versionado y `composer update` solo de forma deliberada,
+  nunca en el despliegue.
+- Espera de 7 días para las versiones recién publicadas: las maliciosas suelen
+  retirarse en horas o días. Necesita Composer 2.11 o superior:
+
+  ```json
+  "config": {
+      "policy": {
+          "cooldown": { "period": "7 days" }
+      }
+  }
+  ```
+
+  La espera también retiene los parches de seguridad: aplícalos con
+  `composer update <paquete> --no-cooldown`.
+- Mantén actualizado el propio Composer, en los equipos y en la imagen de CI:
+  también publica avisos de seguridad.
+- Antes de añadir un paquete, comprueba que existe, que es el que buscas y que
+  sigue mantenido. Pregunta al usuario si no estaba previsto.
