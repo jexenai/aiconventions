@@ -25,6 +25,11 @@ $this->withToken($user->createToken('prueba', ['pedidos:leer'])->plainTextToken)
 Lo externo, con los *fakes* de Laravel (`Http::fake()`, `Storage::fake()`,
 `Queue::fake()`…).
 
+`Queue::fake()` registra el *job* aunque la transacción se deshaga: no sirve
+para comprobar `afterCommit()`. Para eso, sin *fake* y con
+`QUEUE_CONNECTION=sync`, provoca el fallo dentro de la transacción y comprueba
+que el efecto del *job* no se ha producido.
+
 ## Entorno
 
 - `phpunit.xml` con `BCRYPT_ROUNDS=4`, `QUEUE_CONNECTION=sync`,

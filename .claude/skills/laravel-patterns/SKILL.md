@@ -104,6 +104,28 @@ public function ejecutar(Convocatoria $convocatoria): Convocatoria
 SQLite ignora `lockForUpdate()`: una prueba en SQLite no demuestra el
 bloqueo. Si hay que comprobarlo, contra Oracle.
 
+### Colas y transacciones
+
+Un *job* lanzado dentro de una transacción puede ejecutarse antes de que se
+confirme, y no encontrar los datos, o ejecutarse aunque la transacción se
+deshaga. Laravel trae `after_commit` a `false`: actívalo en la conexión que
+use el proyecto. Vale también para los correos, las notificaciones y los
+*listeners* en cola.
+
+```php
+// config/queue.php, en la conexión que se usa
+'after_commit' => true,
+
+// Sin esa opción, en cada envío
+NotificarCierre::dispatch($convocatoria->id)->afterCommit();
+
+// Lo que no pasa por la cola: llamadas HTTP, correos inmediatos
+DB::afterCommit(fn () => $this->clienteRegistro->comunicarCierre($convocatoria->id));
+```
+
+Si lo que va en `DB::afterCommit()` falla, los datos ya están guardados y no
+se deshacen: lo que deba reintentarse va en un *job*.
+
 ## Validador
 
 Un método público por acción, que se lee como la lista de reglas de esa
@@ -254,7 +276,13 @@ public function ejecutar(array $filtros): LengthAwarePaginator
 - El valor va como *binding* (`?`), nunca interpolado.
 - En `AppServiceProvider::boot()`,
   `Model::preventLazyLoading(! app()->isProduction())` hace fallar en
-  desarrollo y en pruebas cualquier relación que se cargue sin `with()`.
+  desarrollo y en pruebas cualquier relación que se cargue sin `with()`. Junto
+  a él, `Model::preventSilentlyDiscardingAttributes(! app()->isProduction())`:
+  asignar en bloque un campo que no está en `$fillable` lanza
+  `MassAssignmentException` en lugar de descartarlo.
+- Si salta con un campo que no se guarda en el modelo (un fichero, la
+  contraseña actual), quítalo antes con `$request->safe()->except([...])`. No
+  lo añadas a `$fillable` para callar el error, y menos si lo fija el servidor.
 
 Oracle admite 1000 elementos en una lista `IN`, pero `laravel-oci8` ya divide
 `whereIn` y `whereNotIn`: no los trocees a mano. Solo hace falta en el SQL
@@ -269,6 +297,8 @@ Para recorrer muchas filas, `chunkById()` o `lazyById()`, nunca `all()`.
   de condición, y ninguna se repite entre acciones.
 - El caso de uso llama al validador justo antes de guardar, con la fila
   releída y bloqueada si la regla depende de su estado guardado.
+- Ningún *job*, correo ni llamada externa sale antes de confirmar la
+  transacción.
 - La respuesta sale de un `JsonResource`, no del modelo.
 - Las relaciones que se pintan se cargan con `with()`.
 - Los listados paginados ordenan, al final, por una columna única.

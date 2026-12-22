@@ -67,7 +67,9 @@ personal, da el fichero y la línea, nunca su valor.
   *abilities* del token cuando se usan. Cada ruta protegida tiene prueba del
   acceso denegado, también con el recurso de otro usuario.
 - **Colas:** *jobs* idempotentes y seguros ante reintentos; nada de modelos
-  enteros serializados si basta con el identificador.
+  enteros serializados si basta con el identificador. Nada en cola, correos
+  ni llamadas externas antes de confirmar la transacción (`after_commit`,
+  `afterCommit()`).
 - **Migraciones:** reversibles (`down()`).
 - **Métodos** con más de cinco parámetros: usa un DTO.
 - **Escenarios:** cada escenario del delta tiene una prueba que lo nombra en
