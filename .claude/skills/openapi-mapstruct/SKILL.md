@@ -11,55 +11,15 @@ Complementa `.claude/rules/java/datos.md`, que fija las pautas. Aquí va el
 detalle y los ejemplos. Los paquetes (`com.ejemplo.app`) y el dominio
 (`Pedido`, `Cliente`) son ilustrativos: usa los del proyecto.
 
-## Configuración de Maven
+Lee el anexo solo si lo necesitas:
 
-Si el proyecto aún no genera los DTO, añade el plugin y los procesadores de
-anotaciones. Fija las versiones en `<properties>` y comprueba en
-`development.md` si el proyecto ya declara otras.
+- [maven.md](maven.md): el proyecto aún no genera los DTO o hay que cambiar
+  el plugin, las dependencias o los procesadores de anotaciones.
+- [formato-propio.md](formato-propio.md): el contrato transporta fechas o
+  importes como texto con un formato que no es ISO ni punto decimal (por
+  ejemplo, `dd/mm/aaaa` o `1.160,50`).
 
-```xml
-<dependency>
-  <groupId>org.mapstruct</groupId>
-  <artifactId>mapstruct</artifactId>
-  <version>${mapstruct.version}</version>
-</dependency>
-
-<!-- maven-compiler-plugin: Lombok antes que MapStruct -->
-<annotationProcessorPaths>
-  <path>
-    <groupId>org.projectlombok</groupId>
-    <artifactId>lombok</artifactId>
-    <version>${lombok.version}</version>
-  </path>
-  <path>
-    <groupId>org.mapstruct</groupId>
-    <artifactId>mapstruct-processor</artifactId>
-    <version>${mapstruct.version}</version>
-  </path>
-</annotationProcessorPaths>
-
-<plugin>
-  <groupId>org.openapitools</groupId>
-  <artifactId>openapi-generator-maven-plugin</artifactId>
-  <version>${openapi-generator.version}</version>
-  <executions>
-    <execution>
-      <goals><goal>generate</goal></goals>
-      <configuration>
-        <inputSpec>${project.basedir}/src/main/resources/openapi.yml</inputSpec>
-        <generatorName>spring</generatorName>
-        <apiPackage>com.ejemplo.app.api</apiPackage>
-        <modelPackage>com.ejemplo.app.dto</modelPackage>
-        <configOptions>
-          <delegatePattern>true</delegatePattern>
-          <useBeanValidation>true</useBeanValidation>
-          <useJakartaEe>true</useJakartaEe>
-        </configOptions>
-      </configuration>
-    </execution>
-  </executions>
-</plugin>
-```
+## DTO generados
 
 - Los DTO se generan en `target/generated-sources/openapi/` en cada
   compilación; tras cambiar el contrato, `mvn generate-sources`.
@@ -242,64 +202,11 @@ Direccion toEntidad(com.ejemplo.app.dto.Direccion direccion);
 `ignore = true` solo con un motivo real y comentado. Si un campo del DTO
 sobra, quítalo del contrato.
 
-## Texto con formato propio
-
-Aplica si el contrato transporta fechas o importes como texto con un formato
-que no es ISO ni punto decimal (por ejemplo, `dd/mm/aaaa` o `1.160,50`). Sin
-indicación, MapStruct convierte `String` a `LocalDate` o `BigDecimal` con su
-conversión implícita: compila, pero falla en ejecución sin un error de
-validación del campo.
-
-- Salida: añade el conversor del proyecto a `uses` de `MapeoConfig`; sus
-  métodos estáticos de un parámetro (`String texto(LocalDate)`) se aplican
-  solos.
-- Entrada: `expression` con el conversor y el nombre del campo, para que el
-  error 400 lo indique.
-
-```java
-@Mapping(target = "fechaEntrega",
-    expression = "java(FormatoEspanol.fecha(nuevo.getFechaEntrega(), \"fechaEntrega\"))")
-Pedido toEntidad(NuevoPedido nuevo, Cliente cliente);
-```
-
-La variable de la `expression` es el nombre del parámetro del método, y el
-mapper declara `imports = FormatoEspanol.class`.
-
-Para que olvidar la `expression` rompa la compilación, añade también a
-`uses` de `MapeoConfig` una clase con dos métodos por tipo de destino. La
-conversión se vuelve ambigua y MapStruct falla con un mensaje que ya indica
-qué hacer:
-
-```java
-// Workaround: dos métodos por tipo hacen ambigua la conversión implícita String -> fecha/decimal
-// y MapStruct falla al compilar; obliga a usar expression con el conversor y el nombre del campo.
-public final class ConversionImplicitaBloqueada {
-
-    private static final String MENSAJE = "Usa expression con el conversor y el nombre del campo";
-
-    private ConversionImplicitaBloqueada() {
-    }
-
-    public static LocalDate fechaUsaExpressionConElConversor(String valor) {
-        throw new UnsupportedOperationException(MENSAJE);
-    }
-
-    public static LocalDate fechaIndicaElNombreDelCampo(String valor) {
-        throw new UnsupportedOperationException(MENSAJE);
-    }
-
-    // Igual para Instant, LocalDateTime y BigDecimal si el contrato los usa.
-}
-```
-
-Registra el conversor y este bloqueo en las convenciones de
-`development.md`.
-
 ## Pruebas
 
-- Un mapper sin dependencias se prueba sin Spring: `new ClienteMapperImpl()`.
-- Con dependencias, pásalas al constructor:
-  `new PedidoMapperImpl(new ClienteMapperImpl())`.
+- Los mappers se prueban sin Spring: `new PaginacionMapperImpl()`.
+- Si tienen otros en `uses`, pásalos al constructor:
+  `new ClienteMapperImpl(new PaginacionMapperImpl())`.
 - Cubre los nulos, que la modificación no toca `id`, `version` ni los campos
   de auditoría y, si hay formato propio, la conversión en ambos sentidos y
   el error del campo ante un texto mal formado.

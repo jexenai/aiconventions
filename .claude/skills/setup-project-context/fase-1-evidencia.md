@@ -3,10 +3,8 @@
 Anexo de [setup-project-context](SKILL.md). Solo lectura: no edites nada en esta fase.
 
 1. Lee `AGENTS.md`, el `README` principal, `.ai/project/architecture.md` y
-   `.ai/project/development.md`. Decide el
-   [modo](SKILL.md#modo-primera-adopción-o-repetición) con la ficha de
-   `AGENTS.md` y el bloque de comandos de `.claude/agents/test-runner.md`,
-   y anótalo para la fase 4 y el informe.
+   `.ai/project/development.md`. Anota el
+   [estado del setup](SKILL.md#estado-del-setup) para la fase 4 y el informe.
 2. Lee `docs/stack.yaml` si existe y aplica la sección
    [Usar el stack declarado](stack-declarado.md).
 3. Comprueba si OpenSpec está inicializado buscando `openspec/config.yaml` o

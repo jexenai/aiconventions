@@ -13,7 +13,20 @@ Complementa `.claude/rules/comun/seguridad.md` y
 > límites de peticiones, en `AppServiceProvider`. No existen
 > `app/Http/Kernel.php` ni `RouteServiceProvider`.
 
-## Autenticación con Sanctum
+## Autenticación
+
+Usa la que elija el usuario, registrada en la fila "Autenticación" de
+"Seguridad del sistema" (`.ai/project/architecture.md`). Si está
+`[POR DEFINIR]` o "sin confirmar", antes de crearla o cambiarla pregúntala
+con `AskUserQuestion`, con el texto y las opciones de A1 del
+[guion](../setup-project-context/guion.md#preguntas-condicionales), y registra
+la respuesta en esa fila.
+
+- **SSO corporativo (JWT):** la identidad llega del SSO. No instales Sanctum
+  ni un login propio para los usuarios de la aplicación.
+- **Sesión de Laravel o Sanctum:** sigue el apartado siguiente.
+
+### Identidad gestionada por Laravel
 
 - **Vistas React con Inertia:** no necesitan Sanctum. Las rutas van en
   `routes/web.php` con el guard de sesión `web`, y el *middleware* `web` ya

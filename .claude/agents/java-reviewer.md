@@ -42,11 +42,13 @@ valor.
    `development.md`. Lee cada skill solo si existe.
 3. **Versiones.** Comprueba en `pom.xml` o `build.gradle` las versiones de
    Java y Spring Boot antes de señalar una característica como disponible.
-4. **Comprobaciones.** Ejecuta la compilación y el análisis estático que
-   figuren en `development.md`. Las pruebas no las ejecutas: quien te lanza
-   te pasa su resultado sobre el mismo árbol; cítalo en el informe. Si no te
-   lo pasa, indica las pruebas como comprobación no ejecutada. Si un comando
-   está `[POR DEFINIR]`, no lo inventes: dilo en el informe. Si el
+4. **Comprobaciones.** Quien te lanza te pasa el resultado de las pruebas y,
+   si las ha ejecutado, el de la compilación y el análisis estático sobre el
+   mismo árbol: cítalo y no repitas esas comprobaciones. Ejecuta solo la
+   compilación o el análisis que figuren en `development.md` y no te hayan
+   pasado. Las pruebas no las ejecutas nunca: si no te pasan su resultado,
+   indícalas como comprobación no ejecutada. Si un comando está
+   `[POR DEFINIR]`, no lo inventes: dilo en el informe. Si el
    `pom.xml` está en una subcarpeta, no uses `cd`:
    `mvn -f <carpeta>/pom.xml compile`.
 

@@ -40,10 +40,9 @@ ni empieces la implementación de ningún change.
    y elegir resulte arriesgado; en lo demás, toma la opción más razonable y
    anótala como suposición.
 
-3. **Crea todos los changes con el workflow `openspec-propose`** (el mismo
-   de `/opsx:propose`), en orden de dependencias y sin detenerte entre uno y
+3. **Crea todos los changes con la skill `openspec-propose`**, en orden de dependencias y sin detenerte entre uno y
    otro, generando todos sus artefactos hasta dejarlos listos para
-   `/opsx:apply`. En la propuesta de cada change indica de qué changes
+   `/openspec-apply-change`. En la propuesta de cada change indica de qué changes
    depende y qué requisitos del documento cubre. Valida cada uno con
    `openspec validate <nombre>` y corrige los errores antes de pasar al
    siguiente. Comprueba con `openspec status --change <nombre>` que todos
@@ -75,6 +74,6 @@ ni empieces la implementación de ningún change.
      ```
 
 6. Al terminar, indica qué changes se crearon, qué validaciones pasaron y qué
-   queda pendiente. Recuerda al usuario que puede lanzar `/opsx:apply
-   <nombre>` sobre el change que le interese, siempre que los changes de
+   queda pendiente. Recuerda al usuario que puede lanzar
+   `/openspec-apply-change <nombre>` sobre el change que le interese, siempre que los changes de
    los que depende ya estén implementados.

@@ -2,8 +2,8 @@
 # Retira de la plantilla lo de los stacks que el proyecto no usa.
 #
 #   bash .claude/skills/setup-project-context/scripts/retirar-stacks.sh \
-#     --java no --php si --react si --oracle si --inertia si --openspec pendiente \
-#     [--primera-adopcion] [--simular]
+#     --java no --php si --react si --oracle si --inertia si \
+#     --diseno si --openspec pendiente [--primera-adopcion] [--simular]
 #
 # Cada opción vale si, no o pendiente, según las respuestas del guion
 # (retirar-stacks.md dice de qué pregunta sale cada una). Solo una respuesta
@@ -21,11 +21,11 @@ set -eo pipefail
 # shellcheck source=../../../lib/comun.sh
 . "$(dirname "$0")/../../../lib/comun.sh"
 
-r_java="" r_php="" r_react="" r_oracle="" r_inertia="" r_openspec=""
+r_java="" r_php="" r_react="" r_oracle="" r_inertia="" r_diseno="" r_openspec=""
 simular="" primera=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --java | --php | --react | --oracle | --inertia | --openspec)
+    --java | --php | --react | --oracle | --inertia | --diseno | --openspec)
       valor=${2:-}
       case "$valor" in si | no | pendiente) ;; *) fallar "$1 debe valer si, no o pendiente" ;; esac
       printf -v "r_${1#--}" '%s' "$valor"
@@ -35,7 +35,7 @@ while [ $# -gt 0 ]; do
     *) fallar "opción desconocida: $1" ;;
   esac
 done
-for clave in java php react oracle inertia openspec; do
+for clave in java php react oracle inertia diseno openspec; do
   variable="r_$clave"
   [ -n "${!variable}" ] || fallar "falta --$clave"
 done
@@ -81,7 +81,8 @@ componentes=(
   "Contrato con SPA|$(y "$(o "$react" "$backend")" "$(negar "$r_inertia")")|.claude/skills/contract-first"
   "Inertia|$(y "$php" "$react" "$r_inertia")|.claude/rules/inertia"
   "Manual de usuario|$react|.claude/skills/liberar-version linea:.claude/skills/README.md:](liberar-version/SKILL.md)"
-  "OpenSpec|$openspec|.claude/skills/leer-requisitos"
+  "Sistema de diseño|$r_diseno|seccion:.ai/project/development.md:diseno"
+  "OpenSpec|$openspec|.claude/skills/leer-requisitos seccion:.ai/project/development.md:openspec"
 )
 
 hay_base=""
@@ -180,7 +181,8 @@ for entrada in "${componentes[@]}"; do
   fi
   motivo="No lo usa el proyecto"
   [ -n "$simular" ] && motivo="$motivo (simulación: no se ha borrado)"
-  [ "${#rutas[@]}" -gt 0 ] || motivo="$motivo; no quedaba ningún artefacto"
+  # Un componente que solo tiene secciones avisa arriba si no las encuentra.
+  [ "${#rutas[@]}" -gt 0 ] || [ "${artefactos#seccion:}" != "$artefactos" ] || motivo="$motivo; no quedaba ningún artefacto"
   [ "${#avisos[@]}" -eq 0 ] || motivo="$motivo; revisar: ${avisos[*]}"
   echo "| $nombre | Retirado | $motivo |"
   for artefacto in $artefactos; do

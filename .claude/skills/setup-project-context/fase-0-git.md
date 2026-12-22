@@ -2,11 +2,11 @@
 
 Anexo de [setup-project-context](SKILL.md).
 
-Hazla siempre antes de leer o editar nada. El commit de esta fase es la línea
-base que permite revisar y deshacer lo que cambia el setup. Además, al
-repetir el setup, la retirada de stacks lo necesita para distinguir la
-plantilla de los cambios del equipo. En la primera adopción retira sin él
-(ver el [modo](SKILL.md#modo-primera-adopción-o-repetición)).
+Hazla siempre antes de editar nada, una vez comprobado el
+[estado del setup](SKILL.md#estado-del-setup). El commit de esta fase es la línea
+base que permite revisar y deshacer lo que cambia el setup. Además, si el
+setup quedó sin terminar, la retirada de stacks lo necesita para distinguir
+la plantilla de los cambios del equipo. En la primera adopción retira sin él.
 
 1. Ejecuta `git rev-parse --show-toplevel` en la raíz del proyecto:
    - Si falla, no hay repositorio: ejecuta `git init` en la raíz del
@@ -47,7 +47,7 @@ plantilla de los cambios del equipo. En la primera adopción retira sin él
       mensaje; si vuelve a denegarse, continúa sin commit. Con `Seguir sin
       commit` o sin respuesta, continúa sin él. En ambos casos no hay línea
       base y el informe lo indica en "Comprobaciones". En la primera
-      adopción, la retirada de stacks funciona igual. Al repetir el setup,
+      adopción, la retirada de stacks funciona igual. Si estaba sin terminar,
       marca `Pendiente` cada componente que debería retirarse. Un
       hook que falla no es una denegación: sigue lo que indica
       [commit](../commit/SKILL.md).

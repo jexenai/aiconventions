@@ -13,6 +13,10 @@ Complementa `.claude/rules/react/pruebas.md`, que fija herramientas,
 carpetas (`unit`, `integration`, `e2e`) y la regla de no usar *snapshots*. Con OpenSpec, el orden de pruebas
 primero lo fija `openspec/config.yaml`.
 
+Los ejemplos usan `test`, `expect` y `vi` sin importarlos: necesitan
+`globals: true` en la configuración de Vitest. Si el proyecto no la tiene,
+impórtalos de `vitest` y llama a `cleanup()` en un `afterEach`.
+
 ## Red simulada con MSW
 
 ```ts
@@ -48,9 +52,28 @@ export function renderConProveedores(ui: React.ReactElement, { ruta = "/" } = {}
 ```
 
 - Los mismos proveedores que en producción; no simules los *hooks* de las
-  librerías. Excepción: una página de Inertia no se monta sin su contexto;
-  simula `@inertiajs/react` (`usePage`, `useForm`, `Link`, `Head`) y pasa
-  las props directamente, como en la prueba semilla de `setup-testing`.
+  librerías. La excepción son las [páginas de Inertia](#páginas-de-inertia).
+
+## Páginas de Inertia
+
+Una página de Inertia no se monta sin su contexto: simula `@inertiajs/react`
+y pasa las props directamente.
+
+```tsx
+vi.mock("@inertiajs/react", () => ({
+  Head: () => null,
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
+  usePage: () => ({ props: { auth: { user: { name: "Ana" } } } }),
+}));
+
+test("muestra el nombre del usuario en la cabecera", () => {
+  render(<Dashboard />);
+  expect(screen.getByText("Ana")).toBeInTheDocument();
+});
+```
+
+Si la página usa `useForm`, simúlalo devolviendo `data`, `setData`,
+`errors`, `processing` y `post` como dobles.
 
 ## Ejemplo completo
 
@@ -66,7 +89,6 @@ test("muestra un error si falla el guardado", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent(/no se ha podido guardar/i);
 });
 ```
-
 
 ## *Hooks* con contexto
 
@@ -92,7 +114,9 @@ test("el formulario no tiene infracciones de accesibilidad", async () => {
 });
 ```
 
-No mide el contraste real: JSDOM no aplica CSS.
+`toHaveNoViolations` se registra una vez en `setup.ts`, con
+`expect.extend` y los *matchers* de `vitest-axe/matchers`. No mide el
+contraste real: JSDOM no aplica CSS.
 
 ## Comandos
 

@@ -1,8 +1,6 @@
 ---
 name: commit
-description: Crea un commit Git siguiendo las convenciones y límites del proyecto. Úsalo siempre que el mensaje del usuario contenga la palabra «commit» (o una variante como «commits», «commitea» o «commitear») y pueda querer crear uno, aunque no lo pida de forma explícita, por ejemplo «commit», «esto ya está para commit» o «arregla el test y commit». La skill valora la intención antes de actuar. No lo uses si la palabra no aparece ni si solo se habla de commits, como al preguntar por el historial, revisar un commit existente o editar esta skill.
-model: sonnet
-effort: low
+description: Crea un commit Git siguiendo las convenciones y límites del proyecto. Úsalo siempre que el mensaje del usuario contenga la palabra «commit» o una variante («commits», «commitea», «commitear») y pueda querer crear uno, aunque no lo pida de forma explícita, como en «arregla el test y commit»; la skill valora la intención antes de actuar. No lo uses si la palabra no aparece ni si solo se habla de commits (historial, revisar uno existente, editar esta skill).
 ---
 
 # Crear un commit

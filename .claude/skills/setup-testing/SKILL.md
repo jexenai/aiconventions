@@ -20,7 +20,7 @@ de ejemplo para las siguientes.
 ## Límites
 
 - Instala solo con confirmación explícita del usuario en el momento, y solo
-  dependencias de desarrollo. Es una excepción a la regla general de no
+  dependencias de desarrollo y, con Playwright, su navegador. Es una excepción a la regla general de no
   instalar dependencias, igual que la de `setup-openspec`, y no se extiende a
   otras herramientas.
 - No sustituyas una herramienta que el proyecto ya usa: si hay Jest, Pest,
@@ -44,7 +44,7 @@ vigente, y muéstralas en la pregunta de instalación.
 | Parte | Tipo | Herramienta | Comando que registra |
 | ----- | ---- | ----------- | -------------------- |
 | Vistas React | Pruebas de componentes | Vitest con `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom` y `vitest-axe`; MSW solo si las vistas llaman a una API | `npm test` (`vitest run`) |
-| Vistas React | Lint | ESLint con `eslint-plugin-react-hooks` y `eslint-plugin-jsx-a11y` | `npm run lint` |
+| Vistas React | Lint | ESLint 9 (ver la nota) con `eslint-plugin-react-hooks` y `eslint-plugin-jsx-a11y` | `npm run lint` |
 | Vistas React | Tipos | `tsc --noEmit`, solo si hay TypeScript | `npm run typecheck` |
 | Laravel | Análisis estático | Larastan | `vendor/bin/phpstan analyse` |
 | Laravel | Cobertura | PCOV, si no hay Xdebug | `php artisan test --coverage` |
@@ -52,6 +52,11 @@ vigente, y muéstralas en la pregunta de instalación.
 | Spring Boot | Integración | Failsafe (Maven) o una tarea `integrationTest` (Gradle), con Testcontainers si la base es Oracle | `mvn verify` o `./gradlew integrationTest` |
 | Spring Boot | Cobertura | JaCoCo | El de su informe |
 | Extremo a extremo | Flujos críticos | Playwright, solo Chromium | `npm run test:e2e` |
+
+> Aclaración: `eslint-plugin-jsx-a11y` 6.10 no admite ESLint 10. Consulta
+> `npm view eslint-plugin-jsx-a11y peerDependencies`: si ya la admite, usa la
+> última versión de ESLint. Si no, fija `eslint@9` y di en la pregunta de
+> instalación que esa versión ya no tiene soporte.
 
 > Aclaración: la extensión `oci8` y el Instant Client son software del
 > sistema, no dependencias del proyecto. No los instales: indica en el
@@ -100,9 +105,13 @@ opción lleva `(Recomendado)`.
 | Id | Cabecera | Pregunta | Opciones |
 | -- | -------- | -------- | -------- |
 | T1 | Vistas | ¿Qué preparo en las vistas? (selección múltiple) | `Pruebas de componentes` · `Lint` · `Comprobación de tipos` |
-| T2 | Backend | ¿Qué preparo en el backend? (selección múltiple) | `Análisis estático` · `Cobertura` · `Pruebas contra <base de datos>` |
+| T2 | Backend | ¿Qué preparo en el backend? (selección múltiple) | `Análisis estático` · `Cobertura` · `Pruebas de integración` · `Pruebas contra <base de datos>` |
 | T3 | Extremo | ¿Preparo las pruebas de extremo a extremo con Playwright? | `Sí` · `No por ahora` |
 | T4 | BD pruebas | ¿Contra qué base de datos se ejecutan las pruebas? | `Contenedor local de <base de datos>` · `Dejar pendiente` |
+
+En T2, `Análisis estático` es solo para Laravel y `Pruebas de integración`
+solo para Spring Boot: Failsafe o la tarea `integrationTest`, sin base de
+datos.
 
 T4 solo se plantea si la tabla "Base de datos de pruebas" está
 `[POR DEFINIR]` y el proyecto usa base de datos. Una opción no admite texto:
@@ -122,7 +131,8 @@ siguen siendo opcionales: cubren lo que SQLite no reproduce.
 
 En la descripción de `Ejecutar` indica los comandos exactos, los paquetes con
 su versión, que requiere acceso a red y los ficheros que se crearán o
-modificarán.
+modificarán. Con Playwright, incluye la descarga del navegador
+(`npx playwright install chromium`).
 
 Si una ronda no obtiene respuesta, no vuelvas a preguntar: no instales nada y
 declara pendiente todo lo que dependía de ella.
@@ -132,33 +142,9 @@ declara pendiente todo lo que dependía de ella.
 1. Instala con el gestor que indica el fichero de bloqueo, como dependencias
    de desarrollo (`npm install -D`, `composer require --dev`), y en Java
    añade los plugins o dependencias de prueba al manifiesto.
-2. Configura cada herramienta elegida:
-   - **Vitest:** bloque `test` en `vite.config.*` con `environment: "jsdom"`,
-     `setupFiles` e `include` limitado a `<vistas>/tests/unit` y
-     `<vistas>/tests/integration`, donde `<vistas>` es `src/` en una SPA y
-     `resources/js/` en Laravel (`react/pruebas.md`). Si el plugin de
-     Laravel interfiere, `vitest.config.*` propio con el plugin de React y el
-     mismo alias `@`. El fichero de `setupFiles`, en
-     `<vistas>/tests/setup/setup.*`, registra los *matchers* de `jest-dom`.
-   - **ESLint:** si no hay configuración, `eslint.config.js` con las reglas
-     recomendadas de `react-hooks` y `jsx-a11y` sobre la carpeta de las
-     vistas; si la hay, añade solo esos dos plugins. No ejecutes `--fix`
-     sobre el código existente.
-   - **Larastan:** `phpstan.neon` con la extensión de Larastan, `paths: [app]`
-     y el nivel más alto que el código actual supere sin errores. Si no
-     supera ni el nivel 1, genera una *baseline* e indícalo.
-   - **Base de datos de pruebas:** en `phpunit.xml`, la conexión elegida en
-     T4 sin credenciales; las credenciales, en variables de entorno o en un
-     `.env.testing` fuera de Git que completa el usuario. En Spring Boot,
-     Testcontainers o un perfil `test`.
-   - **Carpetas de pruebas:** `phpunit.xml` con los `testsuites` `Unit` y
-     `Feature` apuntando a `tests/Unit` y `tests/Feature`, las que crea
-     Laravel; si ya existen, no las renombres. En Java,
-     Surefire (unitarias) limitado a `**/unit/**` y Failsafe (integración y
-     e2e) a `**/integration/**` y `**/e2e/**`, dentro de `src/test/java/`.
-   - **Playwright:** la configuración de la skill `e2e-testing`, si existe,
-     y `playwright/.auth/`, `test-results/` y `playwright-report/` en
-     `.gitignore`.
+2. Configura cada herramienta elegida como indica
+   [configuracion.md](configuracion.md). Lee solo las entradas de lo que se
+   ha elegido.
 3. Añade a `package.json` los *scripts* de la tabla de herramientas que no
    existan. No cambies los que ya están.
 
@@ -174,24 +160,8 @@ Crea una prueba por cada tipo preparado que no tenga ya una, en su carpeta
   Si no hay nada que probar, omítela e indícalo.
 - Nombra el caso en la descripción de la prueba, como las demás.
 - Con Inertia, crea una prueba de *feature* con `assertInertia` y otra de
-  componente de la misma página. La de componente simula `@inertiajs/react`
-  y pasa las props directamente:
-
-```tsx
-vi.mock("@inertiajs/react", () => ({
-  Head: () => null,
-  Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
-  usePage: () => ({ props: { auth: { user: { name: "Ana" } } } }),
-}));
-
-test("muestra el nombre del usuario en la cabecera", () => {
-  render(<Dashboard />);
-  expect(screen.getByText("Ana")).toBeInTheDocument();
-});
-```
-
-  Si la página usa `useForm`, simúlalo devolviendo `data`, `setData`,
-  `errors`, `processing` y `post` como dobles.
+  componente de la misma página, como la de "Páginas de Inertia" de
+  [react-testing](../react-testing/SKILL.md).
 
 ## Fase 5: comprobar
 

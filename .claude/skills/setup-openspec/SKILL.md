@@ -24,8 +24,10 @@ que instala; esta plantilla no la duplica.
   pruebas, y no se extiende a ninguna otra herramienta.
 - Instala las skills siempre en el proyecto (`--scope project`), nunca en el
   perfil del usuario: así se versionan con el repositorio y llegan a todo el
-  equipo. No borres skills del perfil del usuario; si encuentras las de
-  OpenSpec allí, indícalo en el informe.
+  equipo. Lo único que se cambia en ese perfil es la configuración de
+  OpenSpec, para [activar verify](#activar-verify). No borres skills del
+  perfil del usuario; si encuentras las de OpenSpec allí, indícalo en el
+  informe.
 - No sobrescribas una instalación existente. Si ya hay `openspec/`, no
   reinicialices su configuración: limítate a comprobar la CLI y las skills
   del proyecto ([Decidir](#decidir), paso 1) y a registrar la decisión.
@@ -59,19 +61,22 @@ Si una ronda no obtiene respuesta, no vuelvas a preguntar: conserva
 1. Comprueba si ya existe `openspec/` o `openspec/config.yaml`. Si existe, no
    plantees P9 ni edites su configuración. Este es el caso de quien clona un
    proyecto que ya usa OpenSpec:
-   1. Aplica [Comprobar la CLI](#comprobar-la-cli).
+   1. Aplica [Comprobar la CLI](#comprobar-la-cli) y
+      [Activar verify](#activar-verify).
    2. Comprueba que las skills están en el proyecto
-      (`.claude/skills/openspec-*`). Si faltan, prepara
-      `openspec init --tools claude --scope project` con los flags de
-      [Instalar](#instalar), paso 1, para regenerarlas; con `openspec/` ya
-      creado, la inicialización conserva `openspec/config.yaml`. Compruébalo
-      después comparándolo con una copia previa y, si ha cambiado, restáuralo.
+      (`.claude/skills/openspec-*`), incluida `openspec-verify-change`. Si
+      falta alguna, prepara `openspec init --tools claude --scope project`
+      con los flags de [instalar.md](instalar.md), paso 1, para regenerarlas; con
+      `openspec/` ya creado, la inicialización conserva
+      `openspec/config.yaml`. Compruébalo después comparándolo con una copia
+      previa: solo puede haber añadido `skillsScope: project`. Si ha cambiado
+      algo más, restáuralo y conserva esa clave.
    3. Si hay algo que instalar o regenerar, plantea O1 solo con esos
       comandos. Si no, no preguntes.
    4. Registra la decisión con la versión de la CLI y termina. Si a su
-      `config.yaml` le faltan las entradas de `rules` u `operations` del paso
-      5 de [Instalar](#instalar), indícalas en el informe como pendientes sin
-      editarlo.
+      `config.yaml` le faltan entradas de `skillsScope`, `rules` u
+      `operations` de la [plantilla](config.yaml), indícalas en el informe
+      como pendientes sin editarlo.
 2. Si no existe, plantea P9. La pregunta es obligatoria: no elijas por el
    usuario ni dejes la decisión implícita. Si la ficha dice `No se usa` y el
    usuario invoca este procedimiento, trátalo como una petición de
@@ -86,7 +91,7 @@ Si una ronda no obtiene respuesta, no vuelvas a preguntar: conserva
    ```bash
    bash .claude/skills/setup-project-context/scripts/retirar-stacks.sh \
      --java pendiente --php pendiente --react pendiente --oracle pendiente \
-     --inertia pendiente --openspec no
+     --inertia pendiente --diseno pendiente --openspec no
    ```
 4. Si la respuesta es `Decidir más tarde` o no hay respuesta, conserva
    `[POR DEFINIR]` y decláralo pendiente. No lo conviertas en `No se usa` por
@@ -113,121 +118,33 @@ aparecen en Claude Code, pero fallan al usarlas.
    comandos del procedimiento. Después, comprueba que `openspec --version`
    devuelve la versión instalada.
 
-## Instalar
+## Activar verify
 
-1. Consulta la documentación oficial vigente para el comando de instalación e
-   inicialización y sus opciones, y contrástala con `openspec init --help`.
-   No des por fijos los nombres de los flags: compruébalos antes de
-   ejecutarlos. La inicialización necesita, como mínimo, el flag que elige
-   solo Claude Code (`--tools claude`) y el que deja las skills en el
-   proyecto (`--scope project`). Si la versión instalada no admite este
-   último, no inicialices: indícalo y deja la instalación pendiente.
-2. Aplica [Comprobar la CLI](#comprobar-la-cli).
-3. Prepara los comandos y plantea O1. En su descripción indica los comandos
-   exactos (la instalación de la CLI solo si falta), el gestor de paquetes,
-   que la CLI se instala de forma global y las skills en el proyecto, y que
-   requiere acceso a red. Si el usuario cancela, aplica el paso 4 de
-   [Decidir](#decidir).
-4. Ejecuta la inicialización en la raíz de forma no interactiva, porque el
-   modo interactivo puede bloquearse en un entorno sin terminal
-   (`openspec init --tools claude --scope project --no-animation` en
-   OpenSpec 2.x). Comprueba en su salida que las skills han quedado en el
-   proyecto: `.claude/skills/openspec-*`, que es lo que lee Claude Code, y la
-   copia compartida en `.agents/skills/`. En Windows son copias y no enlaces.
-   Si la salida indica que se han instalado en el perfil del usuario
-   (`~/.agents/skills/` o `~/.claude/skills/`), no se ha aplicado el ámbito
-   del proyecto: detente e infórmalo.
-5. Sustituye el contenido que genera la inicialización de `openspec/config.yaml`,
-   que suele ser una plantilla comentada, por un contexto breve y la política de
-   pruebas. `rules` y `operations` son claves propias de OpenSpec: úsalas para
-   fijar el orden de las pruebas en lugar de describirlo aparte. El bloque
-   `context` es lo único que varía según el proyecto; `rules` y `operations` se
-   escriben tal cual:
+El perfil por defecto de OpenSpec (`core`) no instala la skill
+`openspec-verify-change`, con la que se comprueba un cambio antes de ofrecer
+los revisores y de archivarlo. Los workflows elegidos se guardan en la
+configuración personal de OpenSpec, no en el proyecto, así que cada miembro
+del equipo los activa una vez en su equipo.
 
-   ```yaml
-   schema: spec-driven
+1. Mira la lista `workflows` de `openspec config list`. Si incluye `verify`,
+   no cambies nada.
+2. Si no, prepara estos comandos, con todos los workflows que ya tenía y
+   `verify` al final. Ejecútalos con `bash`, por las comillas:
 
-   context: |
-     Las reglas comunes están en AGENTS.md.
-     La documentación estable está en .ai/project/.
-     Lee solo el contexto y los artefactos necesarios para el cambio.
-     Idioma: redacta todos los artefactos en español de España, incluidos
-     títulos, nombres de requisitos y escenarios, tareas y comentarios, y
-     traduce los encabezados de las plantillas (Capacidades, Impacto,
-     Contexto, Objetivos y no objetivos, Decisiones, Riesgos...). Deja
-     literalmente en inglés la sintaxis de OpenSpec, con el texto que la
-     sigue en español: `## Why`, `## What Changes`, `## Purpose`,
-     `## Requirements`, `## ADDED Requirements` (y MODIFIED, REMOVED,
-     RENAMED), `### Requirement:`, `#### Scenario:`, `SHALL`/`MUST` y
-     `**GIVEN**`/`**WHEN**`/`**THEN**`/`**AND**`; traducir los encabezados
-     hace fallar `validate`, `show` o `change list`.
-     Nombra los cambios en español, en kebab-case y sin tildes ni eñes
-     (`registro-solicitudes`), salvo los términos que nombran un componente
-     técnico (`autenticacion-sso`, `exportacion-excel`); las capacidades, en
-     kebab-case y preferiblemente en inglés, como el código.
-     Si una petición tiene varios requisitos, crea un cambio OpenSpec por cada
-     capacidad que pueda especificarse, implementarse y revisarse de forma
-     independiente, con su carpeta en openspec/changes/ y una propuesta,
-     deltas y tareas limitados a un objetivo cohesionado y a un resultado
-     concreto y comprobable; no las conviertas en hitos o bloques de tareas
-     de un único cambio. Agrúpalas solo si no pueden entregarse, revisarse o
-     mantenerse por separado, y documenta la dependencia que lo obliga.
-
-   rules:
-     specs:
-       - Cada escenario en Given/When/Then, verificable de forma automática.
-       - Cada requisito incluye `SHALL` o `MUST` ("El sistema SHALL mostrar…").
-     tasks:
-       - Toda tarea que cambie comportamiento empieza por la prueba del
-         escenario que cubre, y esa prueba debe fallar antes de implementar.
-       - Indica en la tarea qué escenario del delta cubre.
-       - Limita las tareas a la capacidad del cambio; si aparece otra
-         independiente, crea un cambio aparte.
-       - Divide las tareas de un mismo cambio en pasos concretos y
-         secuenciales, con casillas `- [ ] 1.1`; indica las dependencias con otros cambios cuando
-         existan.
-
-   operations:
-     apply:
-       guidance:
-         - Antes de escribir una prueba nueva, lee una prueba existente del
-           mismo tipo; así se cargan las reglas de pruebas del proyecto.
-         - Por cada tarea, escribe primero la prueba del escenario que cubre,
-           con el nombre del escenario en su descripción visible
-           (`@DisplayName`, `it` o `test`, descripción de Pest o
-           `#[TestDox]`).
-         - Ejecútala y comprueba que falla por el motivo esperado; un error
-           de compilación o de configuración no cuenta.
-         - Implementa lo mínimo para que pase y refactoriza con las pruebas
-           en verde.
-         - Si una tarea declara otra verificación que no es una prueba
-           automática, dilo al informar en lugar de darla por probada.
-         - Antes de dar el cambio por aplicado, ejecuta las pruebas del área
-           afectada con el agente test-runner, si existe, y conserva el
-           resultado para la verificación.
-         - Al ejecutar pruebas, filtra al escenario o al área y muestra solo
-           el resumen y los fallos.
-     archive:
-       guidance:
-         - Antes de archivar, aplica la sección "Entrega" de
-           .ai/project/development.md; si tras verificar no se ofrecieron
-           los revisores, ofrécelos ahora.
+   ```bash
+   openspec config set profile custom
+   openspec config set workflows '["propose","explore","apply","update","sync","archive","verify"]'
    ```
 
-   Estas claves son la única fuente del orden de pruebas primero: OpenSpec
-   entrega `rules` al generar cada artefacto y `operations` al ejecutar apply
-   y archive. `verify` no admite guía propia; lo que se hace tras verificar
-   está en la sección "Entrega" de `.ai/project/development.md`. Comprueba en
-   la documentación vigente de OpenSpec que `rules` y `operations` siguen
-   admitiendo estas claves antes de escribirlas. Si el esquema elegido no es
-   `spec-driven`, ajusta los nombres de artefacto a los que declare.
+3. Se ejecutan solo tras aceptar O1 y antes de inicializar o regenerar las
+   skills. Sin CLI instalada todavía, inclúyelos en O1 con la lista del
+   ejemplo y contrástala con `openspec config list` después de instalarla.
 
-6. Revisa todos los archivos generados antes de versionarlos: `openspec/`, las
-   skills de `.claude/skills/openspec-*` y `.agents/skills/` y los marcadores
-   internos que deje (`.agents/skills/.openspec-target`). Comprueba también si ha modificado `AGENTS.md`; si añade
-   bloques, resuelve las duplicidades ajustando el texto de la plantilla, no
-   el bloque gestionado por OpenSpec. Si ha creado un `CLAUDE.md`, indícalo
-   en el informe: el único punto de entrada es `AGENTS.md`.
+## Instalar
+
+Lee [instalar.md](instalar.md) y síguelo entero: comandos, O1,
+inicialización y configuración. Si la conversación se compacta, vuelve a
+leerlo antes de seguir.
 
 ## Registrar la decisión
 
@@ -243,9 +160,12 @@ Cuando quede inicializado, añade a la tabla "Entorno local" de
 `.ai/project/development.md`, si no está, la fila `CLI de OpenSpec` con el
 comando de instalación de la versión registrada
 (`npm install -g @fission-ai/openspec@<versión>`), la versión mínima de
-Node.js y la nota de que las skills están versionadas en
-`.claude/skills/openspec-*` y se actualizan con `openspec update` en el
-proyecto. Así, quien clone el repositorio sabe qué instalar.
+Node.js, los comandos de [Activar verify](#activar-verify) y la nota de que
+las skills están versionadas en `.claude/skills/openspec-*` y se actualizan
+con `openspec update` en el proyecto. Avisa ahí de que hay que activar
+`verify` antes: `openspec update` borra del proyecto las skills que no estén
+en la configuración de quien lo ejecuta. Así, quien clone el repositorio sabe
+qué instalar.
 
 ## Comprobación final
 
@@ -253,10 +173,10 @@ proyecto. Así, quien clone el repositorio sabe qué instalar.
    `openspec --version` responde y que la versión registrada coincide con la
    instalada.
 2. Comprueba que existen las skills `.claude/skills/openspec-*` en el
-   proyecto y que esta ejecución no ha creado skills de OpenSpec en
+   proyecto, incluida `openspec-verify-change`, y que esta ejecución no ha creado skills de OpenSpec en
    `~/.agents/skills/` ni en `~/.claude/skills/`.
-3. Comprueba que `openspec/config.yaml` es YAML válido y conserva `context`,
-   `rules` y `operations` con sus entradas `apply` y `archive`.
+3. Comprueba que `openspec/config.yaml` es YAML válido y conserva
+   `skillsScope: project`, `context`, `rules` y `operations` con sus entradas `apply` y `archive`.
 4. Revisa que la ficha de `AGENTS.md` no contradiga el estado real.
 5. Revisa el diff para detectar archivos generados fuera de lo esperado.
 

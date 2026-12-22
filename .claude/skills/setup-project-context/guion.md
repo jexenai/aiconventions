@@ -36,7 +36,8 @@ Clasifica también los demás `[POR DEFINIR]` de `architecture.md` y
 
 ## Fase 3: preguntar con el guion
 
-Son siempre estas nueve preguntas, en este orden y en estas tres rondas.
+Son siempre estas nueve preguntas, en este orden y en estas tres rondas. En
+Laravel se añade [A1](#preguntas-condicionales) tras la ronda 2.
 
 ### Ronda 1: ficha
 
@@ -77,8 +78,13 @@ Ninguna opción lleva `(Recomendado)`.
 
 | Id  | Cuándo                                                                                                                         | Cabecera | Pregunta                                                                                  | Opciones                                               |
 | --- | ------------------------------------------------------------------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| A1 | Tras la ronda 2: P2 incluye Laravel | Acceso | ¿Qué autenticación usa la aplicación? | La declarada en `context.auth` (por ejemplo, `SSO corporativo (JWT)`) · `Sesión de Laravel` · `Sanctum`, solo si P4 indica API REST · `Dejar pendiente` |
 | C1  | Fase 0: la herramienta deniega el commit inicial o el de la plantilla                                                          | Commit   | La herramienta ha denegado el commit de la fase 0. ¿Lo creo con tu autorización?          | `Crear el commit` · `Seguir sin commit`                |
 | S1  | Fase 6: algún comando de pruebas, lint o análisis queda pendiente porque falta la herramienta, o una parte no tiene `test` (P6) | Pruebas  | Faltan herramientas de pruebas en `<partes>`. ¿Las preparo ahora con `setup-testing`?     | `Sí, ejecutar setup-testing` · `Más tarde`             |
+
+En A1, la descripción de la opción declarada cita `docs/stack.yaml`, y la de
+la que ya esté implementada en el repositorio lo indica. Si `context.auth` no
+existe, omite esa opción.
 
 En la descripción de `Crear el commit`, indica el mensaje, cuántos
 ficheros incluye y el motivo de la denegación si la herramienta lo dio. En la
@@ -96,6 +102,8 @@ preguntes en texto. Para cada pregunta de esa ronda:
   informe como "sin confirmar".
 - En los demás casos, y siempre en P4 cuando el `bridge` esté sin fijar y en
   P9, conserva `[POR DEFINIR]`.
+- En A1, documenta `context.auth` como "sin confirmar"; si no existe,
+  conserva `[POR DEFINIR]`.
 - En C1, sigue sin commit; en S1, no ejecutes `setup-testing` y deja
   pendiente lo que faltaba.
 

@@ -9,8 +9,8 @@ cuando una tarea los necesita.
 
 ## Ampliar cuando haga falta
 
-Completa estas tablas cuando una tarea necesite la información o al ejecutar
-`setup-project-context`. Un campo `[POR DEFINIR]` que no afecte a la tarea
+Estas tablas las inicia `setup-project-context`, que se ejecuta una sola vez, y
+se completan durante el desarrollo, cuando una tarea averigua el dato. Un campo `[POR DEFINIR]` que no afecte a la tarea
 actual puede quedarse pendiente. No describas como existente una capacidad
 propuesta o una arquitectura todavía no creada.
 

@@ -28,10 +28,10 @@ Anexo de [setup-project-context](SKILL.md).
 
 Termina siempre con un informe con estas secciones, en este orden:
 
-1. **Guion:** una tabla con una fila por pregunta, de `P1` a `P9`, más `C1`
-   y `S1`, con las columnas `Pregunta`, `Respuesta` y `Estado` (`Confirmada`,
+1. **Guion:** una tabla con una fila por pregunta, de `P1` a `P9`, más `A1`,
+   `C1` y `S1`, con las columnas `Pregunta`, `Respuesta` y `Estado` (`Confirmada`,
    `Sin confirmar`, `Pendiente` o `No planteada`). No omitas filas.
-2. **Fases:** el modo (primera adopción o repetición) y por qué, y una
+2. **Fases:** el estado (primera adopción o sin terminar) y por qué, y una
    tabla con una fila por fase, de 0 a 6, con `Hecha` u `Omitida` y el
    motivo. Una fase solo puede omitirse por un límite de este
    procedimiento.
@@ -40,7 +40,8 @@ Termina siempre con un informe con estas secciones, en este orden:
    sus diferencias respecto al código. Si el puente observado no coincide con
    el declarado, dilo al principio de la sección y recomienda volver a
    generar `docs/stack.yaml` con la plantilla que corresponde (por ejemplo,
-   `laravel-inertia` en lugar de `laravel-api`) y repetir el setup.
+   `laravel-inertia` en lugar de `laravel-api`), copiar de nuevo la
+   plantilla y ejecutar el setup.
 5. **MCP:** servidores añadidos a `.mcp.json` y aviso de que el usuario debe
    aprobarlos; en ejecuciones desatendidas se cargan sin preguntar. Si un
    servidor declara `init`, indica la herramienta que hay que pedir al
@@ -48,7 +49,8 @@ Termina siempre con un informe con estas secciones, en este orden:
 6. **Stacks:** la tabla que devuelve el script de
    [Retirar los stacks no usados](retirar-stacks.md), con una fila por
    componente. No omitas filas.
-7. **Pendientes:** marcadores restantes con su motivo concreto. Si algún
+7. **Pendientes:** marcadores restantes con su motivo concreto. Indica que
+   se completan durante el desarrollo y que el setup no se repite. Si algún
    comando de pruebas, lint o análisis sigue pendiente porque falta la
    herramienta, indica la respuesta a S1. Incluye las filas omitidas del
    bloque de `test-runner` y su motivo.

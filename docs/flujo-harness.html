@@ -1038,8 +1038,9 @@
         </div>
         <div>
           <dt>Subagente de pruebas</dt>
-          <dd>El agente <code>test-runner</code>, en el que el agente principal delega las
-          comprobaciones del área o de la suite. Usa los comandos que el proyecto tiene
+          <dd>El agente <code>test-runner</code>, en el que el agente principal delega la
+          suite o varias comprobaciones a la vez; las acotadas y de salida corta las
+          ejecuta él mismo. Usa los comandos que el proyecto tiene
           registrados, cada uno en la carpeta de su parte, y devuelve solo el resultado
           y los fallos, para que la salida completa no llene la ventana. Tampoco
           modifica código.</dd>
@@ -1308,6 +1309,13 @@
               <strong>API REST + SPA</strong>, que fija el stack. Lo que nadie
               confirma queda en <code>[POR DEFINIR]</code> en lugar de inventarse.
             </p>
+            <p>
+              El setup se ejecuta <strong>una sola vez</strong>. Si se vuelve a invocar
+              cuando ya terminó, no pregunta ni cambia nada: solo dice qué sigue
+              pendiente. A partir de ahí, el agente principal completa los
+              <code>[POR DEFINIR]</code> durante el desarrollo, cuando una tarea
+              demuestra el dato, como pide <code>AGENTS.md</code>.
+            </p>
           </div>
         </li>
 
@@ -1328,8 +1336,10 @@
               describe el comportamiento del producto, no el de una carpeta.
             </p>
             <p>
-              Al inicializarlo escribe en <code>openspec/config.yaml</code> la política
-              de pruebas primero. Es lo que, más adelante, hará que cada tarea empiece
+              Al inicializarlo copia en <code>openspec/config.yaml</code> la política
+              de pruebas primero y activa <code>verify</code>, que OpenSpec no trae
+              por defecto; esa opción es de cada equipo, así que queda anotada en
+              <code>development.md</code> para los demás. La política es lo que, más adelante, hará que cada tarea empiece
               por la prueba de su escenario sin que nadie tenga que recordarlo.
             </p>
             <div class="terminal"><span class="c"># openspec/config.yaml (extracto)</span>
@@ -1360,7 +1370,9 @@
             </p>
             <p>
               Después retira de <code>.claude/</code> lo de los stacks que el proyecto
-              no usa. Con dos tecnologías se conservan las dos: la retirada no mira
+              no usa, y de <code>development.md</code>, las secciones que no aplican:
+              la de diseño si no hay catálogo y la de especificaciones si no hay
+              OpenSpec. Aquí se quedan las dos. Con dos tecnologías se conservan las dos: la retirada no mira
               carpetas, sino respuestas del guion. Como es la primera adopción, retira
               también lo que aún no está en Git: es la copia de la plantilla, sin
               modificar.
@@ -1679,7 +1691,7 @@ prueba       Vistas   yarn vitest run {prueba} --reporter=dot             fronte
               El agente principal abre una propuesta con los comandos que OpenSpec instaló. Un
               solo cambio cubre las dos partes: el comportamiento es del producto.
             </p>
-            <div class="terminal"><span class="s">/opsx:propose</span> alta de clientes con nombre y email, solo gestores
+            <div class="terminal"><span class="s">/openspec-propose</span> alta de clientes con nombre y email, solo gestores
 
 <span class="c">crea</span>  openspec/changes/alta-cliente/
         ├─ proposal.md   <span class="c">qué se quiere y por qué</span>
@@ -1801,7 +1813,7 @@ Un gestor puede dar de alta un cliente con nombre y email.
       </div>
 
       <p>
-        Con <code>/opsx:apply alta-cliente</code> empieza la implementación. Antes de
+        Con <code>/openspec-apply-change alta-cliente</code> empieza la implementación. Antes de
         ver el código conviene entender una pieza que actúa en segundo plano todo el
         tiempo: las reglas de <code>.claude/rules/</code>. En un monorepo es la que
         hace que el agente principal se comporte como un programador de Java en
@@ -1832,7 +1844,7 @@ Un gestor puede dar de alta un cliente con nombre y email.
       </div>
 
       <p>
-        Cada regla es una hoja corta, de uno o dos kilobytes, con la cabecera que
+        Cada regla es una hoja corta, de entre medio y cinco kilobytes, con la cabecera que
         dice cuándo entra. Por ejemplo, la de DTO y mapeo de Java, que solo entra en
         las carpetas donde se mapea:
       </p>
@@ -1961,11 +1973,11 @@ paths:
       <div class="nota idea">
         <span class="nota-rotulo">Por qué no cargarlo todo siempre</span>
         <p>
-          Las reglas de Java, React y comunes de este proyecto suman unos 9.000
+          Las reglas de Java, React y comunes de este proyecto suman unos 12.000
           tokens. Sin <code>paths:</code>, estarían en todas las sesiones, también
           en una que solo toca la SPA o que solo pregunta por la arquitectura. Con
-          <code>paths:</code>, escribir el controlador carga unos 4.300; si además se
-          tocan pruebas, unos 5.300; el formulario React, unos 2.600; y una sesión
+          <code>paths:</code>, escribir el controlador carga unos 6.200; si además se
+          tocan pruebas, unos 7.600; el formulario React, unos 3.800; y una sesión
           que no toca código, cero.
         </p>
       </div>
@@ -2093,6 +2105,13 @@ paths:
               puede emparejar escenario y prueba con una búsqueda. Hereda de la clase
               base de las pruebas de API del proyecto, que arranca Spring con un Oracle
               de Testcontainers y aporta el usuario de prueba.
+            </p>
+            <p>
+              Esa clase base es una convención de este proyecto, registrada en
+              <code>development.md</code>, y por eso prevalece. Sin ella, la regla
+              <code>java/pruebas</code> pide en <code>integration/controllers</code> un
+              <code>@WebMvcTest</code> con los casos de uso simulados y deja el flujo
+              completo, con <code>@SpringBootTest</code>, para <code>e2e/</code>.
             </p>
             <figure class="codigo">
               <figcaption><code>backend/src/test/java/…/integration/controllers/AltaClienteTest.java</code><span class="etiqueta et-prueba">Prueba</span></figcaption>
@@ -2290,26 +2309,26 @@ public class CrearCliente {
           <span class="c-cambio">Del cambio de OpenSpec</span>
         </div>
         <div class="v-filas">
-          <div class="v-fila c-siempre"><span class="v-et"><code>AGENTS.md</code> — ficha y reglas generales</span><span class="v-barra"><span style="--w:33%"></span></span><span class="v-tok">≈1.050</span></div>
-          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code> — comandos por parte, API, convenciones</span><span class="v-barra"><span style="--w:78%"></span></span><span class="v-tok">≈2.450</span></div>
-          <div class="v-fila c-cambio"><span class="v-et">Propuesta, escenarios, tareas y guía de apply de <code>alta-cliente</code></span><span class="v-barra"><span style="--w:56%"></span></span><span class="v-tok">≈1.750</span></div>
-          <div class="v-fila c-demanda"><span class="v-et">Contrato: la parte que se cambia de <code>openapi.yml</code></span><span class="v-barra"><span style="--w:32%"></span></span><span class="v-tok">≈1.000</span></div>
-          <div class="v-fila c-ruta"><span class="v-et"><code>comun/</code> estilo, organización y seguridad — al abrir el controlador</span><span class="v-barra"><span style="--w:49%"></span></span><span class="v-tok">≈1.550</span></div>
-          <div class="v-fila c-ruta"><span class="v-et"><code>java/</code> patrones, datos, estilo, seguridad y oracle</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈3.150</span></div>
-          <div class="v-fila c-ruta"><span class="v-et"><code>comun/</code> y <code>java/</code> pruebas — al abrir una prueba</span><span class="v-barra"><span style="--w:30%"></span></span><span class="v-tok">≈950</span></div>
-          <div class="v-fila c-demanda"><span class="v-et">Skills <code>contract-first</code> y <code>api-design</code> — las pidieron <code>development.md</code> y la regla</span><span class="v-barra"><span style="--w:91%"></span></span><span class="v-tok">≈2.850</span></div>
-          <div class="v-fila c-demanda"><span class="v-et">Skills <code>openapi-mapstruct</code>, <code>jpa-patterns</code> y <code>springboot-tdd</code> — si el modelo las invoca</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">0–5.950</span></div>
+          <div class="v-fila c-siempre"><span class="v-et"><code>AGENTS.md</code> — ficha y reglas generales</span><span class="v-barra"><span style="--w:41%"></span></span><span class="v-tok">≈1.900</span></div>
+          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code> — comandos por parte, API, convenciones</span><span class="v-barra"><span style="--w:77%"></span></span><span class="v-tok">≈3.600</span></div>
+          <div class="v-fila c-cambio"><span class="v-et">Propuesta, escenarios, tareas y guía de apply de <code>alta-cliente</code></span><span class="v-barra"><span style="--w:38%"></span></span><span class="v-tok">≈1.750</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Contrato: la parte que se cambia de <code>openapi.yml</code></span><span class="v-barra"><span style="--w:22%"></span></span><span class="v-tok">≈1.000</span></div>
+          <div class="v-fila c-ruta"><span class="v-et"><code>comun/</code> estilo, organización y seguridad — al abrir el controlador</span><span class="v-barra"><span style="--w:45%"></span></span><span class="v-tok">≈2.100</span></div>
+          <div class="v-fila c-ruta"><span class="v-et"><code>java/</code> patrones, datos, estilo, seguridad y oracle</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈4.650</span></div>
+          <div class="v-fila c-ruta"><span class="v-et"><code>comun/</code> y <code>java/</code> pruebas — al abrir una prueba</span><span class="v-barra"><span style="--w:30%"></span></span><span class="v-tok">≈1.400</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Skills <code>contract-first</code> y <code>api-design</code> — las pidieron <code>development.md</code> y la regla</span><span class="v-barra"><span style="--w:84%"></span></span><span class="v-tok">≈3.900</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Skills <code>openapi-mapstruct</code>, <code>jpa-patterns</code> y <code>springboot-tdd</code> — si el modelo las invoca</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">0–7.200</span></div>
           <div class="v-fila fuera"><span class="v-et">Reglas <code>react/</code></span><span class="v-barra"></span><span class="v-tok">0</span></div>
           <div class="v-fila fuera"><span class="v-et">Reglas y skills de PHP</span><span class="v-barra"></span><span class="v-tok">retiradas</span></div>
           <div class="v-fila fuera"><span class="v-et"><code>architecture.md</code> y otras especificaciones</span><span class="v-barra"></span><span class="v-tok">0</span></div>
         </div>
         <p class="v-total">
-          Instrucciones y guías: <strong>≈ 14.750 tokens</strong>, y hasta ≈ 20.700 si
+          Instrucciones y guías: <strong>≈ 20.300 tokens</strong>, y hasta ≈ 27.500 si
           el modelo invoca las tres skills por tipo de fichero. Es más que en un
           backend sin contrato: el precio de que los DTO, el mapeo y el formato de la
           API no se improvisen. El resto de la ventana lo ocupan la conversación, el
           código y las salidas de las pruebas; por eso el agente principal filtra cada
-          ejecución a la prueba del escenario y delega las del área o la suite en el
+          ejecución a la prueba del escenario y delega la suite o varios alcances en el
           subagente de pruebas, que solo devuelve el resumen y los fallos.
         </p>
       </div>
@@ -2535,8 +2554,8 @@ public class CrearCliente {
             <div class="paso-meta"><span class="actor a-agente">Agente principal</span><span class="actor a-pruebas">Subagente de pruebas</span></div>
             <h3>Cerrar el apply con las pruebas de las dos partes</h3>
             <p>
-              Última tarea del plan. El agente principal no las lanza él mismo: delega
-              en <code>test-runner</code> con un alcance, y el subagente ejecuta las
+              Última tarea del plan. Son varios alcances de las dos partes, así que el
+              agente principal no los lanza él mismo: los delega de una vez en <code>test-runner</code> con un alcance, y el subagente ejecuta las
               filas de su bloque, cada una en su directorio y en secuencia, nunca en
               paralelo. A la ventana principal solo vuelve el informe. El resultado se
               guarda para la verificación y para los subagentes revisores, que así no
@@ -2569,32 +2588,34 @@ Vistas  · integration  <span class="g">OK (61 pruebas)</span></div>
           <span class="c-cambio">Del cambio de OpenSpec</span>
         </div>
         <div class="v-filas">
-          <div class="v-fila c-siempre"><span class="v-et"><code>AGENTS.md</code></span><span class="v-barra"><span style="--w:33%"></span></span><span class="v-tok">≈1.050</span></div>
-          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code></span><span class="v-barra"><span style="--w:78%"></span></span><span class="v-tok">≈2.450</span></div>
-          <div class="v-fila c-cambio"><span class="v-et">Artefactos de <code>alta-cliente</code>, guía de apply y contrato</span><span class="v-barra"><span style="--w:87%"></span></span><span class="v-tok">≈2.750</span></div>
-          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>comun/</code> — de la parte Java</span><span class="v-barra"><span style="--w:57%"></span></span><span class="v-tok">≈1.800</span></div>
-          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>java/</code> — siguen dentro</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈3.850</span></div>
-          <div class="v-fila c-demanda"><span class="v-et">Skills <code>contract-first</code> y <code>api-design</code> — siguen dentro</span><span class="v-barra"><span style="--w:90%"></span></span><span class="v-tok">≈2.850</span></div>
-          <div class="v-fila c-ruta"><span class="v-et"><code>react/</code> estilo, patrones y seguridad — al abrir el formulario<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:58%"></span></span><span class="v-tok">≈1.800</span></div>
-          <div class="v-fila c-ruta"><span class="v-et"><code>react/pruebas</code> — al abrir una prueba<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:17%"></span></span><span class="v-tok">≈550</span></div>
-          <div class="v-fila c-demanda"><span class="v-et">Skill <code>frontend-a11y</code> — la pidió la regla<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:16%"></span></span><span class="v-tok">≈500</span></div>
-          <div class="v-fila c-demanda"><span class="v-et">Resultados del catálogo MCP — solo 4 componentes<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:25%"></span></span><span class="v-tok">≈800</span></div>
+          <div class="v-fila c-siempre"><span class="v-et"><code>AGENTS.md</code></span><span class="v-barra"><span style="--w:33%"></span></span><span class="v-tok">≈1.900</span></div>
+          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code></span><span class="v-barra"><span style="--w:63%"></span></span><span class="v-tok">≈3.600</span></div>
+          <div class="v-fila c-cambio"><span class="v-et">Artefactos de <code>alta-cliente</code>, guía de apply y contrato</span><span class="v-barra"><span style="--w:48%"></span></span><span class="v-tok">≈2.750</span></div>
+          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>comun/</code> — de la parte Java</span><span class="v-barra"><span style="--w:42%"></span></span><span class="v-tok">≈2.400</span></div>
+          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>java/</code> — siguen dentro</span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈5.750</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Skills <code>contract-first</code> y <code>api-design</code> — siguen dentro</span><span class="v-barra"><span style="--w:68%"></span></span><span class="v-tok">≈3.900</span></div>
+          <div class="v-fila c-ruta"><span class="v-et"><code>react/</code> estilo, patrones y seguridad — al abrir el formulario<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:46%"></span></span><span class="v-tok">≈2.650</span></div>
+          <div class="v-fila c-ruta"><span class="v-et"><code>react/pruebas</code> — al abrir una prueba<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:13%"></span></span><span class="v-tok">≈750</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Skill <code>frontend-a11y</code> — la pidió la regla<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:10%"></span></span><span class="v-tok">≈600</span></div>
+          <div class="v-fila c-demanda"><span class="v-et">Resultados del catálogo MCP — solo 4 componentes<span class="nueva">nueva</span></span><span class="v-barra"><span style="--w:14%"></span></span><span class="v-tok">≈800</span></div>
           <div class="v-fila fuera"><span class="v-et">Catálogo completo de componentes</span><span class="v-barra"></span><span class="v-tok">0</span></div>
         </div>
         <p class="v-total">
-          Instrucciones y guías: <strong>≈ 18.400 tokens</strong>, sin contar las skills
+          Instrucciones y guías: <strong>≈ 25.100 tokens</strong>, sin contar las skills
           por tipo de fichero que el modelo haya invocado. Si el frontend se hubiera
           hecho en una sesión nueva, las reglas de Java y las dos skills de la API no
-          estarían: ≈ 11.000. En un monorepo es la razón principal para hacer cada parte
+          estarían: ≈ 14.500. En un monorepo es la razón principal para hacer cada parte
           en su sesión: el contrato y los escenarios ya están escritos, así que la
           sesión nueva no pierde nada.
         </p>
       </div>
 
       <p>
-        Las cifras son estimaciones a unos 3,5 caracteres por token a partir del
-        tamaño real de los ficheros de la plantilla. Sirven para comparar, no como
-        medida exacta.
+        Las cifras de los ficheros de la plantilla se midieron con
+        <code>/context</code> en diciembre de 2026 y salen a unos 2,4 caracteres por
+        token. Los documentos aún no tienen los datos del proyecto, así que en uno
+        real pesan algo más. Las del cambio, el contrato, el código y el catálogo son
+        estimaciones del ejemplo: sirven para comparar, no como medida exacta.
       </p>
     </section>
 
@@ -2626,7 +2647,7 @@ Vistas  · integration  <span class="g">OK (61 pruebas)</span></div>
               requisitos cubiertos y escenarios con prueba, en las dos partes. Solo
               informa; no corrige nada ni impide archivar.
             </p>
-            <div class="terminal"><span class="s">/opsx:verify</span> alta-cliente
+            <div class="terminal"><span class="s">/openspec-verify-change</span> alta-cliente
 
 <span class="g">✓</span> 6/6 tareas completas
 <span class="g">✓</span> 4/4 escenarios con prueba asociada  <span class="c">3 en backend/, 1 en frontend/</span>
@@ -2720,8 +2741,8 @@ Vistas  · integration  <span class="g">OK (61 pruebas)</span></div>
                 <ul>
                   <li>Lee la propuesta, las tareas y los <strong>escenarios</strong> de <code>specs/</code></li>
                   <li>Usa <code>comun/</code> y <code>java/</code> como lista de comprobación</li>
-                  <li>Lee <code>api-design</code> y <code>openapi-mapstruct</code> porque hay operación y mapper</li>
-                  <li>Puede compilar con <code>mvn -f backend/pom.xml compile</code>; las pruebas, no</li>
+                  <li>Lee <code>api-design</code> y <code>jpa-patterns</code> porque hay controlador y entidad</li>
+                  <li>Cita las pruebas y la compilación recibidas, sin repetirlas; el análisis estático lo ejecutaría él si tuviera comando</li>
                 </ul>
                 <span class="veredicto vd-bloq">Bloqueado · 1 alto</span>
               </div>
@@ -2729,9 +2750,9 @@ Vistas  · integration  <span class="g">OK (61 pruebas)</span></div>
                 <span class="actor a-revisor">Subagente react-reviewer</span>
                 <ul>
                   <li>Lee los mismos artefactos del cambio</li>
-                  <li>Usa <code>comun/</code> y <code>react/</code></li>
+                  <li>Usa <code>react/</code> y las reglas de estilo y pruebas de <code>comun/</code></li>
                   <li>Lee <code>frontend-a11y</code> porque hay un formulario</li>
-                  <li>Puede ejecutar <code>npm --prefix frontend run lint</code></li>
+                  <li>Ejecuta <code>npm --prefix frontend run lint</code>, que no venía en el resultado</li>
                 </ul>
                 <span class="veredicto vd-aviso">Con avisos · 1 medio</span>
               </div>
@@ -2762,14 +2783,14 @@ Problema: la tabla no tiene índice único en email; el validador
 consulta antes de guardar y no cubre la concurrencia.
 Corrección: índice único y traducir la violación a 400 en el manejador.
 
-Comprobaciones: mvn -f backend/pom.xml compile OK · pruebas recibidas
-(214 pasan), no repetidas.
+Comprobaciones: compilación OK y 214 pruebas en verde, recibidas de
+test-runner y no repetidas · análisis estático no ejecutado: sin comando.
 Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
             </figure>
             <p>
               El hallazgo alto es justo el que buscan los subagentes revisores:
               <strong>una prueba que existe pero no comprueba todo lo que promete su
-              escenario</strong>. <code>/opsx:verify</code> no lo vio, porque para él el
+              escenario</strong>. <code>/openspec-verify-change</code> no lo vio, porque para él el
               escenario ya tenía prueba.
             </p>
             <p>
@@ -2813,18 +2834,18 @@ Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
           <span class="c-cambio">El cambio a revisar</span>
         </div>
         <div class="v-filas">
-          <div class="v-fila c-siempre"><span class="v-et">Instrucciones de <code>java-reviewer</code></span><span class="v-barra"><span style="--w:24%"></span></span><span class="v-tok">≈1.300</span></div>
-          <div class="v-fila c-siempre"><span class="v-et">Estado de Git — instantánea al lanzarlo</span><span class="v-barra"><span style="--w:6%"></span></span><span class="v-tok">≈300</span></div>
-          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>comun/</code> y <code>java/</code></span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈5.650</span></div>
-          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code>, <code>api-design</code> y <code>openapi-mapstruct</code></span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈7.450</span></div>
-          <div class="v-fila c-cambio"><span class="v-et">Propuesta, escenarios, tareas y contrato</span><span class="v-barra"><span style="--w:46%"></span></span><span class="v-tok">≈2.500</span></div>
-          <div class="v-fila c-cambio"><span class="v-et">Diff y ficheros Java de <code>backend/</code></span><span class="v-barra"><span style="--w:74%"></span></span><span class="v-tok">≈4.000</span></div>
+          <div class="v-fila c-siempre"><span class="v-et">Instrucciones de <code>java-reviewer</code></span><span class="v-barra"><span style="--w:21%"></span></span><span class="v-tok">≈1.800</span></div>
+          <div class="v-fila c-siempre"><span class="v-et">Estado de Git — instantánea al lanzarlo</span><span class="v-barra"><span style="--w:3%"></span></span><span class="v-tok">≈300</span></div>
+          <div class="v-fila c-ruta"><span class="v-et">Reglas <code>comun/</code> y <code>java/</code></span><span class="v-barra"><span style="--w:99%"></span></span><span class="v-tok">≈8.550</span></div>
+          <div class="v-fila c-demanda"><span class="v-et"><code>development.md</code>, <code>api-design</code> y <code>jpa-patterns</code></span><span class="v-barra"><span style="--w:100%"></span></span><span class="v-tok">≈8.600</span></div>
+          <div class="v-fila c-cambio"><span class="v-et">Propuesta, escenarios, tareas y contrato</span><span class="v-barra"><span style="--w:29%"></span></span><span class="v-tok">≈2.500</span></div>
+          <div class="v-fila c-cambio"><span class="v-et">Diff y ficheros Java de <code>backend/</code></span><span class="v-barra"><span style="--w:47%"></span></span><span class="v-tok">≈4.000</span></div>
           <div class="v-fila fuera"><span class="v-et"><code>AGENTS.md</code> — lo evita <code>omitClaudeMd</code></span><span class="v-barra"></span><span class="v-tok">0</span></div>
           <div class="v-fila fuera"><span class="v-et">La conversación del agente principal</span><span class="v-barra"></span><span class="v-tok">0</span></div>
           <div class="v-fila fuera"><span class="v-et">Reglas de React y código de <code>frontend/</code></span><span class="v-barra"></span><span class="v-tok">0</span></div>
         </div>
         <p class="v-total">
-          Unos <strong>21.000 tokens</strong>, casi todos sobre lo que revisa. Los
+          Unos <strong>26.000 tokens</strong>, casi todos sobre lo que revisa. Los
           revisores declaran <code>omitClaudeMd</code>: no cargan <code>AGENTS.md</code>
           y llevan en su prompt las reglas generales que necesitan. El revisor de
           Java no ve nada de la SPA: en un monorepo, separar revisores por tecnología
@@ -2848,7 +2869,7 @@ Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
               histórico. Lo que era comportamiento propuesto queda consolidado como
               comportamiento vigente.
             </p>
-            <div class="terminal"><span class="s">/opsx:archive</span> alta-cliente
+            <div class="terminal"><span class="s">/openspec-archive-change</span> alta-cliente
 
 <span class="c">mueve</span>  openspec/changes/alta-cliente/
   <span class="c">→</span>    openspec/changes/archive/alta-cliente/</div>
@@ -2859,7 +2880,8 @@ Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
               usuario lo acepte de forma explícita. Los detalles temporales del cambio
               se quedan en el histórico; no se copian a <code>.ai/project/</code>, que
               documenta lo estable. Lo estable que deja el cambio sí se añade, como
-              pide <code>AGENTS.md</code>: aquí, el término <em>cliente</em> y la
+              pide <code>AGENTS.md</code>, y se rellena lo que el cambio haya resuelto de los
+              <code>[POR DEFINIR]</code>: aquí, el término <em>cliente</em> y la
               regla de que solo los gestores dan de alta, en <code>architecture.md</code>.
             </p>
           </div>
@@ -2885,8 +2907,10 @@ Veredicto: <span class="r">Bloqueado</span> (1 ALTO)</div>
 
       <p>
         La skill <code>commit</code> es un buen retrato de cómo funciona cualquier
-        procedimiento de la plantilla, así que merece verse entera. Solo se invoca
-        cuando el usuario lo pide de forma explícita: pedir un commit no autoriza a
+        procedimiento de la plantilla, así que merece verse entera. Se activa
+        cuando el usuario menciona «commit» y su mensaje indica que quiere crear uno,
+        aunque no lo pida de forma explícita; si hay duda, pregunta, y si solo se
+        habla de commits, no hace nada. Esa autorización vale para un commit, no para
         hacer push, publicar ni desplegar.
       </p>
 
@@ -3182,9 +3206,9 @@ git diff --cached --check   <span class="c">errores de espacios en blanco</span>
           <code>docs/stack.yaml</code> del proyecto a <code>backend/</code>. Y el hook
           de los revisores reconoce <code>mvn -f backend/pom.xml</code> y
           <code>npm --prefix frontend</code>, pero no el wrapper
-          <code>backend/mvnw</code> ni <code>yarn</code>: sin Maven instalado, el
-          revisor de Java anota la compilación como no ejecutada, y por eso recibe
-          antes el resultado de <code>test-runner</code>.
+          <code>backend/mvnw</code> ni <code>yarn</code>: si no recibe el
+          resultado de <code>test-runner</code> y no hay Maven instalado, el revisor de
+          Java anota la compilación como no ejecutada.
         </p>
         <p>
           Que las reglas y las skills por tipo de fichero actúan ya sobre el primer

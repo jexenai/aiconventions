@@ -50,13 +50,12 @@ Lee solo el documento de la tarea:
 Filas de la ficha que cambian la forma de trabajar:
 
 - `Especificaciones`: con `[POR DEFINIR]`, antes de una tarea no trivial
-  pregunta si se usará OpenSpec y sigue
-  [setup-openspec](.claude/skills/setup-openspec/SKILL.md); hasta resolverlo, no
-  trabajes con especificaciones. No preguntes antes de `setup-project-context`
-  ni de `setup-openspec`: ya lo incluyen. Con `OpenSpec <versión>`, sigue el
-  workflow que instaló; si `openspec --version` no responde o faltan las
-  skills `.claude/skills/openspec-*`, sigue antes
-  [setup-openspec](.claude/skills/setup-openspec/SKILL.md). Con `No se usa`, no lo propongas salvo que se pida.
+  (salvo los setups, que ya lo incluyen) pregunta si se usará OpenSpec; hasta
+  decidirlo, no trabajes con especificaciones. Con `OpenSpec <versión>`, sigue
+  su workflow. Para instalarlo, o si `openspec --version` no responde o faltan
+  las skills `openspec-*`, sigue
+  [setup-openspec](.claude/skills/setup-openspec/SKILL.md). Con `No se usa`, no
+  lo propongas salvo que se pida.
 - `Capa de vistas`: crea y modifica vistas solo con la tecnología declarada,
   aunque no sea la del framework. `No aplica`: no hay interfaz propia.
 - `Sistema de diseño`: si tiene valor, el catálogo lo sirve ese servidor MCP
@@ -73,6 +72,15 @@ contexto solo ante una dependencia, un riesgo o una contradicción relevante.
   resultado.
 - Si existe un cambio de OpenSpec inequívocamente relacionado, sigue su
   workflow instalado y consulta únicamente sus artefactos necesarios.
+- El setup se ejecuta una sola vez; después, el contexto se completa durante
+  el desarrollo. Cuando una tarea demuestre el valor de un `[POR DEFINIR]` de
+  la ficha, `architecture.md` o `development.md`, o que un dato registrado ya
+  no es cierto, actualízalo en esa misma tarea y dilo al terminar. No busques
+  datos ajenos a la tarea ni los supongas; lo que sea decisión del equipo,
+  pregúntalo cuando la tarea dependa de ello.
+- Si lo averiguado cambia los comandos, regenera los de `test-runner` como
+  indica `development.md`. Si confirma un stack que quedó pendiente, propón
+  aplicar [retirar-stacks](.claude/skills/setup-project-context/retirar-stacks.md).
 - Si al terminar un cambio queda algo estable que el contexto no recoge (un
   término, una capacidad, una decisión o una regla de seguridad), añádelo a
   `architecture.md` o `development.md`. Registra solo lo implementado.

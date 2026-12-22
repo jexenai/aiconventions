@@ -1,37 +1,55 @@
 ---
 name: setup-project-context
-description: Analiza un repositorio y completa con evidencia la documentación estable y los campos pendientes de contexto. Úsalo al adoptar la plantilla o actualizar su contexto estructural.
+description: Analiza un repositorio y completa con evidencia la documentación estable y los campos pendientes de contexto. Úsalo una sola vez, al adoptar la plantilla.
 disable-model-invocation: true
 ---
 
 # Preparar el contexto del proyecto
 
-Utiliza este procedimiento cuando se incorpore la plantilla a un repositorio,
-se solicite completar los campos `[POR DEFINIR]` o sea necesario actualizar la
-ficha de `AGENTS.md` y la documentación estable de `.ai/project/` tras cambios
-estructurales importantes.
+Utiliza este procedimiento una sola vez, al incorporar la plantilla a un
+repositorio. Lo que quede `[POR DEFINIR]` y los cambios posteriores se
+completan durante el desarrollo, como indica "Forma de trabajo" de
+`AGENTS.md`, no repitiendo el setup.
 
 El resultado debe describir el proyecto real con evidencia suficiente, sin
 convertir convenciones habituales ni preferencias del agente en decisiones del
 equipo.
 
-El flujo es fijo: recorre las fases en orden, sin saltarte ninguna, y plantea
-siempre las mismas preguntas del [guion](guion.md) de la misma manera, se
-ejecute por primera vez o se repita.
+El flujo es fijo: comprueba primero el estado del setup y, si procede
+ejecutarlo, recorre las fases en orden, sin saltarte ninguna, y plantea
+siempre las mismas preguntas del [guion](guion.md) de la misma manera.
 
-## Modo: primera adopción o repetición
+## Estado del setup
 
-El flujo y las preguntas son los mismos en los dos modos; solo cambia cuánto
-hay que proteger de lo que ya existe. El modo se decide en la fase 1 con el
-estado de la plantilla, no con el del proyecto:
+Decídelo antes de la fase 0, solo leyendo la ficha de `AGENTS.md`, el bloque
+de comandos de `.claude/agents/test-runner.md` y `permissions.allow` de
+`.claude/settings.json`. La regla `Bash(git init)` viene en la plantilla y se
+retira al final de la fase 4, así que su ausencia indica que el setup terminó.
 
-| Modo | Cuándo | Efecto |
-| ---- | ------ | ------ |
-| Primera adopción | Todas las filas de la ficha de `AGENTS.md` valen `[POR DEFINIR]` y el bloque de `.claude/agents/test-runner.md` dice «Sin generar.»: el setup nunca se ha ejecutado | La plantilla es una copia sin modificar. La retirada de stacks se ejecuta con `--primera-adopcion` y retira lo que no esté en Git aunque no haya commit de referencia |
-| Repetición | En cualquier otro caso, también si se rellenó la ficha a mano | La plantilla puede tener cambios del equipo. La retirada de stacks solo borra lo versionado y sin cambios locales |
+| Estado | Cuándo | Qué hacer |
+| ------ | ------ | --------- |
+| Ya ejecutado | `allow` no contiene `Bash(git init)` y alguna fila de la ficha tiene valor | No ejecutes el setup: aplica [Si ya se ejecutó](#si-ya-se-ejecutó) |
+| Primera adopción | Todas las filas de la ficha valen `[POR DEFINIR]` y el bloque de `test-runner` dice «Sin generar.» | Ejecútalo. La plantilla es una copia sin modificar: la retirada de stacks usa `--primera-adopcion` y retira lo que no esté en Git aunque no haya commit de referencia |
+| Sin terminar | En cualquier otro caso: el setup se interrumpió o se rellenó la ficha a mano | Ejecútalo entero. La plantilla puede tener cambios del equipo: la retirada de stacks solo borra lo versionado y sin cambios locales |
 
-Ante la duda, aplica la repetición: es el modo que no borra nada que no pueda
-recuperarse. Indica el modo en el informe.
+Indica el estado en el informe.
+
+### Si ya se ejecutó
+
+No recorras ninguna fase, no hagas preguntas, no edites nada y no crees
+commits. Responde brevemente:
+
+1. El setup ya se ejecutó y no se repite.
+2. Qué sigue `[POR DEFINIR]` en la ficha, `architecture.md` y
+   `development.md`. Se completa durante el desarrollo, cuando una tarea lo
+   averigua.
+3. Si procede, la skill que resuelve cada pendiente concreto:
+   `/setup-testing` (herramientas de pruebas), `/setup-openspec`
+   (especificaciones) o `/regenerar-test-runner` (comandos de
+   `test-runner`).
+4. Para empezar de cero, por ejemplo con otra plantilla de stack, hay que
+   copiar de nuevo la plantilla: con la ficha y los permisos originales, el
+   setup vuelve a ejecutarse.
 
 ## Fases
 
@@ -46,7 +64,7 @@ conserva este fichero, no los anexos.
 | 0 | Asegura el repositorio Git y un commit de referencia que incluya la plantilla | [fase-0-git.md](fase-0-git.md) |
 | 1 | Recopila evidencia, solo lectura; incluida la versión de Claude Code | [fase-1-evidencia.md](fase-1-evidencia.md) y [stack-declarado.md](stack-declarado.md) |
 | 2 | Prepara las propuestas de cada pregunta y clasifica los demás `[POR DEFINIR]` | [guion.md](guion.md) y [stack-declarado.md](stack-declarado.md) |
-| 3 | Plantea las nueve preguntas en tres rondas | [guion.md](guion.md) |
+| 3 | Plantea las nueve preguntas en tres rondas y, con Laravel, A1 | [guion.md](guion.md) |
 | 4 | Actualiza los documentos, `.mcp.json` y el formateador; retira los stacks no usados; genera los comandos de `test-runner`; retira los permisos del commit inicial | [fase-4-documentos.md](fase-4-documentos.md), [retirar-stacks.md](retirar-stacks.md) y [regenerar-test-runner](../regenerar-test-runner/SKILL.md) |
 | 5 | Registra la decisión sobre OpenSpec | [fase-5-openspec.md](fase-5-openspec.md) |
 | 6 | Comprobación final, pregunta S1 si procede e informe | [fase-6-informe.md](fase-6-informe.md) |
@@ -91,7 +109,7 @@ lo pasas. No repitas a mano lo que hace un script; si un script termina con
 - No edites `docs/stack.yaml`: lo genera el plugin a partir de la plantilla de
   stack elegida.
 - No hagas preguntas fuera del guion, que incluye las
-  [preguntas condicionales](guion.md#preguntas-condicionales) C1 y S1. Lo que
+  [preguntas condicionales](guion.md#preguntas-condicionales) A1, C1 y S1. Lo que
   no cubra el guion se resuelve con evidencia o queda pendiente en el informe.
 - No hagas commits, salvo el commit inicial o el de la plantilla de la
   [fase 0](fase-0-git.md).

@@ -56,8 +56,16 @@ Los agentes no lo leen durante su trabajo.
   `AskUserQuestion`, hooks, reglas por ruta y subagentes), y mantener dos
   copias enlazadas no aportaba nada. `.claude/skills/README.md` es el
   catálogo que enlaza `AGENTS.md`.
-- Los comandos `/opsx:*` no se versionan en la plantilla: los genera
-  OpenSpec al instalarlo y así corresponden a su versión. La única skill
+- Las skills `openspec-*` no se versionan en la plantilla: las genera
+  OpenSpec al instalarlo y así corresponden a su versión. Desde la 2.0
+  sustituyen a los comandos `/opsx:*`. `setup-openspec` activa `verify`, que
+  no está en el perfil por defecto. OpenSpec guarda esa elección en la
+  configuración de cada usuario y `openspec update` borra del proyecto las
+  skills que no estén en ella; por eso `development.md` tiene una
+  alternativa para cuando falte.
+- La configuración que se escribe en `openspec/config.yaml` es un fichero de
+  la skill (`setup-openspec/config.yaml`) que se copia, no un bloque de su
+  texto: no ocupa contexto ni depende de que el modelo lo transcriba bien. La única skill
   propia ligada a OpenSpec es `/leer-requisitos`, que por eso tiene su
   fila en la tabla de retirada del setup. Como crea cambios de OpenSpec,
   solo se ejecuta al invocarla (`disable-model-invocation`).
@@ -278,6 +286,15 @@ sea su grupo.
   plantillas (`laravel-inertia` y `laravel-api`) con `bridge` fijado.
   `bridgeOptions` queda para los stacks en los que el puente pueda elegirse
   después de crear el proyecto.
+- El setup se ejecuta una sola vez. Repetirlo volvía a plantear preguntas ya
+  resueltas; después, el agente completa los `[POR DEFINIR]` con lo que
+  averigua en cada tarea, según "Forma de trabajo" de `AGENTS.md`. Lo que
+  indica que ya terminó es que falte `Bash(git init)` en
+  `permissions.allow`, que se retira al final de la fase 4: si cambias esas
+  reglas en la plantilla, ajusta "Estado del setup" de su `SKILL.md`.
+- En Laravel la autenticación se pregunta (A1) en lugar de imponer la del
+  stack: `context.auth` es la primera opción y `laravel-security` sigue la
+  respuesta registrada en `architecture.md`.
 - Los servidores MCP no se configuran a mano: cada plantilla declara en
   `context.mcp` los suyos con su configuración completa, y el setup los
   fusiona en `.mcp.json` solo cuando el stack los declara. Así un backend sin

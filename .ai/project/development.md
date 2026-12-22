@@ -32,11 +32,14 @@ usuario ejecutar `setup-testing` (`.claude/skills/setup-testing/SKILL.md`). Al e
 pruebas, filtra al área afectada y muestra solo el resumen y los fallos: la
 salida completa de una suite llena la ventana de contexto.
 
-En el ciclo rojo-verde de un escenario, ejecuta tú la prueba concreta con la
-fila "Una sola prueba o clase". Para las comprobaciones del área o de la
-suite tras un cambio de código o de pruebas, delega en el agente
-`test-runner` (`.claude/agents/test-runner.md`), que devuelve solo el
-resultado global y los fallos. Sin más indicaciones ejecuta formato,
+Ejecuta tú, con salida resumida, la prueba concreta del ciclo rojo-verde
+(fila "Una sola prueba o clase") y cualquier comprobación acotada de salida
+corta. Delega en el agente `test-runner`
+(`.claude/agents/test-runner.md`) las que recorren la suite o varios
+alcances, por ejemplo al cerrar un cambio: devuelve solo el resultado global
+y los fallos, y deja la salida larga fuera de esta conversación. Cada
+lanzamiento arranca de cero, así que pide en uno solo todo lo que necesites.
+Sin más indicaciones ejecuta formato,
 análisis, compilación, unitarias e integración. Para acotar, indícale en el
 prompt el alcance: `formato`, `analisis`, `compilar`, `unit`, `integration`
 o `e2e` (combinables), la parte («unit de backend») o una prueba concreta.
@@ -121,6 +124,7 @@ implementa después. Si además lo consume una SPA, lee antes
 | Fichero del contrato OpenAPI | [POR DEFINIR] |
 <!-- stack:backend:fin -->
 
+<!-- stack:diseno:inicio -->
 ## Sistema de diseño
 
 Aplica solo si la ficha de [AGENTS.md](../../AGENTS.md) declara un sistema de
@@ -140,7 +144,9 @@ consúltalo en lugar de reproducirlo aquí.
 | Componentes vetados | [POR DEFINIR] |
 | Tokens y temas propios | [POR DEFINIR] |
 | Qué hacer si el diseño pide algo fuera del catálogo | [POR DEFINIR] |
+<!-- stack:diseno:fin -->
 
+<!-- stack:openspec:inicio -->
 ## Pruebas primero con especificaciones
 
 Aplica solo si la ficha de [AGENTS.md](../../AGENTS.md) declara OpenSpec en
@@ -150,13 +156,15 @@ implementación mínima, refactorización y nombre del escenario en la prueba)
 lo fijan `rules` y `operations` de `openspec/config.yaml`, que OpenSpec
 entrega al generar las tareas y al aplicar el cambio. Si faltan ahí, sigue
 igualmente ese orden y avisa al usuario.
+<!-- stack:openspec:fin -->
 
 ## Entrega
 
 - Revisores: `java-reviewer`, `php-reviewer`,
   `react-reviewer` y `security-reviewer` se lanzan solo cuando el usuario lo
-  decide. Tras `/opsx:verify` y antes de archivar, tras un cambio grande o al
-  tocar una parte crítica, pregúntale si quiere pasar alguno, proponiendo los
+  decide. Tras `/openspec-verify-change` y antes de archivar (si esa skill no
+  está instalada, al completar las tareas del cambio), tras un cambio grande
+  o al tocar una parte crítica, pregúntale si quiere pasar alguno, proponiendo los
   que apliquen, y sobre qué alcance (el cambio, varios o una parte concreta).
   Si el cambio cruza backend y vistas, propón el revisor de cada parte.
   Propón `security-reviewer` si el cambio toca autenticación, autorización,

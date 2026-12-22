@@ -43,13 +43,14 @@ personal, da el fichero y la línea, nunca su valor.
    `.claude/skills/laravel-patterns/SKILL.md`, si existe.
 3. **Versiones.** Comprueba en `composer.json` las versiones de PHP y Laravel
    antes de señalar una característica como disponible.
-4. **Comprobaciones.** Ejecuta Pint en modo comprobación
-   (`vendor/bin/pint --test`) y el análisis estático que figure en
-   `development.md`. Las pruebas no las ejecutas: quien te lanza te pasa su
-   resultado sobre el mismo árbol; cítalo en el informe. Si no te lo pasa,
-   indica las pruebas como comprobación no ejecutada. Si un comando está
-   `[POR DEFINIR]`, no lo inventes: dilo en el informe. Si el proyecto
-   PHP está en una subcarpeta, no uses `cd`:
+4. **Comprobaciones.** Quien te lanza te pasa el resultado de las pruebas y,
+   si las ha ejecutado, el del formato y el análisis estático sobre el mismo
+   árbol: cítalo y no repitas esas comprobaciones. Ejecuta solo el formato en
+   modo comprobación (`vendor/bin/pint --test`) o el análisis que figure en
+   `development.md` y no te hayan pasado. Las pruebas no las ejecutas nunca:
+   si no te pasan su resultado, indícalas como comprobación no ejecutada. Si
+   un comando está `[POR DEFINIR]`, no lo inventes: dilo en el informe. Si el
+   proyecto PHP está en una subcarpeta, no uses `cd`:
    `composer --working-dir=<carpeta> lint:check`.
 
 ## Además de las reglas, revisa

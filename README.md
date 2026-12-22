@@ -81,9 +81,12 @@ Quien quiera la memoria para sí puede reactivarla en su
    excluye ficheros de la plantilla (`.claude/`, `AGENTS.md`, `.mcp.json`…),
    como hace el del kit de Laravel, el informe propone versionarlos.
 3. Responde a las tres rondas de preguntas del guion: ficha, ejecución y
-   OpenSpec. Son siempre las mismas nueve preguntas, también al repetir el
-   setup; cuando un dato ya está resuelto, la pregunta lo propone como
-   primera opción para confirmarlo.
+   OpenSpec. Son siempre las mismas nueve preguntas; en Laravel, además, eliges
+   la autenticación (SSO corporativo, sesión de Laravel o, con API REST,
+   Sanctum). El setup se ejecuta una sola vez: si ya terminó, no pregunta ni
+   cambia nada y solo te dice qué sigue pendiente. A partir de ahí, el agente
+   completa los `[POR DEFINIR]` durante el desarrollo, con lo que averigua en
+   cada tarea. Para empezar de cero, copia de nuevo la plantilla.
 4. Si eliges instalar OpenSpec, la misma ejecución continúa con
    `setup-openspec` y te pide confirmación antes de la instalación. Revisa al final la tabla del informe, con una fila por
    pregunta y por fase.
@@ -92,8 +95,8 @@ Quien quiera la memoria para sí puede reactivarla en su
    indica qué se conservó y qué se retiró; lo que depende de una respuesta
    pendiente no se borra. La primera vez (ficha sin rellenar y `test-runner`
    sin comandos), la plantilla se da por recién copiada y se retira aunque
-   no esté en Git. Al repetir el setup, solo se retira lo versionado y sin
-   cambios locales. Por eso conviene no rellenar la ficha a mano antes del
+   no esté en Git. Si el setup quedó sin terminar o la ficha se rellenó a
+   mano, solo se retira lo versionado y sin cambios locales. Por eso conviene no rellenar la ficha a mano antes del
    primer setup.
 6. Si el stack declara servidores MCP (por ejemplo, `dsjex`, el Sistema de
    Diseño de la Junta de Extremadura, para las vistas React de Laravel), el
@@ -117,7 +120,7 @@ ficha y los documentos:
 | Clave del stack | Efecto en el setup | `laravel-inertia` | `laravel-api` |
 | --------------- | ------------------ | ----------------- | ------------- |
 | `database` | Persistencia y base de pruebas; puede declararse por entorno | Oracle 19c en producción, SQLite en desarrollo y en pruebas | Igual |
-| `auth` | Se documenta como requisito; si el proyecto trae otra autenticación, se informa sin retirarla | SSO corporativo (JWT) | Igual |
+| `auth` | Primera opción de la pregunta de autenticación; se documenta la respuesta. Si el proyecto trae otra autenticación, se informa sin retirarla | SSO corporativo (JWT) | Igual |
 | `ui.bridge` | Primera opción de P4 y decisión de qué reglas y skills se retiran. El setup comprueba que el repositorio usa ese puente y, si no, recomienda la otra plantilla | Inertia.js | API REST + SPA |
 | `mcp` | `.mcp.json` y, con `init`, la adaptación del paso de inicio en `development.md` | `dsjex`; `iniciar_proyecto` adaptado a Inertia, sin react-router y sustituyendo los componentes Radix del kit | `dsjex`; `iniciar_proyecto` casi tal cual, en `resources/js/` y con react-router |
 | `conventions.buildTools` | Comandos propuestos en P5 y P6 y filas de "Comandos", contrastados con los scripts. Formato y lint nunca cuentan como pruebas | Scripts del kit: `composer dev`, `composer lint:check`, `npm run check`; las pruebas de vistas quedan para `setup-testing` | Los de Laravel sin kit: `php artisan test`, `vendor/bin/pint`, `npm run build` |
@@ -223,8 +226,12 @@ define el workflow que él mismo instala. La decisión de adoptarlo está en
 `Especificaciones` de la ficha. Al instalarlo, `openspec/config.yaml` fija el
 orden de pruebas primero en cada cambio.
 
-Los comandos `/opsx:*` no vienen en la plantilla: los genera OpenSpec al
-instalarlo, en la versión que corresponde. La plantilla solo aporta
+Las skills de OpenSpec (`/openspec-propose`, `/openspec-apply-change`,
+`/openspec-verify-change`, `/openspec-archive-change`…) no vienen en la
+plantilla: las genera OpenSpec al instalarlo, en la versión que corresponde.
+Sustituyen a los comandos `/opsx:*` de OpenSpec 1.x. `verify` no está en su
+perfil por defecto: `setup-openspec` lo activa en tu equipo y anota en el
+"Entorno local" de `development.md` cómo hacerlo en los demás. La plantilla solo aporta
 `/leer-requisitos`, que lee un documento de requisitos de `docs/` (o el que
 le indiques), lo divide en cambios de OpenSpec con hitos mostrables, los
 crea en orden de dependencias y añade al documento el plan de
@@ -264,7 +271,7 @@ otro tag, siempre que sea el último y el código no haya cambiado desde él.
 
 Está probada con React y Vite consumiendo una API REST. Con Laravel e
 Inertia aún no está disponible: se detiene y explica qué falta. Las
-diferencias conocidas están anotadas al final de su `SKILL.md`.
+diferencias conocidas están anotadas en su anexo `pendiente-inertia.md`.
 
 ## Revisores
 
@@ -338,7 +345,7 @@ buscarlo. Cada punto enlaza el lugar donde se explica:
 | Token del SSO con Inertia | Decidir con Identidad corporativa si el gateway inyecta el JWT en cada petición o Laravel abre una sesión tras el acceso | [Elegir entre `laravel-inertia` y `laravel-api`](#elegir-entre-laravel-inertia-y-laravel-api) |
 | Kit de Laravel sin su autenticación | Estudiar cómo crear cada variante sin la autenticación del kit, para usar el SSO desde el principio | [Elegir entre `laravel-inertia` y `laravel-api`](#elegir-entre-laravel-inertia-y-laravel-api) |
 | GitLab CI | El setup solo documenta la CI declarada; `setup-testing` propone los jobs como fragmento en su informe, pero nadie genera `.gitlab-ci.yml` | [Qué aplica el setup según el stack](#qué-aplica-el-setup-según-el-stack) |
-| Manual de usuario con Inertia | Probar `liberar-version` en un proyecto real con Laravel e Inertia; hasta entonces se detiene | Anexo de [liberar-version](.claude/skills/liberar-version/SKILL.md#pendiente-laravel-con-inertia) |
+| Manual de usuario con Inertia | Probar `liberar-version` en un proyecto real con Laravel e Inertia; hasta entonces se detiene | Anexo de [liberar-version](.claude/skills/liberar-version/pendiente-inertia.md) |
 | Estándar de pruebas en las plantillas | Decidir cómo declarar las herramientas de pruebas en `templates/*.yaml`; hoy las elige la tabla de `setup-testing` | [docs/diseno.md](docs/diseno.md#skills-y-agentes) |
 
 Al resolver uno, quita su fila y la nota del lugar enlazado.

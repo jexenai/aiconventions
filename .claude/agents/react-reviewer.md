@@ -43,14 +43,17 @@ nunca su valor.
    existe.
 3. **Versiones.** Comprueba en `package.json` las versiones de React, Vite y
    TypeScript antes de señalar una característica como disponible.
-4. **Comprobaciones.** Ejecuta el lint (`npm run lint`) y, si es
-   TypeScript, la comprobación de tipos (`npm run typecheck` o
-   `npx --no-install tsc --noEmit`). Las pruebas no las ejecutas: quien te lanza te pasa
-   su resultado sobre el mismo árbol; cítalo en el informe. Si no te lo
-   pasa, indica las pruebas como comprobación no ejecutada. Si no hay ESLint
-   con `eslint-plugin-react-hooks`, anótalo como hallazgo MEDIO y recomienda
-   la skill `setup-testing`; revisa entonces a mano las dependencias de los
-   *hooks*. Si el frontend está en una subcarpeta (`frontend/`), no uses
+4. **Comprobaciones.** Quien te lanza te pasa el resultado de las pruebas y,
+   si las ha ejecutado, el del lint y los tipos sobre el mismo árbol: cítalo
+   y no repitas esas comprobaciones. Ejecuta solo el lint o la comprobación
+   de tipos que figuren en `development.md` y no te hayan pasado; el nombre
+   del script depende del proyecto (`npm run lint`, `npm run check`,
+   `npm run typecheck`, `npm run types:check`). Las pruebas no las ejecutas
+   nunca: si no te pasan su resultado, indícalas como comprobación no
+   ejecutada. Si ningún linter del proyecto comprueba las reglas de los
+   *hooks*, anótalo como hallazgo MEDIO, recomienda la skill
+   `setup-testing` y revisa a mano sus dependencias. Si el frontend está en
+   una subcarpeta (`frontend/`), no uses
    `cd`: `npm --prefix frontend run lint`; para los tipos, su script
    (`npm --prefix frontend run typecheck`), porque `npx` busca en la carpeta
    actual.

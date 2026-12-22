@@ -7,7 +7,10 @@ la clasificación de la fase 2:
   ficha no tiene fila de base de datos: P7 va a `architecture.md`. La fila
   `Especificaciones` se resuelve en la fase 5.
 - `architecture.md`: alcance, componentes, mapa, dominio, decisiones de
-  arquitectura y seguridad del sistema, con la persistencia de P7.
+  arquitectura y seguridad del sistema, con la persistencia de P7 y, si se
+  planteó, la autenticación de A1. Si A1 difiere de `context.auth`, añade
+  una fila en "Decisiones de arquitectura" con la diferencia; no edites
+  `docs/stack.yaml`.
 - `development.md`: comandos de P5 y P6, con una fila por parte si hay
   varias; la base de datos de pruebas, solo con la evidencia de la
   configuración de pruebas (`phpunit.xml`, `.env.testing`,
@@ -93,8 +96,9 @@ un paso del setup y no un fichero de la plantilla.
 
 ## Retirar los permisos del commit inicial
 
-Aplica al final de la fase 4, también al repetir el procedimiento y aunque
-la fase 0 no haya creado ningún commit. La plantilla permite sin preguntar
+Aplica siempre al final de la fase 4, aunque la fase 0 no haya creado ningún
+commit: que falte `Bash(git init)` es también lo que indica que el setup ya
+se ejecutó. La plantilla permite sin preguntar
 las órdenes del commit inicial para que la fase 0 no dependa de
 confirmaciones. Terminado el setup, esas reglas dejarían cualquier commit
 posterior sin confirmación.

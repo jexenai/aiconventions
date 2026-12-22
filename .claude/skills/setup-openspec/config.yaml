@@ -1,0 +1,70 @@
+# Copia de .claude/skills/setup-openspec/config.yaml.
+schema: spec-driven
+
+# Las skills de OpenSpec viven en el repositorio, no en el perfil del usuario.
+skillsScope: project
+
+context: |
+  Las reglas comunes están en AGENTS.md.
+  La documentación estable está en .ai/project/.
+  Lee solo el contexto y los artefactos necesarios para el cambio.
+  Idioma: redacta todos los artefactos en español de España, incluidos
+  títulos, nombres de requisitos y escenarios, tareas y comentarios, y
+  traduce los encabezados de las plantillas (Capacidades, Impacto,
+  Contexto, Objetivos y no objetivos, Decisiones, Riesgos...). Deja
+  literalmente en inglés la sintaxis de OpenSpec, con el texto que la
+  sigue en español: `## Why`, `## What Changes`, `## Purpose`,
+  `## Requirements`, `## ADDED Requirements` (y MODIFIED, REMOVED,
+  RENAMED), `### Requirement:`, `#### Scenario:`, `SHALL`/`MUST` y
+  `**GIVEN**`/`**WHEN**`/`**THEN**`/`**AND**`; traducir los encabezados
+  hace fallar `validate`, `show` o `change list`.
+  Nombra los cambios en español, en kebab-case y sin tildes ni eñes
+  (`registro-solicitudes`), salvo los términos que nombran un componente
+  técnico (`autenticacion-sso`, `exportacion-excel`); las capacidades, en
+  kebab-case y preferiblemente en inglés, como el código.
+  Si una petición tiene varios requisitos, crea un cambio OpenSpec por cada
+  capacidad que pueda especificarse, implementarse y revisarse de forma
+  independiente, con su carpeta en openspec/changes/ y una propuesta,
+  deltas y tareas limitados a un objetivo cohesionado y a un resultado
+  concreto y comprobable; no las conviertas en hitos o bloques de tareas
+  de un único cambio. Agrúpalas solo si no pueden entregarse, revisarse o
+  mantenerse por separado, y documenta la dependencia que lo obliga.
+
+rules:
+  specs:
+    - Cada escenario en Given/When/Then, verificable de forma automática.
+    - Cada requisito incluye `SHALL` o `MUST` ("El sistema SHALL mostrar…").
+  tasks:
+    - Toda tarea que cambie comportamiento empieza por la prueba del
+      escenario que cubre, y esa prueba debe fallar antes de implementar.
+    - Indica en la tarea qué escenario del delta cubre.
+    - Limita las tareas a la capacidad del cambio; si aparece otra
+      independiente, crea un cambio aparte.
+    - Divide las tareas de un mismo cambio en pasos concretos y
+      secuenciales, con casillas `- [ ] 1.1`; indica las dependencias con
+      otros cambios cuando existan.
+
+operations:
+  apply:
+    guidance:
+      - Por cada tarea, escribe primero la prueba del escenario que cubre,
+        con el nombre del escenario en su descripción visible
+        (`@DisplayName`, `it` o `test`, descripción de Pest o
+        `#[TestDox]`).
+      - Ejecútala y comprueba que falla por el motivo esperado; un error
+        de compilación o de configuración no cuenta.
+      - Implementa lo mínimo para que pase y refactoriza con las pruebas
+        en verde.
+      - Si una tarea declara otra verificación que no es una prueba
+        automática, dilo al informar en lugar de darla por probada.
+      - Antes de dar el cambio por aplicado, ejecuta las pruebas del área
+        afectada como indica la sección "Comandos" de
+        .ai/project/development.md y conserva el resultado para la
+        verificación.
+      - Al ejecutar pruebas, filtra al escenario o al área y muestra solo
+        el resumen y los fallos.
+  archive:
+    guidance:
+      - Antes de archivar, aplica la sección "Entrega" de
+        .ai/project/development.md; si tras verificar no se ofrecieron
+        los revisores, ofrécelos ahora.
