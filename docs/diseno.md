@@ -182,10 +182,10 @@ el momento de usarlas (el mismo criterio que en las reglas):
   al cambiar la seguridad o la autenticación, `frontend-a11y` antes de
   crear o cambiar un formulario o un componente interactivo y
   `contract-first` antes de cambiar el contrato de la API y `apache-spa` al
-  publicar la SPA en Apache o añadir un origen externo. Ningún fichero
-  delata ese momento, así que una línea de la regla indica leerlas. La
-  lectura funciona aunque la skill no sea invocable por el modelo, y el
-  programador puede invocarlas (`/api-design`).
+  publicar la SPA en Apache, añadir carga diferida o un origen externo.
+  Ningún fichero delata ese momento, así que una línea de la regla indica
+  leerlas. La lectura funciona aunque la skill no sea invocable por el
+  modelo, y el programador puede invocarlas (`/api-design`).
 
 Los revisores leen las suyas con Read si el alcance lo requiere, sea cual
 sea su grupo.

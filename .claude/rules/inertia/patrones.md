@@ -45,6 +45,10 @@ validación la hace el backend.
   TanStack Query desde la página. Para refrescar una parte, recarga parcial
   con `router.reload({ only: [...] })`; para props costosas, las diferidas u
   opcionales de la versión instalada de `inertiajs/inertia-laravel`.
+- Los filtros, el orden y la página de un listado van en los parámetros de la
+  URL: `router.get(url, filtros, { preserveState: true, replace: true })`.
+  El controlador los valida y los devuelve como props para pintar los
+  controles.
 - Formularios con el componente `<Form>` de `@inertiajs/react`, que es el
   que usa el kit de Laravel, y con `useForm` cuando haga falta manejar el
   estado del formulario desde el código (campos dependientes, pasos,

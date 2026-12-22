@@ -1,6 +1,6 @@
 ---
 name: apache-spa
-description: Cabeceras de seguridad de una SPA de React publicada en Apache 2.4 - Content-Security-Policy, protección frente a marcos, source maps y convivencia con el proxy inverso de la API. Úsala al preparar la publicación de la SPA o al añadir un origen externo.
+description: Cabeceras de seguridad y caché de una SPA de React publicada en Apache 2.4 - Content-Security-Policy, protección frente a marcos, source maps, despliegues con carga diferida y convivencia con el proxy inverso de la API. Úsala al preparar la publicación de la SPA, al añadir carga diferida o un origen externo.
 disable-model-invocation: true
 ---
 
@@ -26,6 +26,15 @@ pone la aplicación.
   <FilesMatch "\.map$">
     Require all denied
   </FilesMatch>
+
+  <Files "index.html">
+    Header always set Cache-Control "no-cache"
+  </Files>
+</Directory>
+
+<Directory "/var/www/app/assets">
+  FallbackResource disabled
+  Header set Cache-Control "public, max-age=31536000, immutable"
 </Directory>
 ```
 
@@ -37,9 +46,27 @@ pone la aplicación.
 - Necesita `mod_headers` y, para `FallbackResource`, `mod_dir`. Si solo se
   puede entregar un `.htaccess`, va en `public/` (Vite lo copia a `dist/`),
   con las mismas directivas sin `<Directory>`, y el servidor debe permitirlo
-  (`AllowOverride`).
+  (`AllowOverride`). Las de `assets`, en `public/assets/.htaccess`.
 - `Strict-Transport-Security` se pone donde termina el HTTPS (balanceador o
   Apache). Es decisión de sistemas: no la añadas por tu cuenta.
+
+## Despliegues y caché
+
+Cada build cambia el nombre de los ficheros de `assets/`. Quien tenga la
+aplicación abierta durante un despliegue pedirá, al entrar en una página con
+carga diferida, un fragmento que ya no existe.
+
+- Sin `FallbackResource disabled` en `assets`, Apache responde `index.html`
+  con un 200 y el navegador falla al leer HTML como JavaScript. Con él,
+  responde 404.
+- `index.html`, con `no-cache`: si se queda en caché, apunta a ficheros
+  borrados. Los de `assets` llevan un *hash* en el nombre y se pueden guardar
+  un año; van con `Header set`, sin `always`, para no aplicarlo a los 404.
+- Si la SPA usa carga diferida, escucha `vite:preloadError` en el fichero de
+  entrada y recarga la página una sola vez (marca en `sessionStorage`, que se
+  borra cuando la carga va bien): sin ese límite, un fragmento que falte de
+  verdad la recargaría sin fin.
+- Si `build.assetsDir` no es `assets`, ajusta la ruta.
 
 ## Content-Security-Policy
 
@@ -63,5 +90,6 @@ pone la aplicación.
   build publicado en Apache.
 - `curl -I` a `/`, a una ruta interna de la SPA y a la API: las dos primeras
   con estas cabeceras; la API, con una sola `Content-Security-Policy`.
+- `curl -I` a `/assets/no-existe.js`: 404, no un 200 con HTML.
 - Sin avisos de CSP en la consola en los flujos principales, incluido el
   acceso por SSO.

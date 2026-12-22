@@ -36,11 +36,31 @@ una librería probada que una implementación propia.
 - Identificadores con `useId()`, no escritos a mano: se repiten si el
   componente aparece dos veces.
 - Al enviar con errores, lleva el foco al primer campo inválido.
+- El botón de envío está activo hasta que empieza la petición: desactivado
+  «hasta que todo sea válido», no explica qué falta. Mientras dura, impide un
+  segundo envío e indica el progreso.
+- Si se puede perder trabajo, avisa al salir con cambios sin guardar, tanto
+  al cerrar la pestaña (`beforeunload`) como al navegar dentro de la
+  aplicación.
+
+## Acciones destructivas
+
+Borrar, anular o cualquier acción sin vuelta atrás pide confirmación con el
+diálogo del sistema de diseño. El diálogo dice qué se va a borrar y su botón
+nombra la acción («Borrar convocatoria», no «Aceptar»).
 
 ## Navegación en la SPA
 
 Al cambiar de ruta, mueve el foco al título de la nueva página y actualiza
 `document.title`: el navegador no lo hace sin recarga.
+
+El *layout* empieza con un enlace «Saltar al contenido», visible al recibir
+el foco, que lleva al `<main>`.
+
+## Animaciones
+
+Con `prefers-reduced-motion: reduce`, quita o reduce las animaciones propias.
+Las del sistema de diseño, compruébalas antes de añadir nada.
 
 ## Comprobación
 

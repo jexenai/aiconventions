@@ -49,22 +49,38 @@ varias entidades) y guardas de ruta junto al *router*.
 
 ## Datos
 
-- No silencies el aviso `react-hooks/exhaustive-deps` del linter: corrige la
-  causa.
+- No silencies los avisos de `react-hooks` del linter (`exhaustive-deps`,
+  `set-state-in-effect`, `static-components`...): corrige la causa.
 - Con Inertia, los datos del servidor llegan como props de la página: sigue
   `.claude/rules/inertia/patrones.md`, si existe. Con una API REST, si el
   proyecto usa una librería de datos (TanStack Query, SWR), úsala en lugar de
   `fetch` dentro de `useEffect`, y las llamadas HTTP van en la carpeta `api`
   de su entidad.
+- Las peticiones que no dependen entre sí se lanzan a la vez
+  (`Promise.all` o consultas paralelas de la librería de datos). Un hijo no
+  espera a que cargue el padre si no necesita sus datos.
 - Contempla los estados de carga, error y vacío.
+- Los filtros, el orden, la página y la pestaña activa de un listado van en
+  los parámetros de la URL, no solo en `useState`: así se conservan al
+  recargar, al volver atrás y al compartir el enlace. Nunca datos personales:
+  la URL queda en el historial y en los registros del servidor.
 
 ## Componentes
 
 - Un componente pinta la interfaz. La lógica que no es de presentación
   (cálculos, reglas, transformación de datos) va en *hooks* propios o en
   módulos de su entidad.
+- Si varias props booleanas cambian lo que pinta un componente
+  (`esEdicion`, `esBorrador`), crea un componente por variante
+  (`FormularioEdicion`, `FormularioBorrador`) que comparta las piezas
+  comunes: cada booleano duplica los casos que hay que entender y probar.
 - `memo`, `useMemo` y `useCallback` solo ante un problema de rendimiento
   medido.
+- Carga diferida con `lazy` e `import()` para las páginas del *router* y las
+  librerías pesadas que no se usan al entrar (editor, gráficos, PDF, mapas).
+  La ruta del `import()`, literal: con una variable, Vite no sabe qué
+  incluir. Si la SPA se publica en Apache, lee «Despliegues y caché» de
+  `.claude/skills/apache-spa/SKILL.md`, si existe.
 - Antes de crear o cambiar un formulario o un componente interactivo
   (diálogo, menú, pestañas, desplegable), lee
   `.claude/skills/frontend-a11y/SKILL.md`, si existe.

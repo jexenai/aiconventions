@@ -29,6 +29,11 @@ Al preparar la publicación de la SPA en Apache, o al añadir un origen externo
 - En servidores (preproducción y producción), sesión en cookies `httpOnly`
   gestionadas por el backend. Si la SPA envía un token `Bearer` del SSO,
   guárdalo solo en memoria, nunca en `localStorage` ni `sessionStorage`.
+- En `localStorage` y `sessionStorage`, solo preferencias de interfaz (tema,
+  columnas visibles) y marcas técnicas, nunca datos personales ni
+  respuestas de la API: siguen ahí para el siguiente usuario del navegador.
+  Clave con versión (`preferencias:v1`) y lectura que tolere que falten, no
+  se puedan leer o tengan otro formato.
 - En local se admite más: con el modo de desarrollo de Vite
   (`import.meta.env.DEV`) o el modo local del SSO, el token o la identidad
   de prueba pueden guardarse en `sessionStorage` o `localStorage` para no
