@@ -120,7 +120,7 @@ Los agentes no lo leen durante su trabajo.
   leen además una skill cuando el alcance lo requiere: `java-reviewer`,
   `jpa-patterns`; `react-reviewer`, `frontend-a11y`; `java-reviewer` y
   `php-reviewer`, `api-design` si se tocan controladores de la API; y
-  `security-reviewer`, la de seguridad del stack.
+  `security-reviewer`, la de seguridad del stack y `apache-spa`.
 
 ### Ejecutor de pruebas
 
@@ -181,7 +181,8 @@ el momento de usarlas (el mismo criterio que en las reglas):
   crear o cambiar un endpoint, `springboot-security` y `laravel-security`
   al cambiar la seguridad o la autenticación, `frontend-a11y` antes de
   crear o cambiar un formulario o un componente interactivo y
-  `contract-first` antes de cambiar el contrato de la API. Ningún fichero
+  `contract-first` antes de cambiar el contrato de la API y `apache-spa` al
+  publicar la SPA en Apache o añadir un origen externo. Ningún fichero
   delata ese momento, así que una línea de la regla indica leerlas. La
   lectura funciona aunque la skill no sea invocable por el modelo, y el
   programador puede invocarlas (`/api-design`).

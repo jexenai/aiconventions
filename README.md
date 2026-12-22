@@ -329,6 +329,7 @@ una vez tocado uno de su tipo).
 | Laravel | `laravel-patterns`, `laravel-security`, `laravel-tdd` |
 | Spring Boot y Laravel | `api-design` |
 | React | `react-testing`, `frontend-a11y`, `e2e-testing` |
+| SPA de React publicada en Apache | `apache-spa` (no aplica con Laravel) |
 | API REST con SPA | `contract-first` (no aplica con Inertia) |
 
 ## Reglas de código

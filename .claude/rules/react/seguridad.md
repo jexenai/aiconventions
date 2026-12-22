@@ -4,11 +4,28 @@ paths:
 ---
 # React: seguridad
 
+Al preparar la publicación de la SPA en Apache, o al añadir un origen externo
+(API, SSO, fuentes, analítica, mapas), lee antes
+`.claude/skills/apache-spa/SKILL.md`, si existe.
+
 - Todo lo que va en el *bundle* es público y la autorización real la hace el
   backend. Nada de secretos en variables `VITE_`: Vite las incluye en el
   *bundle* (en Laravel con vistas React, son las del `.env` con ese
   prefijo).
 - `dangerouslySetInnerHTML` solo con contenido saneado con DOMPurify.
+- Una URL que viene de datos (`href`, `src`, `window.open`) se usa solo si su
+  protocolo es `https:` (o `http:`, `mailto:` si hacen falta), comprobado con
+  `new URL()`: React 18 no bloquea `javascript:`. El destino al que se vuelve
+  tras el acceso, solo si es del mismo origen
+  (`new URL(destino, location.origin).origin === location.origin`); que
+  empiece por `/` no basta, porque `//otro.sitio` también lo cumple.
+- Al cerrar sesión, vacía la caché de datos (`queryClient.clear()` con
+  TanStack Query) y el estado global: si no, el siguiente usuario del mismo
+  navegador ve los datos del anterior.
+- Con sesión en cookie, axios envía solo el token CSRF. Con `fetch` o un
+  cliente que lo use (`openapi-fetch`), el cliente HTTP de `<vistas>/lib` lee
+  la cookie `XSRF-TOKEN` y la envía en `X-XSRF-TOKEN` en `POST`, `PUT`,
+  `PATCH` y `DELETE`; no en cada llamada suelta.
 - En servidores (preproducción y producción), sesión en cookies `httpOnly`
   gestionadas por el backend. Si la SPA envía un token `Bearer` del SSO,
   guárdalo solo en memoria, nunca en `localStorage` ni `sessionStorage`.

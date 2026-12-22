@@ -14,11 +14,19 @@ probado dentro de cada una:
 | Carpeta | Qué se prueba | Cómo |
 | ------- | -------------- | ---- |
 | `unit` | Caso de uso, validador y mapper | Sin contexto de Spring: `@ExtendWith(MockitoExtension.class)` |
-| `integration` | Controlador, repositorio y consultas | `@WebMvcTest` con los casos de uso simulados; `@DataJpaTest` contra la base de datos real, solo para métodos personalizados (`@Query` o de nombre derivado) — no se prueban los heredados de `JpaRepository`/`CrudRepository` |
+| `integration` | Controlador, permisos del caso de uso, repositorio y consultas | `@WebMvcTest` con los casos de uso simulados y la configuración de seguridad importada; `@SpringJUnitConfig` con el caso de uso real para sus permisos; `@DataJpaTest` contra la base de datos real, solo para métodos personalizados (`@Query` o de nombre derivado) — no se prueban los heredados de `JpaRepository`/`CrudRepository` |
 | `e2e` | Flujo completo | `@SpringBootTest(webEnvironment = RANDOM_PORT)`, solo para los flujos críticos |
 
 `unit/actions/convocatorias/CrearConvocatoriaTest`,
 `integration/controllers/ConvocatoriasControllerTest`.
+
+## Permisos
+
+`@PreAuthorize` solo actúa si Spring crea el caso de uso: ni una prueba
+unitaria ni un `@WebMvcTest` con el caso de uso simulado lo comprueban. Cada
+caso de uso con una regla de autorización lleva su prueba en `integration`
+(`integration/actions/pedidos/CancelarPedidoPermisosTest`), con el caso
+denegado y el permitido.
 
 ## Aserciones
 

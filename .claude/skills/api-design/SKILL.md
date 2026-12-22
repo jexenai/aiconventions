@@ -44,10 +44,22 @@ Los códigos HTTP estándar, con estas decisiones:
 - Crear responde 201 con cabecera `Location`; borrar, 204.
 - 400 solo para la petición mal formada (JSON inválido, tipo incorrecto); la
   validación de datos bien formados es 422, en Spring y en Laravel.
-- 404 también para un recurso ajeno que no debe revelarse.
+- 403 si falta el rol o el permiso para la operación. 404 para un recurso
+  ajeno, con el mismo cuerpo que si no existiera, para no revelar que
+  existe; 403 solo si el usuario ya puede saberlo (por ejemplo, lo ve en un
+  listado pero no puede modificarlo).
 - 409 para conflictos de estado: duplicado, versión obsoleta (`@Version`),
   transición no permitida.
 - Nunca 200 con un `"success": false` en el cuerpo.
+
+## Peticiones
+
+- El esquema de entrada es distinto del de lectura (`NuevoPedido`,
+  `ModificacionPedido`) y no incluye lo que fija el servidor: identificador,
+  propietario, rol, estado, importes calculados ni auditoría. Un campo que
+  está en la entrada lo puede cambiar cualquiera que llame al endpoint.
+- Si cambiar uno de ellos es una operación legítima (asignar un rol, cancelar
+  un pedido), tiene su propio endpoint con su propia autorización.
 
 ## Respuestas
 
@@ -122,6 +134,7 @@ pueda interpretar y, en validación, el detalle por campo.
 - [ ] URL, método y códigos según esta guía y los endpoints existentes.
 - [ ] Errores en el formato común.
 - [ ] Autorización sobre el recurso concreto, no solo el rol.
+- [ ] Esquema de entrada sin campos que fija el servidor.
 - [ ] Listados paginados con tamaño máximo.
 - [ ] Contrato OpenAPI actualizado, si el proyecto lo mantiene.
 - [ ] Esquema del cuerpo de la petición con un `example` completo.

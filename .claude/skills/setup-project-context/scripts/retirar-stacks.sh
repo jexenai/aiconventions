@@ -77,6 +77,7 @@ componentes=(
   "Laravel|$php|.claude/rules/php .claude/agents/php-reviewer.md .claude/skills/laravel-security .claude/skills/laravel-tdd .claude/skills/laravel-patterns seccion:.ai/project/development.md:laravel"
   "Oracle|$r_oracle|.claude/rules/java/oracle.md .claude/rules/php/oracle.md"
   "React|$react|.claude/rules/react .claude/agents/react-reviewer.md .claude/skills/react-testing .claude/skills/frontend-a11y .claude/skills/e2e-testing"
+  "SPA en Apache|$(y "$react" "$(negar "$php")")|.claude/skills/apache-spa"
   "Backend|$backend|.claude/rules/comun/seguridad.md .claude/rules/comun/organizacion-backend.md .claude/skills/api-design seccion:.ai/project/development.md:backend"
   "Contrato con SPA|$(y "$(o "$react" "$backend")" "$(negar "$r_inertia")")|.claude/skills/contract-first"
   "Inertia|$(y "$php" "$react" "$r_inertia")|.claude/rules/inertia"

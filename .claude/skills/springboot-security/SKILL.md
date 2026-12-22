@@ -41,12 +41,19 @@ class SeguridadConfig {
   @Bean
   @Order(2)
   SecurityFilterChain navegador(HttpSecurity http) throws Exception {
+    var pideHtml = new MediaTypeRequestMatcher(MediaType.TEXT_HTML);
+    pideHtml.setIgnoredMediaTypes(Set.of(MediaType.ALL));
+
     return http
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/actuator/health").permitAll()
             .anyRequest().authenticated())          // deniega por defecto
         .formLogin(Customizer.withDefaults())       // o oauth2Login con el proveedor corporativo
-        .csrf(csrf -> csrf.spa())                   // cookie XSRF-TOKEN y cabecera X-XSRF-TOKEN
+        // 401 a las llamadas de la SPA; la redirección al acceso, solo al navegar.
+        .exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(
+            new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+            new NegatedRequestMatcher(pideHtml)))
+        .csrf(csrf -> csrf.spa())                   // Spring Boot 4; en el 3, ver "CSRF en Spring Boot 3"
         .headers(h -> h
             .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'"))
             .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny))
@@ -57,11 +64,11 @@ class SeguridadConfig {
 
 - Solo el DSL con lambdas: en Spring Security 7 (Spring Boot 4) desaparecen
   `and()` y los métodos encadenados antiguos.
+- Sin ese `exceptionHandling`, una sesión caducada responde 302 a `/login` y
+  la SPA recibe el HTML del acceso en lugar de un 401.
 - `csrf.spa()` deja el token en la cookie `XSRF-TOKEN`, legible por
-  JavaScript, y lo espera en la cabecera `X-XSRF-TOKEN`: axios lo hace solo.
-  Es de las versiones recientes de Spring Security; si la del proyecto no
-  lo tiene, configura `CookieCsrfTokenRepository.withHttpOnlyFalse()` con el
-  manejador para SPA de la documentación oficial.
+  JavaScript, y lo espera en la cabecera `X-XSRF-TOKEN`: axios lo hace solo;
+  con `fetch`, ver `.claude/rules/react/seguridad.md`, si existe.
 - Sirve la SPA y la API bajo el mismo dominio (por ejemplo, con el proxy
   inverso de Apache) para que la cookie de sesión sea de primera parte y no
   haga falta CORS con credenciales.
@@ -74,6 +81,40 @@ class SeguridadConfig {
   (`server.servlet.session.cookie.*`); en WebLogic, revisa también
   `weblogic.xml`, que puede prevalecer.
 
+### CSRF en Spring Boot 3
+
+`csrf.spa()` es de Spring Security 7 (Spring Boot 4). En Spring Boot 3 se
+sustituye por su equivalente:
+
+```java
+.csrf(csrf -> csrf
+    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+    .csrfTokenRequestHandler(new CsrfSpaHandler()))
+```
+
+```java
+// Al pasar a Spring Boot 4, sustitúyela por csrf.spa().
+final class CsrfSpaHandler implements CsrfTokenRequestHandler {
+
+  private final CsrfTokenRequestHandler plano = new CsrfTokenRequestAttributeHandler();
+  private final CsrfTokenRequestHandler xor = new XorCsrfTokenRequestAttributeHandler();
+
+  @Override
+  public void handle(HttpServletRequest peticion, HttpServletResponse respuesta,
+      Supplier<CsrfToken> token) {
+    xor.handle(peticion, respuesta, token);
+    token.get();   // fuerza a escribir la cookie en cada respuesta
+  }
+
+  // La SPA envía en la cabecera el valor de la cookie, sin codificar.
+  @Override
+  public String resolveCsrfTokenValue(HttpServletRequest peticion, CsrfToken token) {
+    boolean enCabecera = StringUtils.hasText(peticion.getHeader(token.getHeaderName()));
+    return (enCabecera ? plano : xor).resolveCsrfTokenValue(peticion, token);
+  }
+}
+```
+
 ## Autorización
 
 ```java
@@ -81,7 +122,7 @@ class SeguridadConfig {
 @PreAuthorize("hasRole('ADMIN')")
 public Page<Usuario> ejecutar(FiltroUsuarios filtro, Pageable pagina) { ... }
 
-// CancelarPedido
+// CancelarPedido: 403, porque el usuario ya ve el pedido en el listado
 @PreAuthorize("@autorizacion.esPropietario(#pedidoId, authentication)")
 public Pedido ejecutar(Long pedidoId) { ... }
 ```
@@ -94,9 +135,13 @@ La autorización no es una regla de negocio: no va en el validador.
 - Si basta con el usuario y los parámetros, `@PreAuthorize` en el
   `ejecutar` del caso de uso, como en el ejemplo.
 - Si necesita la entidad cargada, el caso de uso la comprueba justo después
-  de cargarla y lanza `AccessDeniedException`; el manejador la traduce a 403.
-- Prueba cada regla con `@WithMockUser` o `jwt()` de
-  `spring-security-test`, incluido el caso denegado.
+  de cargarla.
+- Cuándo responder 403 o 404 lo fija la skill `api-design`. `@PreAuthorize`
+  y `AccessDeniedException` dan 403. Para el 404, comprueba la propiedad
+  tras cargar la entidad y lanza la misma excepción que si no existiera
+  (`PedidoNoEncontradoException`).
+- Prueba cada regla con el caso de uso real, incluido el caso denegado
+  ("Permisos del caso de uso" de la skill `springboot-tdd`).
 
 ## CORS
 

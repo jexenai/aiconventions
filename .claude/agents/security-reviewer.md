@@ -42,7 +42,9 @@ personal, da el fichero y la línea, nunca su valor.
    `seguridad.md` de `.claude/rules/java/`, `php/`, `react/` o `inertia/`
    (si existe) según el stack. Lee también la skill de seguridad del stack, si existe:
    `.claude/skills/springboot-security/SKILL.md` o
-   `.claude/skills/laravel-security/SKILL.md`.
+   `.claude/skills/laravel-security/SKILL.md`. Si el alcance toca la
+   publicación de una SPA de React, también
+   `.claude/skills/apache-spa/SKILL.md`, si existe.
 4. **Dependencias**, si el cambio las toca o antes de liberar:
    OWASP Dependency-Check en Java (plugin de Maven o Gradle, si está
    configurado), `composer audit` en PHP y `npm audit --audit-level=high`

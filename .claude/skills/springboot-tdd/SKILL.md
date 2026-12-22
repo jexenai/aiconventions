@@ -53,10 +53,50 @@ class PedidoValidatorTest {
   el caso de uso basta comprobar que llama al validador antes de guardar y
   que no guarda si este lanza la excepción.
 
+## Permisos del caso de uso
+
+`@PreAuthorize` lo aplica el proxy de Spring: con `@InjectMocks` o con el caso
+de uso simulado no se ejecuta y la prueba pasa aunque falte el permiso. Se
+prueba con el caso de uso real, sin arrancar la aplicación:
+
+```java
+@SpringJUnitConfig({CancelarPedido.class, Autorizacion.class,
+    CancelarPedidoPermisosTest.Seguridad.class})
+class CancelarPedidoPermisosTest {
+
+  @EnableMethodSecurity
+  static class Seguridad {}
+
+  @Autowired CancelarPedido cancelarPedido;
+  @MockitoBean PedidoRepository repositorio;
+  @MockitoBean PedidoValidator pedidoValidator;
+
+  @Test
+  @WithMockUser("luis")
+  void pedidoAjeno_deniega() {
+    when(repositorio.findById(1L)).thenReturn(Optional.of(pedidoDe("ana")));
+
+    assertThrows(AccessDeniedException.class, () -> cancelarPedido.ejecutar(1L));
+    verify(repositorio, never()).save(any());
+  }
+
+  @Test
+  @WithMockUser("ana")
+  void pedidoPropio_permite() { ... }
+}
+```
+
+- `Autorizacion` es el bean que usa la expresión de `@PreAuthorize`; si la
+  regla es solo de rol, no hace falta.
+- Aquí un pedido ajeno da 403 porque el usuario ya lo ve en el listado. Si
+  responde 404, el caso general (`api-design`), la excepción esperada es la
+  de no encontrado.
+
 ## Controlador
 
 ```java
 @WebMvcTest(PedidosController.class)
+@Import(SeguridadConfig.class)   // sin él se prueba la seguridad por defecto de Spring Boot
 class PedidosControllerTest {
 
   @Autowired MockMvc mvc;
@@ -80,6 +120,12 @@ class PedidosControllerTest {
 }
 ```
 
+- `@WebMvcTest` no carga las clases `@Configuration` de la aplicación:
+  importa la de seguridad y declara con `@MockitoBean` los beans que
+  necesite (con `oauth2ResourceServer`, `JwtDecoder`).
+- En Spring Boot 4, la seguridad de las pruebas por capa necesita
+  `spring-boot-starter-security-test`; con solo `spring-security-test`, el
+  contexto falla porque no encuentra `HttpSecurity`.
 - En Spring Boot 4, las anotaciones de pruebas por capa están en módulos
   propios (por ejemplo, `spring-boot-webmvc-test`): si no resuelve el
   import, falta la dependencia de ese módulo.
