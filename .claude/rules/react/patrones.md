@@ -65,6 +65,26 @@ varias entidades) y guardas de ruta junto al *router*.
   recargar, al volver atrás y al compartir el enlace. Nunca datos personales:
   la URL queda en el historial y en los registros del servidor.
 
+## Efectos
+
+`useEffect` es solo para sincronizar con algo externo a React (red, DOM,
+temporizadores, suscripciones). Antes de escribir uno:
+
+- Lo que se calcula a partir de props o estado se calcula al pintar, sin otro
+  `useState`. De un elemento seleccionado, guarda el `id` y búscalo en la lista.
+- Lo que provoca el usuario (enviar, avisar, navegar) va en su manejador, que
+  también calcula todo el estado siguiente: sin efectos encadenados.
+- Para reiniciar el estado al cambiar de entidad, `key={id}` en el componente.
+- Al padre se le avisa (`onChange`) en el manejador, no desde un efecto. Si
+  los dos necesitan el dato, el estado o la petición suben al padre.
+- Para leer una fuente externa que cambia (conexión, `matchMedia`),
+  `useSyncExternalStore` en un *hook* propio.
+- Sin librería de datos, la petición va en un *hook* de la entidad y su
+  limpieza cancela o ignora la respuesta anterior (`AbortController`): si no,
+  una respuesta lenta pisa a la más reciente.
+- Lo que se ejecuta una sola vez al arrancar va en el módulo de entrada, no en
+  un efecto: `StrictMode` lo ejecuta dos veces en desarrollo.
+
 ## Componentes
 
 - Un componente pinta la interfaz. La lógica que no es de presentación

@@ -61,15 +61,13 @@ nunca su valor.
 
 ## Además de las reglas, revisa
 
-- **Estado:** datos duplicados en dos estados; cadenas de `useEffect` que
-  actualizan estado y disparan otro efecto; estado inicializado desde una
-  prop que no se reinicia al cambiarla (falta `key` en el padre); cierres
-  que capturan un valor obsoleto en temporizadores o manejadores asíncronos,
-  como `setLista([...lista, x])` tras un `await` (falta la forma
-  `setLista((actual) => ...)`); acciones del usuario modeladas como estado
-  más efecto en lugar de ir en su manejador; `sort()`, `reverse()` o
-  `splice()` sobre props, estado o datos en caché. El linter no suele
-  detectar estos tres últimos.
+- **Estado:** datos duplicados en dos estados; cierres que capturan un valor
+  obsoleto en temporizadores o manejadores asíncronos, como
+  `setLista([...lista, x])` tras un `await` (falta la forma
+  `setLista((actual) => ...)`); `sort()`, `reverse()` o `splice()` sobre
+  props, estado o datos en caché. El linter no suele detectar estos dos
+  últimos ni buena parte de lo que pide «Efectos» en `react/patrones.md`:
+  revísalo a mano.
 - **Pintado condicional:** `{total && <X />}` con un número pinta `0`;
   debe ser `{total > 0 && <X />}`.
 - **Rendimiento:** objetos o funciones creados en línea como props de un hijo
