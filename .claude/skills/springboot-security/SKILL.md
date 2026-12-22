@@ -53,11 +53,18 @@ class SeguridadConfig {
         .exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(
             new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
             new NegatedRequestMatcher(pideHtml)))
-        .csrf(csrf -> csrf.spa())                   // Spring Boot 4; en el 3, ver "CSRF en Spring Boot 3"
+        // Spring Boot 4; en el 3, ver "CSRF en Spring Boot 3". El repositorio, después de spa().
+        .csrf(csrf -> csrf.spa().csrfTokenRepository(repositorioCsrf()))
         .headers(h -> h
             .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'"))
             .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny))
         .build();
+  }
+
+  private static CookieCsrfTokenRepository repositorioCsrf() {
+    var repositorio = CookieCsrfTokenRepository.withHttpOnlyFalse();
+    repositorio.setCookiePath("/");   // por defecto, el contexto del WAR: la SPA no la vería
+    return repositorio;
   }
 }
 ```
@@ -69,6 +76,11 @@ class SeguridadConfig {
 - `csrf.spa()` deja el token en la cookie `XSRF-TOKEN`, legible por
   JavaScript, y lo espera en la cabecera `X-XSRF-TOKEN`: axios lo hace solo;
   con `fetch`, ver `.claude/rules/react/seguridad.md`, si existe.
+- La ruta de esa cookie cubre la de la SPA, que la lee, y la de la API, que la
+  recibe: `/`. Por defecto es el contexto de la aplicación (`/miapp`), y una
+  SPA publicada en `/` no puede leerla: cada `POST`, `PUT`, `PATCH` y `DELETE`
+  acaba en 403. Si varias aplicaciones comparten dominio, dale un nombre
+  propio (`setCookieName`) y configúralo también en el cliente HTTP.
 - Sirve la SPA y la API bajo el mismo dominio (por ejemplo, con el proxy
   inverso de Apache) para que la cookie de sesión sea de primera parte y no
   haga falta CORS con credenciales.
@@ -91,7 +103,7 @@ sustituye por su equivalente:
 
 ```java
 .csrf(csrf -> csrf
-    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+    .csrfTokenRepository(repositorioCsrf())
     .csrfTokenRequestHandler(new CsrfSpaHandler()))
 ```
 
@@ -161,7 +173,7 @@ record CorsPropiedades(List<String> origenes) {}
 CorsConfigurationSource corsConfigurationSource(CorsPropiedades cors) {
   var config = new CorsConfiguration();
   config.setAllowedOrigins(cors.origenes());
-  config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+  config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
   config.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN"));
   config.setAllowCredentials(true);
   var source = new UrlBasedCorsConfigurationSource();
@@ -174,6 +186,23 @@ Actívalo con `.cors(Customizer.withDefaults())` en la cadena del navegador,
 no con `@CrossOrigin` repartido por los controladores. Nunca origen `*` con
 credenciales. La cookie de sesión entre sitios distintos necesita además
 `SameSite=None` y `Secure`.
+
+La SPA tampoco puede leer la cookie `XSRF-TOKEN` que emite otro dominio: sin
+ella no envía la cabecera y cada `POST`, `PUT`, `PATCH` y `DELETE` acaba en
+403.
+
+- Si comparten dominio padre (`app.ejemplo.es` y `api.ejemplo.es`), emite la
+  cookie para ese dominio en `repositorioCsrf()`, con un nombre propio si hay
+  más aplicaciones en él:
+
+  ```java
+  repositorio.setCookieCustomizer(cookie -> cookie.domain("ejemplo.es"));
+  ```
+
+- Si no lo comparten, sirve la API con el proxy inverso bajo el dominio de la
+  SPA.
+- Entre orígenes distintos, axios no envía la cabecera por sí solo: necesita
+  `withCredentials: true` y `withXSRFToken: true`.
 
 ## Límite de peticiones
 

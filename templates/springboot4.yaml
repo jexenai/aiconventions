@@ -37,7 +37,6 @@ context:
         testFilter: mvn test -Dtest=NombreDeLaPrueba
         formatCheck: mvn spotless:check
         format: mvn spotless:apply
-        staticAnalysis: mvn checkstyle:check
     - file: build.gradle
       commands:
         install: ./gradlew dependencies
@@ -48,4 +47,3 @@ context:
         testFilter: ./gradlew test --tests NombreDeLaPrueba
         formatCheck: ./gradlew spotlessCheck
         format: ./gradlew spotlessApply
-        staticAnalysis: ./gradlew checkstyleMain

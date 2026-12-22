@@ -56,8 +56,8 @@ context:
         build: mvn package
         test: mvn test
         testIntegration: mvn verify
+        formatCheck: mvn spotless:check
         format: mvn spotless:apply
-        staticAnalysis: mvn checkstyle:check
     - file: build.gradle
       commands:
         install: ./gradlew dependencies
@@ -65,8 +65,8 @@ context:
         build: ./gradlew build
         test: ./gradlew test
         testIntegration: ./gradlew integrationTest
+        formatCheck: ./gradlew spotlessCheck
         format: ./gradlew spotlessApply
-        staticAnalysis: ./gradlew checkstyleMain
     - file: frontend/package.json
       commands:
         install: npm ci
@@ -74,5 +74,6 @@ context:
         build: npm run build
         test: npm test
         testE2e: npm run test:e2e
+        formatCheck: npm run format:check
         format: npm run format
         staticAnalysis: npm run lint
