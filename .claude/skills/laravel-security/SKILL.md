@@ -58,6 +58,10 @@ Route::middleware(['auth:sanctum', 'abilities:pedidos:leer'])
   e invalídala al cerrarla (`invalidate()` y `regenerateToken()`).
 - Cookies de sesión `secure`, `http_only` y `same_site` en
   `config/session.php`.
+- Caducidad por inactividad: `SESSION_LIFETIME`, en minutos. Laravel trae 120,
+  demasiado para OWASP, que recomienda de 15 a 30 en aplicaciones de riesgo
+  bajo y de 2 a 5 en las de riesgo alto. El valor lo decide el equipo:
+  pregúntalo y regístralo en `architecture.md`.
 
 ### Contraseñas
 
@@ -184,6 +188,10 @@ return Storage::disk('local')->download($solicitud->ruta, $solicitud->nombre_ori
 - Nunca construyas la ruta ni el nombre en disco con datos del usuario:
   `store()` genera uno aleatorio. El original (`getClientOriginalName()`) se
   guarda solo como dato para mostrarlo.
+- En la descarga, la ruta sale del registro, no de la petición.
+  `response()->download()` con una ruta del usuario puede entregar hasta el
+  `.env`. `Storage` impide salir del disco con `../`, pero no que se pida el
+  fichero de otro usuario: autoriza siempre.
 - Disco `local` (`storage/app/private`), no `public` ni una carpeta de
   `public/`: ahí Apache podría servirlo o ejecutarlo sin autorización.
 - Ajusta `upload_max_filesize` y `post_max_size` de PHP al máximo permitido,
@@ -197,8 +205,28 @@ return Storage::disk('local')->download($solicitud->ruta, $solicitud->nombre_ori
   `Referrer-Policy`, `Content-Security-Policy` y
   `frame-ancestors 'none'`.
 - HTTPS forzado (`URL::forceScheme('https')` en producción o en Apache).
+- `Strict-Transport-Security` se pone donde termina el HTTPS (balanceador o
+  Apache). Es decisión de sistemas: no la añadas por tu cuenta; si falta,
+  indícalo.
+- `APP_ENV=production` y `APP_DEBUG=false`: con la depuración activa, una
+  página de error muestra configuración y datos internos.
 - `php artisan config:cache` en el despliegue; `APP_KEY` nunca compartida
   entre entornos.
+- `php.ini` de producción. Lo aplica quien administra el servidor:
+
+  ```ini
+  display_errors = Off
+  log_errors = On
+  expose_php = Off
+  ; Sin los argumentos de las funciones en las trazas de error
+  zend.exception_ignore_args = On
+  ```
+
+  No copies entero el ejemplo de la
+  [guía de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/PHP_Configuration_Cheat_Sheet.html):
+  su `disable_functions` incluye funciones que Laravel necesita (`mkdir`,
+  `rename`, `move_uploaded_file`), y sus ajustes `session.*` no afectan a la
+  sesión de Laravel, que se configura en `config/session.php`.
 
 ## Registro de eventos de seguridad
 
