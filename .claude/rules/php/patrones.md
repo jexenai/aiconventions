@@ -42,7 +42,9 @@ está en `comun/organizacion-backend.md`. Aquí, solo lo propio de Laravel:
 
 - Caso de uso: una clase en `app/Actions/{Entidades}`. Toda operación pasa
   por su caso de uso, aunque no tenga reglas. Si escribe en varias tablas,
-  usa `DB::transaction()`.
+  usa `DB::transaction()`. Si una regla depende del estado guardado de la
+  fila que se cambia, relee la fila con `lockForUpdate()` dentro de la
+  transacción antes de validar.
 - Validador: una clase por modelo en `app/Validator`. Su excepción de
   dominio es la que el manejador traduce a 422.
 - Eloquent es la capa de acceso a datos: no se añaden repositorios. Casos

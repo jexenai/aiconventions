@@ -1,6 +1,6 @@
 ---
 name: laravel-security
-description: Seguridad en Laravel 12 o superior - Sanctum (SPA y tokens), sesión, policies, validación, CSRF, CORS, cabeceras, límite de peticiones y registro de eventos de seguridad. Úsala al añadir o cambiar autenticación, autorización, endpoints expuestos o configuración de producción.
+description: Seguridad en Laravel 13 - Sanctum (SPA y tokens), sesión, contraseñas, policies, validación, CSRF, CORS, límite de peticiones, subida de ficheros, cabeceras y registro de eventos de seguridad. Úsala al añadir o cambiar autenticación, autorización, endpoints expuestos, subida de ficheros o configuración de producción.
 disable-model-invocation: true
 ---
 
@@ -39,6 +39,14 @@ la respuesta en esa fila.
 - **Clientes externos:** tokens con capacidades y caducidad.
 
 ```php
+// bootstrap/app.php: sin estos alias, `abilities` no existe
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->alias([
+        'abilities' => CheckAbilities::class,      // todas las capacidades
+        'ability' => CheckForAnyAbility::class,    // al menos una
+    ]);
+})
+
 $token = $user->createToken('integracion', ['pedidos:leer'])->plainTextToken;
 
 Route::middleware(['auth:sanctum', 'abilities:pedidos:leer'])
@@ -50,6 +58,28 @@ Route::middleware(['auth:sanctum', 'abilities:pedidos:leer'])
   e invalídala al cerrarla (`invalidate()` y `regenerateToken()`).
 - Cookies de sesión `secure`, `http_only` y `same_site` en
   `config/session.php`.
+
+### Contraseñas
+
+Solo si las gestiona Laravel; con el SSO corporativo no hay contraseñas en la
+aplicación.
+
+```php
+// AppServiceProvider::boot()
+Password::defaults(fn () => Password::min(15));
+
+// FormRequest de cambio de contraseña
+'password_actual' => ['required', 'current_password'],
+'password' => ['required', 'confirmed', Password::defaults()],
+```
+
+- Longitud en lugar de composición: OWASP ASVS pide 8 caracteres como mínimo,
+  recomienda 15 y descarta exigir mayúsculas, números o símbolos.
+- Se guardan con el `cast` `hashed` del modelo o con `Hash::make()`.
+- `uncompromised()` rechaza contraseñas filtradas, pero consulta un servicio
+  externo (envía solo los cinco primeros caracteres del *hash*). Sin salida a
+  Internet, espera hasta 30 segundos y da la contraseña por buena: añádelo
+  solo si el servidor puede llegar a él.
 
 ## Autorización
 
@@ -63,12 +93,14 @@ final class PedidoPolicy
 }
 
 // Controlador
-$this->authorize('update', $pedido);
+Gate::authorize('update', $pedido);
 
 // Ruta
 Route::put('/pedidos/{pedido}', ...)->middleware('can:update,pedido');
 ```
 
+- `Gate::authorize()` y no `$this->authorize()`: el `Controller` base de
+  Laravel está vacío y no incluye ese método.
 - Una *policy* por modelo, registrada o descubierta por convención.
 - `authorize()` del `FormRequest` para la autorización ligada a la petición.
 - `Gate::before()` para superadministradores solo si es una decisión
@@ -77,21 +109,87 @@ Route::put('/pedidos/{pedido}', ...)->middleware('can:update,pedido');
 
 ## CSRF y CORS
 
+- El *middleware* es `PreventRequestForgery`, ya incluido en el grupo `web`.
+  `VerifyCsrfToken` y `ValidateCsrfToken` son alias obsoletos: no los uses en
+  código nuevo.
+- Acepta la petición si la cabecera `Sec-Fetch-Site` indica el mismo origen y,
+  si no, comprueba el token. El navegador solo la envía por HTTPS, así que en
+  local sin HTTPS siempre se comprueba el token.
+- No actives `originOnly` ni `allowSameSite` sin una decisión explícita del
+  proyecto: el primero quita la comprobación del token y el segundo confía en
+  todos los subdominios.
 - Excluye de CSRF solo rutas con otra verificación, como *webhooks*
-  firmados; nunca `api/*` en bloque si hay rutas con sesión.
+  firmados; nunca `api/*` en bloque si hay rutas con sesión:
+
+  ```php
+  // bootstrap/app.php
+  ->withMiddleware(function (Middleware $middleware): void {
+      $middleware->preventRequestForgery(except: ['webhooks/*']);
+  })
+  ```
+
 - `config/cors.php`: `allowed_origins` explícitos desde el entorno y
   `supports_credentials => true` solo si se usa Sanctum en modo SPA.
 
 ## Límite de peticiones
 
+El grupo `api` no trae ninguno por defecto. Actívalo y define el límite
+general; el valor de 60 es orientativo, ajústalo al uso real:
+
 ```php
+// bootstrap/app.php
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->throttleApi();
+})
+
+// AppServiceProvider::boot()
+RateLimiter::for('api', fn (Request $request) =>
+    Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
+
 RateLimiter::for('login', fn (Request $request) =>
     Limit::perMinute(5)->by($request->input('email').'|'.$request->ip()));
 ```
 
-Aplícalo con `throttle:login` en el inicio de sesión, la recuperación de
-contraseña y los envíos de correo. Configura `TrustProxies` solo con las IP
-del proxy: con `*`, cualquiera falsifica la IP de origen.
+- `throttle:login` en el inicio de sesión y la recuperación de contraseña.
+  Para lo costoso (envíos de correo, exportaciones, subidas), otro límite con
+  nombre, por usuario.
+- Las rutas de `routes/web.php`, incluidas las de Inertia, no pasan por el
+  grupo `api`: ponles `throttle` a las sensibles o costosas.
+- Si la identidad la fija un *middleware* propio y no un guard de Laravel,
+  `$request->user()` puede estar vacío: usa en `by()` el identificador ya
+  verificado y ejecuta ese *middleware* antes que `ThrottleRequests`
+  (`prependToPriorityList()`). Si no, todos los usuarios que salen por la
+  misma IP comparten el límite.
+- Configura `trustProxies()` solo con las IP del proxy: con `*`, cualquiera
+  falsifica la IP de origen; sin configurarlo, todos llegan con la del proxy.
+- Al superarlo, Laravel responde 429 con `Retry-After`.
+
+## Subida de ficheros
+
+```php
+// FormRequest (File es Illuminate\Validation\Rules\File)
+'documento' => ['required', File::types(['pdf'])->max('10mb'), 'extensions:pdf'],
+
+// Caso de uso: nombre generado, disco privado
+$ruta = $documento->store('solicitudes', 'local');
+
+// Descarga: siempre por una ruta que autoriza
+Gate::authorize('view', $solicitud);
+
+return Storage::disk('local')->download($solicitud->ruta, $solicitud->nombre_original);
+```
+
+- Lista cerrada de tipos y tamaño máximo. `File::types()` mira el contenido y
+  `extensions`, la extensión que envía el usuario: hacen falta las dos.
+- Nunca construyas la ruta ni el nombre en disco con datos del usuario:
+  `store()` genera uno aleatorio. El original (`getClientOriginalName()`) se
+  guarda solo como dato para mostrarlo.
+- Disco `local` (`storage/app/private`), no `public` ni una carpeta de
+  `public/`: ahí Apache podría servirlo o ejecutarlo sin autorización.
+- Ajusta `upload_max_filesize` y `post_max_size` de PHP al máximo permitido,
+  y limita la frecuencia con `throttle`.
+- Evita aceptar SVG, HTML, XML o ZIP; si el proyecto los necesita, sigue la
+  [guía de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 
 ## Cabeceras y producción
 

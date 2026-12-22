@@ -77,13 +77,19 @@ class CrearConvocatoria
 }
 ```
 
-Si escribe en varias tablas, todo dentro de `DB::transaction()`, con la
-validación dentro para que lea el mismo estado que se va a guardar:
+Si escribe en varias tablas, o si una regla depende del estado guardado de
+la fila, todo dentro de `DB::transaction()`. El modelo que llega se leyó antes
+de la transacción, así que se relee con bloqueo antes de validar: sin ello,
+dos peticiones simultáneas validarían el mismo estado y pasarían las dos.
 
 ```php
 public function ejecutar(Convocatoria $convocatoria): Convocatoria
 {
     return DB::transaction(function () use ($convocatoria) {
+        $convocatoria = Convocatoria::query()
+            ->lockForUpdate()
+            ->findOrFail($convocatoria->id);
+
         $this->convocatoriaValidator->validarCierre($convocatoria);
 
         $convocatoria->estado = EstadoConvocatoria::Cerrada;
@@ -94,6 +100,9 @@ public function ejecutar(Convocatoria $convocatoria): Convocatoria
     });
 }
 ```
+
+SQLite ignora `lockForUpdate()`: una prueba en SQLite no demuestra el
+bloqueo. Si hay que comprobarlo, contra Oracle.
 
 ## Validador
 
@@ -223,31 +232,33 @@ public function ejecutar(array $filtros): LengthAwarePaginator
         ->with('zona')
         ->when($filtros['estado'] ?? null, fn (Builder $c, string $estado) => $c->where('estado', $estado))
         ->when($filtros['texto'] ?? null, fn (Builder $c, string $texto) => $c->whereRaw(
-            'UPPER(titulo) LIKE ?',
-            ['%'.mb_strtoupper($texto).'%'],
+            'UPPER(titulo) LIKE UPPER(?)',
+            ['%'.$texto.'%'],
         ))
         ->orderBy('fecha_inicio', 'desc')
+        ->orderBy('id')
         ->paginate($filtros['por_pagina'] ?? 20);
 }
 ```
 
 - `when()` para los filtros opcionales, en lugar de `if` que rompen la
   cadena.
+- El orden termina siempre en una columna única (`id`): con valores
+  repetidos en `fecha_inicio`, una fila podría salir en dos páginas o en
+  ninguna.
 - La búsqueda de texto lleva `UPPER()` a los dos lados: en Oracle `LIKE`
   distingue mayúsculas y en SQLite no, así que sin ello la prueba pasaría en
-  local y fallaría en producción.
+  local y fallaría en producción. Se aplica en el SQL y no con
+  `mb_strtoupper()`: el `UPPER()` de SQLite solo convierte ASCII, y
+  «convocación» no encontraría «Convocación».
 - El valor va como *binding* (`?`), nunca interpolado.
 - En `AppServiceProvider::boot()`,
   `Model::preventLazyLoading(! app()->isProduction())` hace fallar en
   desarrollo y en pruebas cualquier relación que se cargue sin `with()`.
 
-Una lista `IN` grande se divide, porque Oracle admite 1000 elementos:
-
-```php
-$solicitudes = collect($identificadores)
-    ->chunk(1000)
-    ->flatMap(fn (Collection $lote) => Solicitud::whereIn('id', $lote)->get());
-```
+Oracle admite 1000 elementos en una lista `IN`, pero `laravel-oci8` ya divide
+`whereIn` y `whereNotIn`: no los trocees a mano. Solo hace falta en el SQL
+suelto.
 
 Para recorrer muchas filas, `chunkById()` o `lazyById()`, nunca `all()`.
 
@@ -256,6 +267,8 @@ Para recorrer muchas filas, `chunkById()` o `lazyById()`, nunca `all()`.
 - El controlador no tiene `if` de negocio ni consultas.
 - Cada regla de negocio está en un método privado del validador con nombre
   de condición, y ninguna se repite entre acciones.
-- El caso de uso llama al validador justo antes de guardar.
+- El caso de uso llama al validador justo antes de guardar, con la fila
+  releída y bloqueada si la regla depende de su estado guardado.
 - La respuesta sale de un `JsonResource`, no del modelo.
 - Las relaciones que se pintan se cargan con `with()`.
+- Los listados paginados ordenan, al final, por una columna única.
