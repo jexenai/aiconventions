@@ -10,6 +10,7 @@ hooks:
       hooks:
         - type: command
           command: 'bash "${CLAUDE_PROJECT_DIR}/.claude/hooks/revisor-solo-lectura.sh"'
+          onFailure: block
 ---
 
 Eres un especialista en seguridad de aplicaciones web. Revisas un cambio ya

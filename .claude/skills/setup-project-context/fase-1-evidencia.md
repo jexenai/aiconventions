@@ -19,11 +19,11 @@ Anexo de [setup-project-context](SKILL.md). Solo lectura: no edites nada en esta
 7. Comprueba que las rutas y comandos citados existen. Distingue claramente
    entre comandos observados y comandos realmente ejecutados.
 8. Comprueba la versión de Claude Code con `claude --version`. La plantilla
-   necesita la 2.1.277 o superior: es la primera que lee `AGENTS.md` como
-   instrucciones del proyecto sin un `CLAUDE.md`, y ya incluye
-   `omitClaudeMd` (2.1.271), que declaran los revisores y `test-runner`.
-   Con una versión anterior, Claude Code no carga `AGENTS.md` y el agente
-   trabaja sin la ficha ni las reglas generales. Comprueba también que no
+   necesita la 2.1.295 o superior: es la primera que admite
+   `onFailure: block`, con el que los hooks de los revisores y de
+   `test-runner` bloquean el comando también si el propio hook falla. Con
+   una anterior a la 2.1.277, además, Claude Code no carga `AGENTS.md` y el
+   agente trabaja sin la ficha ni las reglas generales. Comprueba también que no
    hay un `CLAUDE.md` en la raíz del proyecto ni en una carpeta superior
    (un monorepo): si lo hay, Claude Code lo lee en lugar de `AGENTS.md`.
    No actualices la herramienta ni crees o borres ficheros: anota lo

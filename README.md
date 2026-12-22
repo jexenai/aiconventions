@@ -19,7 +19,8 @@ ampliarla sin romperla está en [docs/diseno.md](docs/diseno.md).
 `AGENTS.md` es el único punto de entrada; no hay `CLAUDE.md`. Claude Code lo
 lee como instrucciones del proyecto desde la versión 2.1.277, siempre que no
 haya un `CLAUDE.md` en la carpeta del proyecto ni en una superior: el setup
-comprueba las dos cosas. No añadas imports de todos los documentos: los
+comprueba las dos cosas. La plantilla necesita la 2.1.295 o superior, por
+los hooks de los agentes (`onFailure`). No añadas imports de todos los documentos: los
 detalles se consultan solo cuando la tarea los necesita.
 
 ## Integraciones nativas
@@ -38,12 +39,16 @@ Estos archivos aplican controles que no dependen de que el modelo obedezca:
 
 | Archivo | Control |
 | ------- | ------- |
-| `.claude/settings.json` | Bloquea leer y editar `.env.prod*`, editar `.env`, `.env.local` y `.env.*.local`, y leer claves y certificados (el `.env` local sí puede leerse); permite sin preguntar las órdenes de Git del commit de la fase 0 del setup, desde Bash y desde PowerShell; pide confirmación antes de `git push` y de las migraciones y los comandos `db:` de Artisan, tanto desde Bash como desde PowerShell. Al terminar, el setup retira los permisos de `git init`, `git add` y `git commit`: desde entonces, cada commit pide confirmación |
+| `.claude/settings.json` | Bloquea leer y editar `.env.prod*`, editar `.env`, `.env.local` y `.env.*.local`, y leer claves y certificados (el `.env` local sí puede leerse); permite sin preguntar las órdenes de Git del commit de la fase 0 del setup, desde Bash y desde PowerShell; pide confirmación antes de `git push` y de las migraciones y los comandos `db:` de Artisan, tanto desde Bash como desde PowerShell. Al terminar, el setup retira los permisos de `git init`, `git add` y `git commit` y añade `git commit` a `ask`: desde entonces, cada commit pide confirmación, también en modo automático |
 | `.claude/hooks/revisor-solo-lectura.sh` | Los revisores solo pueden ejecutar lecturas de Git, comprobaciones estáticas y auditorías de dependencias; nunca pruebas ni comandos que escriban |
 | `.claude/hooks/test-runner-solo-bloque.sh` | `test-runner` solo puede ejecutar los comandos que el setup le genera, escritos igual; nada de instalar, migrar ni corregir |
 
-La regla de lectura no cubre la lectura desde la terminal (`cat .env`): la
-protección definitiva está en no versionar secretos.
+Si un hook de los agentes falla o no se encuentra, el comando se bloquea
+(`onFailure: block`).
+
+Las reglas de lectura cubren también los comandos de Bash que Claude Code
+reconoce (`cat`, `head`, `tail`, `sed`), pero no un script que abra el
+fichero: la protección definitiva está en no versionar secretos.
 
 ### Memoria automática
 
@@ -150,8 +155,10 @@ estudio.
 
 ### Modo automático de Claude Code
 
-En modo automático, un clasificador revisa cada comando aunque haya una regla
-`allow` en `settings.json`, y deniega los que ve masivos o destructivos (por
+En modo automático, las reglas `allow`, `ask` y `deny` concretas de
+`settings.json` se aplican primero; las `allow` demasiado amplias, como
+`Bash(*)`, se ignoran. Los comandos que ninguna regla resuelve los revisa un
+clasificador, que puede denegar los que ve masivos o destructivos (por
 ejemplo, el script que retira los stacks no usados). Para el setup y para las
 retiradas grandes, usa un modo que pida confirmación (Shift+Tab) o ejecuta tú el
 comando que el agente te indique.

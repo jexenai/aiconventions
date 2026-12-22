@@ -33,8 +33,12 @@ Los agentes no lo leen durante su trabajo.
   Code ofrece en Windows: cada regla `ask` se declara para las dos, y
   también los `allow` del commit de la fase 0. Esos permisos (`git init`,
   `git add`, `git commit`) solo existen para la fase 0 del setup, que los
-  retira al terminar; si se quedaran, «no hagas commits sin petición» dependería solo
-  del texto.
+  retira al terminar y pasa `git commit` a `ask`. Sin esa regla, en modo
+  automático «no hagas commits sin petición» dependería del texto y del
+  clasificador. No la pongas ya en la plantilla: `ask` prevalece sobre
+  `allow` y el commit de la fase 0 pediría confirmación.
+  Los hooks de los agentes llevan `onFailure: block` (Claude Code 2.1.295):
+  sin él, un hook que falla o no se encuentra deja pasar el comando.
 
 ## Skills y agentes
 
@@ -108,8 +112,10 @@ Los agentes no lo leen durante su trabajo.
   comprobación a una plantilla, añádelo también al hook.
 - Su bloque «Además de las reglas» solo contiene lo que las reglas no
   cubren (concurrencia, flujos con estado, entrada peligrosa, escenarios).
-  La arquitectura y el estilo los comprueban leyendo las reglas: no los
-  repitas en los revisores.
+  La arquitectura y las convenciones las comprueban leyendo las reglas: no
+  las repitas en los revisores. De estilo, formato y legibilidad no
+  informan: un revisor siempre encuentra algo, y corregirlo todo añade
+  cambios que no arreglan nada.
 - Usan las reglas de `.claude/rules/` como lista de comprobación. Algunos
   leen además una skill cuando el alcance lo requiere: `java-reviewer`,
   `jpa-patterns`; `react-reviewer`, `frontend-a11y`; `java-reviewer` y

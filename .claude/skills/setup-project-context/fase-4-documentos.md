@@ -101,7 +101,8 @@ commit: que falte `Bash(git init)` es también lo que indica que el setup ya
 se ejecutó. La plantilla permite sin preguntar
 las órdenes del commit inicial para que la fase 0 no dependa de
 confirmaciones. Terminado el setup, esas reglas dejarían cualquier commit
-posterior sin confirmación.
+posterior sin confirmación. Quitarlas no basta: en modo automático decide el
+clasificador, sin preguntar. Una regla `ask` pregunta también en ese modo.
 
 1. Quita de `permissions.allow` de `.claude/settings.json` estas reglas, si
    están: `Bash(git init)`, `Bash(git add *)`, `Bash(git commit *)`,
@@ -109,5 +110,8 @@ posterior sin confirmación.
    `PowerShell(git add *)` y `PowerShell(git commit *)`. Quita también
    `Bash(git rm:*)`, que traían versiones anteriores de la plantilla y ya
    no usa nada.
-2. No toques las demás reglas: las lecturas de Git siguen permitidas y
+2. Añade a `permissions.ask`, si no están, `Bash(git commit *)` y
+   `PowerShell(git commit *)`. No lo hagas antes de este momento: `ask`
+   prevalece sobre `allow` y el commit de la fase 0 pediría confirmación.
+3. No toques las demás reglas: las lecturas de Git siguen permitidas y
    `git push` sigue pidiendo confirmación.

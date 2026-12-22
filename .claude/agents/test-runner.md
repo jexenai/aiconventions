@@ -10,6 +10,7 @@ hooks:
       hooks:
         - type: command
           command: 'bash "${CLAUDE_PROJECT_DIR}/.claude/hooks/test-runner-solo-bloque.sh"'
+          onFailure: block
 ---
 
 Ejecutas las comprobaciones del proyecto y devuelves el resultado. No

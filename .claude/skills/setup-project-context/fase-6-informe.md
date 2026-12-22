@@ -55,9 +55,10 @@ Termina siempre con un informe con estas secciones, en este orden:
    herramienta, indica la respuesta a S1. Incluye las filas omitidas del
    bloque de `test-runner` y su motivo.
 8. **Comprobaciones:** comprobaciones ejecutadas y limitaciones de la revisión,
-   incluida la versión de Claude Code de la fase 1. Si es anterior a 2.1.277
-   o no se pudo obtener, avisa de que Claude Code no cargará `AGENTS.md` y
-   recomienda actualizarlo antes de trabajar con la plantilla. Si hay un
+   incluida la versión de Claude Code de la fase 1. Si es anterior a 2.1.295
+   o no se pudo obtener, recomienda actualizarlo antes de trabajar con la
+   plantilla y avisa de que los hooks de los agentes no bloquean si fallan;
+   si es anterior a 2.1.277, también de que no cargará `AGENTS.md`. Si hay un
    `CLAUDE.md` en el proyecto o en una carpeta superior, avisa de que
    sustituye a `AGENTS.md`.
    Indica también si la fase 0 creó el repositorio, el commit inicial o el
@@ -65,4 +66,4 @@ Termina siempre con un informe con estas secciones, en este orden:
    si el proyecto está dentro de otro repositorio, y si la versión del
    intérprete local es inferior a la declarada. Indica que las reglas del
    commit inicial se han retirado de `.claude/settings.json` y que, desde
-   ahora, `git add` y `git commit` piden confirmación.
+   ahora, `git commit` pide confirmación, también en modo automático.
