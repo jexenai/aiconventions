@@ -1,6 +1,6 @@
 ---
 name: apache-spa
-description: Cabeceras de seguridad y caché de una SPA de React publicada en Apache 2.4 - Content-Security-Policy, protección frente a marcos, source maps, despliegues con carga diferida y convivencia con el proxy inverso de la API. Úsala al preparar la publicación de la SPA, al añadir carga diferida o un origen externo.
+description: Versión segura, cabeceras de seguridad y caché de una SPA de React publicada en Apache 2.4 - Content-Security-Policy, protección frente a marcos, source maps, despliegues con carga diferida y convivencia con el proxy inverso de la API. Úsala al preparar la publicación de la SPA, al añadir carga diferida o un origen externo.
 disable-model-invocation: true
 ---
 
@@ -49,6 +49,24 @@ pone la aplicación.
   (`AllowOverride`). Las de `assets`, en `public/assets/.htaccess`.
 - `Strict-Transport-Security` se pone donde termina el HTTPS (balanceador o
   Apache). Es decisión de sistemas: no la añadas por tu cuenta.
+
+## Versión de Apache y proxy inverso
+
+Los parches los aplica quien administra el servidor: si no puedes comprobar la
+versión, inclúyela en lo que hay que pedirle.
+
+- Apache 2.4.72 o posterior (revisado el 23/12/2026). La 2.4.71 y la 2.4.72
+  corrigen fallos críticos de `mod_http2` que pueden permitir ejecutar código
+  (CVE-2026-119618 y CVE-2026-137827). Si no se puede actualizar ya, propón
+  desactivar HTTP/2 (`Protocols http/1.1`).
+- La API, con `mod_proxy_http` (`ProxyPass` a una dirección fija). Si se usa el
+  *plug-in* de WebLogic (`mod_wl_24`), debe estar al día: CVE-2026-21962
+  da acceso a datos sin autenticarse y se está explotando.
+- Publica solo la ruta de la API. Nunca la consola ni otras rutas de
+  administración del servidor de aplicaciones.
+- Para las rutas de la SPA, `FallbackResource` y no `RewriteRule`: una regla
+  que copia parte de la URL en el destino puede servir ficheros no previstos
+  (CVE-2024-38474).
 
 ## Despliegues y caché
 

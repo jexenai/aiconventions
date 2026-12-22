@@ -48,7 +48,11 @@ personal, da el fichero y la línea, nunca su valor.
 4. **Dependencias**, si el cambio las toca o antes de liberar:
    OWASP Dependency-Check en Java (plugin de Maven o Gradle, si está
    configurado), `composer audit` en PHP y `npm audit --audit-level=high`
-   en React. Si la herramienta no está disponible, dilo. Si una parte
+   en React. Compara además las versiones con las mínimas de
+   `springboot-security` («Dependencias») y de
+   `.claude/rules/react/dependencias.md`, si existen: una rama sin soporte es
+   un hallazgo aunque la herramienta no dé avisos. Si la herramienta no está
+   disponible, dilo. Si una parte
    está en una subcarpeta, no uses `cd`: `npm --prefix <carpeta> audit`,
    `composer --working-dir=<carpeta> audit` o `mvn -f <carpeta>/pom.xml`.
 
@@ -72,8 +76,10 @@ personal, da el fichero y la línea, nunca su valor.
 - **Escenarios de seguridad:** los del delta sobre autenticación, permisos o
   datos ajenos tienen una prueba del caso denegado.
 - **Configuración:** modo depuración desactivado en producción, cabeceras de
-  seguridad, sesiones con cookies `Secure`, `HttpOnly` y `SameSite`, y sin
-  *source maps* en el build de producción del frontend.
+  seguridad, sesiones con cookies `Secure`, `HttpOnly` y `SameSite` (en un
+  WAR, `server.servlet.session.*` no las aplica), sin *source maps* en el
+  build de producción del frontend y sin `--host` en el servidor de desarrollo
+  de Vite.
 
 Antes de señalar algo, comprueba el contexto. No son hallazgos: valores de
 ejemplo en `.env.example`, credenciales de prueba claramente marcadas,

@@ -1,6 +1,6 @@
 ---
 name: springboot-security
-description: Configuración de Spring Security en Spring Boot 3 y 4 - cadena de filtros, autenticación con sesión o JWT, autorización por método y por propiedad del recurso, CSRF, CORS, cabeceras y límite de peticiones. Úsala al añadir o cambiar autenticación, autorización o configuración de seguridad.
+description: Configuración de Spring Security en Spring Boot 3 y 4 - cadena de filtros, autenticación con sesión o JWT, autorización por método y por propiedad del recurso, CSRF, CORS, cabeceras, cookie de sesión en un WAR, límite de peticiones y versiones con parches de seguridad. Úsala al añadir o cambiar autenticación, autorización, configuración de seguridad o la versión de Spring Boot.
 disable-model-invocation: true
 ---
 
@@ -92,9 +92,36 @@ class SeguridadConfig {
 - Configura también `spring.security.oauth2.resourceserver.jwt.audiences`.
   Con solo el emisor no se comprueba la audiencia, y vale cualquier token del
   SSO, aunque se emitiera para otra aplicación.
-- Cookies de sesión `Secure`, `HttpOnly` y `SameSite`
-  (`server.servlet.session.cookie.*`); en WebLogic, revisa también
-  `weblogic.xml`, que puede prevalecer.
+
+### Cookie de sesión en un WAR
+
+`server.servlet.session.*` (cookie y `timeout`) solo actúa con el servidor
+embebido. En un WAR desplegado en WebLogic o JBoss se ignora, y la cookie sale
+sin `Secure`. Configúrala en el contexto del servlet, que vale para los dos
+casos:
+
+```java
+@Bean
+ServletContextInitializer cookieDeSesion() {
+  return contexto -> {
+    var cookie = contexto.getSessionCookieConfig();
+    cookie.setSecure(true);
+    cookie.setHttpOnly(true);
+    cookie.setAttribute("SameSite", "Lax");   // Servlet 6.0: JBoss EAP 8
+  };
+}
+```
+
+- **WebLogic 15.1.1** es Servlet 5.0: quita la línea de `setAttribute`, que
+  fallaría al arrancar. Su `weblogic.xml` tampoco tiene opción para
+  `SameSite`; si hace falta, se añade en el proxy de Apache.
+- En WebLogic, declara además `<cookie-secure>true</cookie-secure>` en el
+  `session-descriptor` de `weblogic.xml`: por defecto es `false`.
+- La caducidad por inactividad, con `contexto.setSessionTimeout(minutos)`. El
+  valor lo decide el equipo.
+- Con Spring Session la cookie la escribe Spring, que sí lee esas propiedades.
+- Compruébalo en el servidor real, no en local: la cabecera `Set-Cookie` del
+  acceso debe llevar `Secure` y `HttpOnly`.
 
 ### CSRF en Spring Boot 3
 
@@ -210,12 +237,57 @@ ella no envía la cabecera y cada `POST`, `PUT`, `PATCH` y `DELETE` acaba en
 - En la aplicación, Bucket4j con una caché con expiración (Caffeine) por
   usuario o IP. Un `Map` sin límite crece sin control.
 - Detrás de un proxy, la IP real viene en `X-Forwarded-For` solo si el proxy
-  es de confianza (`server.forward-headers-strategy`); si no, se falsifica.
+  es de confianza; si no, se falsifica. En un WAR usa
+  `server.forward-headers-strategy=framework`: `native` depende del servidor
+  embebido. El proxy debe borrar las cabeceras `Forwarded` y `X-Forwarded-*`
+  que envíe el cliente.
 - Responde 429 con `Retry-After`.
 
 ## Dependencias
 
-OWASP Dependency-Check (`dependency-check-maven`) en CI con umbral de fallo
-(`failBuildOnCVSS`). Mantén Spring Boot en una versión con soporte: consulta
-la fecha de fin de cada rama en
-`https://api.spring.io/projects/spring-boot/generations`, no la supongas.
+Datos revisados el 23/12/2026. Antes de fijar una versión, consulta las fechas
+en `https://api.spring.io/projects/spring-boot/generations` y los avisos en
+`https://spring.io/security`: no los supongas.
+
+| Rama | Parches gratuitos hasta | Mínima |
+| ---- | ----------------------- | ------ |
+| 3.5 | Terminó el 30/06/2026 | 3.5.16, con fallos conocidos sin corregir; con soporte comercial, 3.5.19 |
+| 3.4 y anteriores | Terminó | Sube a la 3.5 |
+
+### Proyectos en Spring Boot 3
+
+La 3.5.16 es la última gratuita. Las correcciones posteriores de Spring Boot 3
+y Spring Framework 6.2 son solo del soporte comercial: dilo al usuario cuando
+la tarea toque las versiones. Se sigue en la 3.5 porque es la que admite el
+servidor disponible: no propongas pasar a Spring Boot 4 salvo que lo pida.
+Mientras tanto:
+
+- Sube por separado lo que sí tiene parche gratuito. En Maven, con el padre
+  `spring-boot-starter-parent`:
+
+  ```xml
+  <properties>
+    <!-- Spring Boot 3.5.16 trae la 2.21.4, con avisos altos de denegación de servicio -->
+    <jackson-bom.version>2.21.10</jackson-bom.version>
+  </properties>
+  ```
+
+- No uses lo que quedó sin corregir: `EndpointRequest` y `PathRequest`,
+  `initDirectFieldAccess()`, la versión por contenido de los recursos
+  estáticos (`spring.web.resources.chain.strategy.content`),
+  `AbstractPdfStamperView`, `XsltView`, los errores de formulario escapados en
+  plantillas (`EscapedErrors`) ni fragmentos de vista por SSE.
+- Los avisos de Tomcat embebido solo afectan al arranque local si va como
+  `provided`: en el servidor cuentan los de WebLogic o JBoss.
+
+### Análisis en CI
+
+- OWASP Dependency-Check (`dependency-check-maven` o su plugin de Gradle),
+  12.1 o superior, con umbral de fallo (`failBuildOnCVSS`). Necesita una clave
+  de la NVD, en una variable protegida de CI: sin ella, la descarga de datos es
+  muy lenta.
+- Un informe limpio no basta con Spring Boot 3: algunas bases de avisos no
+  recogen los fallos que solo tienen parche comercial. Contrasta la versión con
+  la tabla.
+- Un aviso se descarta (`suppressionFile`) solo con el motivo escrito y fecha
+  de revisión, nunca para que pase la compilación.

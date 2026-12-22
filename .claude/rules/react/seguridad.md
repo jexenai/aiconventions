@@ -6,19 +6,39 @@ paths:
 
 Al preparar la publicación de la SPA en Apache, o al añadir un origen externo
 (API, SSO, fuentes, analítica, mapas), lee antes
-`.claude/skills/apache-spa/SKILL.md`, si existe.
+`.claude/skills/apache-spa/SKILL.md`, si existe. Las versiones mínimas de los
+paquetes y el servidor de desarrollo, en `react/dependencias.md`.
 
 - Todo lo que va en el *bundle* es público y la autorización real la hace el
   backend. Nada de secretos en variables `VITE_`: Vite las incluye en el
   *bundle* (en Laravel con vistas React, son las del `.env` con ese
   prefijo).
-- `dangerouslySetInnerHTML` solo con contenido saneado con DOMPurify.
+- `dangerouslySetInnerHTML` solo con contenido saneado con DOMPurify: al
+  pintar, sobre una cadena (sin `IN_PLACE`), con su configuración por defecto
+  o una más estricta, y sin modificar el resultado después.
 - Una URL que viene de datos (`href`, `src`, `window.open`) se usa solo si su
   protocolo es `https:` (o `http:`, `mailto:` si hacen falta), comprobado con
-  `new URL()`: React 18 no bloquea `javascript:`. El destino al que se vuelve
-  tras el acceso, solo si es del mismo origen
-  (`new URL(destino, location.origin).origin === location.origin`); que
-  empiece por `/` no basta, porque `//otro.sitio` también lo cumple.
+  `new URL()`: React 18 no bloquea `javascript:`.
+- Un destino interno que viene de datos (la página a la que se vuelve tras el
+  acceso, un parámetro `volver`) pasa por una función común de
+  `<vistas>/lib` antes de llegar a `<Link>`, `useNavigate`, `redirect` o
+  `location`. Que empiece por `/` no basta: `//otro.sitio`, `/\otro.sitio` y
+  `/.//otro.sitio` también lo cumplen. Navega con lo que devuelve la función,
+  no con el texto original:
+
+  ```ts
+  export function destinoInterno(destino: string, porDefecto = "/"): string {
+    try {
+      const url = new URL(destino, location.origin);
+      const esInterno =
+        url.origin === location.origin && !url.pathname.startsWith("//");
+      return esInterno ? url.pathname + url.search + url.hash : porDefecto;
+    } catch {
+      return porDefecto;
+    }
+  }
+  ```
+
 - Al cerrar sesión, vacía la caché de datos (`queryClient.clear()` con
   TanStack Query) y el estado global: si no, el siguiente usuario del mismo
   navegador ve los datos del anterior.

@@ -235,6 +235,7 @@ sea su grupo.
 | `java/oracle.md` | Solo `models`, `repositories`, `.sql`, `db/migration/` y `db/changelog/` |
 | `php/oracle.md` | Cualquier `.php` y `.sql`. El setup retira las dos de Oracle si la base de datos no lo es |
 | `java/despliegue.md` | Solo `pom.xml`, `build.gradle`, `weblogic.xml`, `jboss-deployment-structure.xml`, la clase `*Application` y `application*.yml` |
+| `react/dependencias.md` | Solo `package.json`, `.npmrc` y `vite.config.*`. Versiones mínimas con su fecha de revisión: caducan, así que van aparte de las reglas que se cargan con cualquier componente. Las de Java, en «Dependencias» de `springboot-security` |
 | `inertia/patrones.md` | Páginas, componentes de entidad y layouts de `resources/js/` (`pages/`, `features/`, `layouts/`), controladores, `HandleInertiaRequests` y `routes/web.php`. El setup la retira si las vistas no usan Inertia |
 | `inertia/seguridad.md` | Controladores y `HandleInertiaRequests` |
 | `inertia/pruebas.md` | Pruebas PHP de `tests/` |
